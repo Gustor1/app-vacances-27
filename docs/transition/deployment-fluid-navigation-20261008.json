@@ -1,11 +1,11 @@
 {
   "date": "2026-10-08",
-  "deploymentId": "dpl_EuTSrkCaQt2Y5aCRUxMHx1pkYBVR",
-  "url": "https://app-vacances-27-hb4aou8oa-eliottle.vercel.app",
-  "alias": "https://app-vacances-27-beta-eliottle.vercel.app/",
+  "deploymentId": "<identifiant retiré>",
+  "url": "<adresse de déploiement retirée>",
+  "alias": "<adresse de déploiement retirée>",
   "target": "preview",
   "readyState": "READY",
-  "previousDeploymentId": "dpl_7yaT9kXbjpH8z1bRWazqAmK64Xap",
+  "previousDeploymentId": "<identifiant retiré>",
   "changes": [
     "44px account icon below 1100px; accessible label and menu behavior preserved",
     "Remaining header width reserved for search",
@@ -44,8 +44,8 @@
     "gitNotPushed": true
   },
   "rollback": {
-    "deploymentId": "dpl_7yaT9kXbjpH8z1bRWazqAmK64Xap",
-    "alias": "app-vacances-27-beta-eliottle.vercel.app",
+    "deploymentId": "<identifiant retiré>",
+    "alias": "<adresse de déploiement retirée>",
     "sourceBackup": "C:/Users/eliot/Documents/app-vacances-27-backups/2026-10-08-fluid-navigation"
   },
   "screenshot": "docs/design/screenshots/fluid-navigation-live-20261008.jpg",

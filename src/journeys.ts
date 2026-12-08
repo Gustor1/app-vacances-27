@@ -1,10 +1,8 @@
 import type { CollectionArchive, Journey, StoredState, TripArchive } from './types';
-import { BACKUP_KEY, STORAGE_KEY, isObj, parseBackup, uid, validateState } from './lib.ts';
+import { BACKUP_KEY, STORAGE_KEY, cleanReferences, isObj, parseBackup, uid, validateState } from './lib.ts';
 import { initialCities } from './data/trip.ts';
-import { legacyCatalog } from './data/legacy-catalog.ts';
 import { chinaPhrases } from './data/china-phrases.ts';
 import { bonusItems } from './data/bonus.ts';
-import { mergeCatalog } from './persistence.ts';
 
 export const TRIP_PREFIX = 'a-l-est-trip-v2:';
 export const RECOVERY_PREFIX = 'a-l-est-recovery-v2:';
@@ -51,8 +49,10 @@ export function blankTrip(settings: Partial<Journey> & Pick<Journey, 'title'>): 
   return { version: 1, cities: [], favorites: [], done: [], bookings: [], notes: {}, departureDate: '', bonusCatalog: [], phrases: [], journey: { id: uid('trip'), destinations: '', description: '', cover: '/travel-landscape.svg', currency: 'EUR', timezone: 'UTC', source: 'custom', followsCatalog: false, ...settings } };
 }
 export function chinaTrip(state?: StoredState, id = uid('trip')): StoredState {
-  const base = state ? mergeCatalog({ ...state, bonusCatalog: structuredClone(bonusItems).filter(b => state.cities.some(c => c.id === b.cityId)), catalogBase: state.catalogBase || legacyCatalog }, initialCities) : { version: 1 as const, cities: structuredClone(initialCities), catalogBase: structuredClone(initialCities), favorites: [], done: [], bookings: [], notes: {}, departureDate: '' };
-  return { ...base, journey: { id, title: 'Chine 2027', destinations: 'Chine', description: 'Des villes qui ne dorment jamais aux paysages qui invitent à ralentir.', cover: '/china-landscape.svg', currency: 'CNY', timezone: 'Asia/Shanghai', source: 'china', followsCatalog: true }, bonusCatalog: structuredClone(bonusItems).filter(b => base.cities.some(c => c.id === b.cityId)), phrases: structuredClone(chinaPhrases), budget: base.budgetCny, budgetCurrency: 'CNY', exchangeRates: base.cnyPerEuro ? { EUR: base.cnyPerEuro } : {}, transfers: base.transfers?.map(t => ({ ...t, departureTimezone: 'Asia/Shanghai', arrivalTimezone: 'Asia/Shanghai' })) };
+  // An imported or migrated notebook keeps its own cities: it is never merged with the
+  // bundled example, so the example can change without touching anyone's notebook.
+  const base = state ? cleanReferences({ ...state, bonusCatalog: state.bonusCatalog || structuredClone(bonusItems).filter(b => state.cities.some(c => c.id === b.cityId)) }) : { version: 1 as const, cities: structuredClone(initialCities), favorites: [], done: [], bookings: [], notes: {}, departureDate: '' };
+  return { ...base, journey: { id, title: state ? 'Chine 2027' : 'Exemple · Chine', destinations: 'Chine', description: 'Des villes qui ne dorment jamais aux paysages qui invitent à ralentir.', cover: '/china-landscape.svg', currency: 'CNY', timezone: 'Asia/Shanghai', source: 'china', followsCatalog: false }, bonusCatalog: base.bonusCatalog || structuredClone(bonusItems).filter(b => base.cities.some(c => c.id === b.cityId)), phrases: structuredClone(chinaPhrases), budget: base.budgetCny, budgetCurrency: 'CNY', exchangeRates: base.cnyPerEuro ? { EUR: base.cnyPerEuro } : {}, transfers: base.transfers?.map(t => ({ ...t, departureTimezone: 'Asia/Shanghai', arrivalTimezone: 'Asia/Shanghai' })) };
 }
 /** Stable identity plus a verified write makes retries idempotent, even after a partial failure. */
 export function migrateLegacy(storage: Storage): string | null {

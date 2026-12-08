@@ -39,7 +39,7 @@ try {
     page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(server.url);
-    await page.getByRole('button', { name: 'Ouvrir Chine 2027', exact: true }).click();
+    await page.getByRole('button', { name: 'Ouvrir Exemple · Chine', exact: true }).click();
     await page.evaluate(async()=>{
       for(let attempt=0;attempt<150;attempt++) {
         const names=await caches.keys();
@@ -60,9 +60,9 @@ try {
   });
   assert.ok(cached.count > 15 && cached.planning && cached.bonus && cached.geography && cached.neutralCover, `All offline assets must be cached: ${JSON.stringify(cached)}`);
   await page.getByRole('button', { name: 'Jour 2', exact: true }).click();
-  await page.locator('.leaflet-marker-icon[title="3. Lianhuashan Park"]').click();
+  await page.locator('.leaflet-marker-icon[title="3. Parc Jingshan"]').click();
   await page.locator('.leaflet-popup-content').getByRole('link', { name: /Ouvrir la carte/ }).waitFor();
-  assert.match(await page.locator('#step-sz-2-park').getAttribute('class'), /highlighted/);
+  assert.match(await page.locator('#step-bj-2-jingshan').getAttribute('class'), /highlighted/);
   await page.screenshot({ path: 'docs/transition/screenshots/production-china-desktop.png', fullPage: true });
   await page.getByRole('button', { name: 'La carte du voyage', exact: true }).click();
   await page.locator('.leaflet-geographicBackground-pane path:not([d="M0 0"])').first().waitFor();
@@ -73,16 +73,16 @@ try {
   await page.reload();
   await page.getByRole('heading', { name: 'Mon planning' }).waitFor();
   assert.equal(await page.evaluate(async () => { try { await fetch('/__uncached_offline_probe'); return false; } catch { return true; } }), true, 'Uncached network requests must fail in offline mode');
-  await page.getByLabel('Ma note pour Shenzhen').fill('Note conservée hors ligne');
+  await page.getByLabel('Ma note pour Pékin').fill('Note conservée hors ligne');
   await page.reload();
-  assert.equal(await page.getByLabel('Ma note pour Shenzhen').inputValue(), 'Note conservée hors ligne');
+  assert.equal(await page.getByLabel('Ma note pour Pékin').inputValue(), 'Note conservée hors ligne');
   await page.getByRole('button', { name: 'Mon carnet pratique', exact: true }).click();
   await page.getByRole('heading', { name: 'Ton carnet est prêt pour le hors-ligne', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Consulter le planning d’origine', exact: true }).click();
-  await page.getByRole('dialog').getByRole('heading', { name: /SHENZHEN/ }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: /PÉKIN/ }).waitFor();
   await page.getByRole('dialog').getByRole('button', { name: 'Fermer', exact: true }).click();
   await page.getByRole('button', { name: 'Consulter la liste bonus', exact: true }).click();
-  await page.getByRole('dialog').getByRole('heading', { name: 'Chengdu Bonus', exact: true }).waitFor();
+  await page.getByRole('dialog').getByRole('heading', { name: 'Pékin Bonus', exact: true }).waitFor();
   await page.getByRole('dialog').getByRole('button', { name: 'Fermer', exact: true }).click();
   await page.getByRole('button', { name: 'Mon planning', exact: true }).click();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -97,7 +97,7 @@ try {
   await page.reload();
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
-  assert.equal(await page.getByLabel('My note for Shenzhen', { exact: true }).inputValue(), 'Note conservée hors ligne');
+  assert.equal(await page.getByLabel('My note for Pékin', { exact: true }).inputValue(), 'Note conservée hors ligne');
   await page.locator('.mobile-bottom-nav').getByRole('button', { name: 'Tools', exact: true }).click();
   await page.getByRole('tab', { name: 'Useful phrases', exact: true }).click();
   await page.getByText('请少放辣椒。', { exact: true }).waitFor();

@@ -18,8 +18,8 @@ Quatre scénarios Playwright réussis (focused.log) : interactions et préféren
 
 Code : 1366febb5c9ed2e6d121b28d7b2935f20d8c5fe6, branche codex/mascotte-limites-ecran.
 PR brouillon : https://github.com/Gustor1/app-vacances-27/pull/7, base codex/carnets-universels ; la branche préserve les intégrations précédentes.
-Cible : https://app-vacances-27-beta-eliottle.vercel.app/
-Déploiement préparé : dpl_14fsgLoLycUgW129dpWKy1N9s9D4, https://app-vacances-27-3euse1h0j-eliottle.vercel.app.
+Cible : <adresse de déploiement retirée>
+Déploiement préparé : <identifiant retiré>, <adresse de déploiement retirée>
 
 Publication confirmée : déploiement READY et alias bêta affecté le 25 octobre 2026. Sur le site public, l’ancienne position haute se replace à 123,49 px, sous l’en-tête finissant à 111,49 px. Le menu commence à 227,49 px, en dessous du personnage ; il reste dans le viewport de 392,73 px de large en haut à gauche et à droite. Captures apres-haut-gauche.png et apres-haut-droit.png. Aucune erreur console constatée pendant ces essais. Le contrôle global a été interrompu par l’arrêt de session/quota pendant les palettes, après neuf contrôles terminés, dont types, lint, 330 tests unitaires, build, SQL et 93 parcours navigateur. Le journal gate-interrupted.log conserve cette première exécution. La reprise repart au contrôle 10 avec le même build 66a0649558f7047329ff97514a976921d2dd87dc7c4c9d6f0f0e327d94a0e4dd, dont l’identifiant a été comparé au journal avant reprise. Un lanceur externe reprend les étapes inchangées de verify-local.mjs à partir des palettes.
 
@@ -30,7 +30,7 @@ La reprise a validé 17 contrôles puis échoué sur tests/e2e/assistant.spec.ts
 ## Récupération
 
 Sauvegarde Git avant édition : C:/Users/eliot/Documents/detours-mascotte-limites-recovery-20261025/history.bundle ; base a42b2b75c45336f343f336bdea620c7079c5f803. Les carnets et leurs formats ne changent pas.
-Ancien déploiement pour retour arrière autorisé : dpl_GDbwpsdccHJuHsw4GmGDUwKpd6YT. Aucun déploiement de dist local simulé : Vercel reconstruit le commit avec les variables preview existantes. Aucune migration distante ni fusion main. Le réglage installCommand de la démo /mascotte/ est conservé ; l’application utilise les assets intégrés à son build normal.
+Ancien déploiement pour retour arrière autorisé : <identifiant retiré>. Aucun déploiement de dist local simulé : Vercel reconstruit le commit avec les variables preview existantes. Aucune migration distante ni fusion main. Le réglage installCommand de la démo /mascotte/ est conservé ; l’application utilise les assets intégrés à son build normal.
 
 ## Vérification ciblée finale
 

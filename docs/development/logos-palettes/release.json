@@ -13,10 +13,10 @@
     "Physical devices, real OAuth/cloud synchronization and OS installation not tested"
   ],
   "rollback": "Keep the previous deployment and database helper migration. Code rollback does not revert data; export a complete notebook backup before any explicit data restoration.",
-  "deploymentId": "dpl_61vHQY2eSUUTK9x6WPy6RgPkV1sy",
-  "deploymentUrl": "https://app-vacances-27-p1t1y8udg-eliottle.vercel.app",
-  "publicUrl": "https://app-vacances-27-beta-eliottle.vercel.app",
-  "previousDeploymentId": "dpl_E6v9zr2TgMEdTLKh1NJq5NeMRCLG",
+  "deploymentId": "<identifiant retiré>",
+  "deploymentUrl": "<adresse de déploiement retirée>",
+  "publicUrl": "<adresse de déploiement retirée>",
+  "previousDeploymentId": "<identifiant retiré>",
   "type": "preview with public stable beta alias",
   "sourceStillMatchesGate": true
 }

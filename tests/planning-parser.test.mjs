@@ -56,15 +56,15 @@ test('invalid and oversized source fails before parsing',()=>{
   for(const input of ['', '  ', null, 'x'.repeat(50001)]) assert.throws(()=>parsePlanning(input));
 });
 
-test('bundled original planning preserves its six destinations, seventeen days and ninety-two activities',()=>{
+test('bundled fictional planning preserves its three destinations, six days and twenty-one activities',()=>{
   const source=readFileSync(new URL('../public/documents/planning-original.md',import.meta.url),'utf8');
   const draft=parsePlanning(source);
   assert.deepEqual(draft.cities.map(c=>[c.name,c.days.length,c.days.flatMap(d=>d.items).length]),[
-    ['SHENZHEN',3,15],['GUANGZHOU',3,12],['YANGSHUO',3,12],['CHONGQING / WULONG',4,23],['CHENGDU',3,21],['Suzhou',1,9],
+    ['PÉKIN',3,11],['XI’AN',2,6],['Wuzhen',1,4],
   ]);
-  assert.equal(draft.cities.flatMap(c=>c.days).length,17);
-  assert.equal(draft.cities.flatMap(c=>c.days).flatMap(d=>d.items).length,92);
-  assert.equal(draft.notes.length,4);
+  assert.equal(draft.cities.flatMap(c=>c.days).length,6);
+  assert.equal(draft.cities.flatMap(c=>c.days).flatMap(d=>d.items).length,21);
+  assert.equal(draft.notes.length,3);
   assert.deepEqual(validateDraft(draft,source,false,true),draft);
 });
 

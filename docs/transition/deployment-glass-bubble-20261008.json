@@ -1,11 +1,11 @@
 {
   "date": "2026-10-08",
-  "deploymentId": "dpl_3Vp7ocGasajpahFrGJ5xXkzpkxhP",
-  "url": "https://app-vacances-27-a3sshu7jq-eliottle.vercel.app",
-  "alias": "https://app-vacances-27-beta-eliottle.vercel.app/",
+  "deploymentId": "<identifiant retiré>",
+  "url": "<adresse de déploiement retirée>",
+  "alias": "<adresse de déploiement retirée>",
   "target": "preview",
   "readyState": "READY",
-  "previousDeploymentId": "dpl_EuTSrkCaQt2Y5aCRUxMHx1pkYBVR",
+  "previousDeploymentId": "<identifiant retiré>",
   "changes": [
     "Bubble front advances while rear remains anchored to the source",
     "A continuous round-ended bridge opens then contracts onto the target",
@@ -41,8 +41,8 @@
     "gitNotPushed": true
   },
   "rollback": {
-    "deploymentId": "dpl_EuTSrkCaQt2Y5aCRUxMHx1pkYBVR",
-    "alias": "app-vacances-27-beta-eliottle.vercel.app",
+    "deploymentId": "<identifiant retiré>",
+    "alias": "<adresse de déploiement retirée>",
     "sourceBackup": "C:/Users/eliot/Documents/app-vacances-27-backups/2026-10-08-glass-bubble"
   },
   "screenshots": {

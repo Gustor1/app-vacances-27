@@ -116,7 +116,7 @@ test('ancien séjour, suppression de carnet et restauration préservent les iden
   assert.equal(readWorld(account).visits.length, 2); assert.deepEqual(readWorld(backing).visits.map(v => v.id), readWorld(account).visits.map(v => v.id));
 });
 test('repartir garde les adresses, enlève dates, réservations, références et dépenses', () => {
-  const original = chinaTrip(); original.done = ['sz-1-arrival']; original.bookings = ['sz-1-arrival']; original.departureDate = '2027-01-01'; original.packing = [{ id: 'p', label: 'Passeport', packed: true }]; original.expenses = [{ id: 'e', cityId: '', label: 'Taxe', amount: 10, currency: 'EUR', category: 'other' }];
+  const original = chinaTrip(); original.done = ['bj-1-arrival']; original.bookings = ['bj-1-arrival']; original.departureDate = '2027-01-01'; original.packing = [{ id: 'p', label: 'Passeport', packed: true }]; original.expenses = [{ id: 'e', cityId: '', label: 'Taxe', amount: 10, currency: 'EUR', category: 'other' }];
   const copy = returnTrip(original, 'Retour');
   assert.ok(copy.cities.length); assert.deepEqual(copy.bookings, []); assert.deepEqual(copy.done, []); assert.deepEqual(copy.expenses, []); assert.equal(copy.departureDate, ''); assert.equal(copy.packing[0].packed, false); assert.ok(validateState(copy)); assert.equal(original.packing[0].packed, true);
 });
@@ -130,7 +130,7 @@ test('Google Maps encode accents, chinois, coordonnées validées, départ actue
   const amap = new URL(directionsLink({ ...city, name: '北京', mapProvider: 'amap' }, { title: '故宫', coordinates: [39.9, 116.4] })); assert.equal(amap.hostname, 'uri.amap.com'); assert.match(amap.searchParams.get('keyword'), /北京.*故宫/); assert.equal(amap.toString().includes('39.9'), false);
 });
 test('projection partagée retire notes, références, documents, argent et champs futurs ; copie lecteur sans privés', () => {
-  const original = chinaTrip(); original.notes.general = 'SECRET'; original.cities[0].notes = ['SECRET']; original.documents = [{ id: 'd', title: 'Passeport', content: 'SECRET' }]; original.futureSecret = 'SECRET'; original.transfers = [{ id: 't', fromCityId: 'shenzhen', toCityId: 'guangzhou', label: 'Train', mode: 'train', departure: '', arrival: '', fromStation: '', toStation: '', reference: 'SECRET', notes: 'SECRET', booked: true }];
+  const original = chinaTrip(); original.notes.general = 'SECRET'; original.cities[0].notes = ['SECRET']; original.documents = [{ id: 'd', title: 'Passeport', content: 'SECRET' }]; original.futureSecret = 'SECRET'; original.transfers = [{ id: 't', fromCityId: 'beijing', toCityId: 'xian', label: 'Train', mode: 'train', departure: '', arrival: '', fromStation: '', toStation: '', reference: 'SECRET', notes: 'SECRET', booked: true }];
   const content = splitContent(original);
   assert.equal(JSON.stringify(content.shared).includes('SECRET'), false);
   assert.equal(joinContent(content).notes.general, 'SECRET'); assert.equal(joinContent(content).transfers[0].reference, 'SECRET');

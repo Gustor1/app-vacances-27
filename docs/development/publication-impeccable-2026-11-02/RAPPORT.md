@@ -1,11 +1,11 @@
 # Publication des corrections Impeccable — 2 novembre 2026
 
-La demande « push les modifications sur le site en ligne pour que j’essaie » autorise la publication de la version locale. Cible : la bêta habituelle `https://app-vacances-27-beta-eliottle.vercel.app/`, projet Vercel `app-vacances-27` (`prj_GdllwjlfvjDogyKdH2ABRJay350a`). Les autres adresses de production, GitHub et la base distante restent hors de cette livraison.
+La demande « push les modifications sur le site en ligne pour que j’essaie » autorise la publication de la version locale. Cible : la bêta habituelle `<adresse de déploiement retirée>`, projet Vercel `app-vacances-27` (`<identifiant retiré>`). Les autres adresses de production, GitHub et la base distante restent hors de cette livraison.
 
 ## Préparation
 
 - Branche `codex/corrections-audit-impeccable`, révision de base `480c0f8257274d0ebfaa630e50933da90a16e5f6`, modifications locales conservées. Aucun commit ou push nécessaire à la publication directe du build.
-- Déploiement précédent de la bêta confirmé via Vercel : `dpl_3seVkAsM4XT9qNdmwS7KqH5ecs9R`, `app-vacances-27-kzag1ux2r-eliottle.vercel.app`.
+- Déploiement précédent de la bêta confirmé via Vercel : `<identifiant retiré>`, `<adresse de déploiement retirée>`.
 - Copie récupérable du code, patch et référence de retour arrière : `C:/Users/eliot/Documents/detours-release-20261102-impeccable-1793622720540/`. Aucun fichier `.env.local` ou compte personnel inclus dans l’archive de code.
 - Les trois paramètres publics Vite de la configuration locale correspondent exactement aux paramètres preview du projet Vercel. Aucun paramètre distant n’a été modifié.
 - Aucune modification de format, migration, droit, carnet ou donnée distante prévue. Le contrôle authentifié Google et la synchronisation d’un compte réel ne sont pas revendiqués.
@@ -41,7 +41,7 @@ Réassigner uniquement l’alias bêta au déploiement précédent indiqué ci-d
 
 ## Résultat livré
 
-**Publication terminée sur [la bêta habituelle](https://app-vacances-27-beta-eliottle.vercel.app/).** Déploiement `dpl_nyPjrPj8ShMczGVCjggSKNAZt4qw`, état Vercel **READY**, URL de version `https://app-vacances-27-873i684rj-eliottle.vercel.app`. L’alias est confirmé sur ce déploiement et conserve son accès public antérieur. Le projet reste configuré Vite ; les trois adresses de production générales n’ont pas été réassignées.
+**Publication terminée sur [la bêta habituelle](<adresse de déploiement retirée>).** Déploiement `<identifiant retiré>`, état Vercel **READY**, URL de version `<adresse de déploiement retirée>`. L’alias est confirmé sur ce déploiement et conserve son accès public antérieur. Le projet reste configuré Vite ; les trois adresses de production générales n’ont pas été réassignées.
 
 Build candidat puis public : `5fc4f79d3281fa0171977082efae642f949882df47c16d3fd3f8f3949559d444`. Base Git `480c0f8` avec modifications locales, sans commit, push ni fusion. Le candidat a été construit par `prepare-l8-release.mjs` hors du dépôt, après validation de l’empreinte courante. Seuls le build compilé et sa configuration de service statique ont été envoyés via le connecteur Vercel. Aucun fichier d’environnement privé ou code de benchmark privé n’a été publié. Aucune migration ou modification de base distante.
 

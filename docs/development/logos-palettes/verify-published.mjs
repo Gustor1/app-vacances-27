@@ -7,7 +7,7 @@ const { chromium, expect } = require('@playwright/test');
 const { chromiumTestOptions } = await import('file:///C:/Users/eliot/Documents/app-vacances-27/scripts/browser-test-options.ts');
 const { archive, chinaTrip } = await import('file:///C:/Users/eliot/Documents/app-vacances-27/src/journeys.ts');
 const { validateIdentity } = await import('file:///C:/Users/eliot/Documents/app-vacances-27/scripts/build-identity.mjs');
-const base = 'https://app-vacances-27-beta-eliottle.vercel.app';
+const base = '<adresse de déploiement retirée>';
 const root = 'C:/Users/eliot/Documents/detours-release-logos-palettes-20261019';
 const expected = JSON.parse(await readFile(root + '/dist/build-info.json', 'utf8'));
 const browser = await chromium.launch(chromiumTestOptions());
@@ -16,7 +16,7 @@ const errors=[];
 context.on('page',page=>page.on('pageerror',error=>errors.push({message:error.message,stack:error.stack})));
 await context.route('https://**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
 const trip = chinaTrip(undefined, 'published-palette-proof');
-await context.addInitScript(value => { if (location.origin !== 'https://app-vacances-27-beta-eliottle.vercel.app') return; if (!localStorage.getItem('a-l-est-trip-v2:published-palette-proof')) localStorage.setItem('a-l-est-trip-v2:published-palette-proof', value); }, JSON.stringify(archive(trip)));
+await context.addInitScript(value => { if (location.origin !== '<adresse de déploiement retirée>') return; if (!localStorage.getItem('a-l-est-trip-v2:published-palette-proof')) localStorage.setItem('a-l-est-trip-v2:published-palette-proof', value); }, JSON.stringify(archive(trip)));
 try {
   const page=await context.newPage();
   let info;

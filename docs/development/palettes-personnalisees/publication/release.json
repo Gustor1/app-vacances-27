@@ -13,10 +13,10 @@
     "Physical iPhone/OS installation and real OAuth/cloud synchronization not tested by this release"
   ],
   "rollback": "Keep the previous deployment and database helper migration. Code rollback does not revert data; export a complete notebook backup before any explicit data restoration.",
-  "deploymentId": "dpl_E6v9zr2TgMEdTLKh1NJq5NeMRCLG",
+  "deploymentId": "<identifiant retiré>",
   "deploymentType": "preview with stable public beta alias",
-  "publicUrl": "https://app-vacances-27-beta-eliottle.vercel.app",
-  "previousDeploymentId": "dpl_Pa7FKYDyjEwsAtMaYxKRvnZe76NS",
+  "publicUrl": "<adresse de déploiement retirée>",
+  "previousDeploymentId": "<identifiant retiré>",
   "sourceStillMatchesGate": true,
   "publicationDate": "2026-10-19",
   "timezone": "Asia/Shanghai"

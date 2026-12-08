@@ -34,13 +34,13 @@ Le gate `npm run verify:local` est **réussi : 24/24 étapes, exit 0, `notRun: [
 
 Empreinte source : `5a4ded414fe9d67df25df2f742bf0f313955963638173b22c355ed807f867e69`. Build factice testé : `1804a388b9fc93a5cb73bb4e0783ead553b57318c3e4d29bb4a2fa407016310d`. Le candidat de publication est reconstruit séparément avec la configuration de la cible : `6b78bce678df535a22170f98670d930bd65df61c4675448b2246380a415b1cb3`. Dossier externe : `C:/Users/eliot/Documents/detours-release-logos-palettes-20261019`.
 
-Publication terminée sur **https://app-vacances-27-beta-eliottle.vercel.app/**. Déploiement preview **READY** : `dpl_61vHQY2eSUUTK9x6WPy6RgPkV1sy`. La preview protégée a été contrôlée via le connecteur authentifié, puis le seul alias bêta a été réassigné. Son exception publique existante est conservée ; domaine principal et protection globale inchangés.
+Publication terminée sur **<adresse de déploiement retirée> Déploiement preview **READY** : `<identifiant retiré>`. La preview protégée a été contrôlée via le connecteur authentifié, puis le seul alias bêta a été réassigné. Son exception publique existante est conservée ; domaine principal et protection globale inchangés.
 
 Le contrôle public a vérifié les tailles/SHA-256 des **33 fichiers** et le service worker exact, puis les pixels de l’oiseau bordeaux clair (moyenne RGB 153/97/116) avec fond rosé `#F4E8E5`. Le logo violet, la sélection de palette et les notes sont conservés après fermeture/réouverture hors ligne et reconnexion. Aucun débordement à 390 px, aucune erreur d’exécution.
 
 [Contrôle public](published-verification.json), [livraison](release.json), [capture bordeaux clair](published-bordeaux-light.png), [capture publique](published-390.png), [retour arrière](rollback.json). L’empreinte source après publication correspond toujours au gate. Le diff inverse est vérifié sans mutation.
 
-Pour revenir au frontend antérieur, réassigner uniquement l’alias bêta à `dpl_E6v9zr2TgMEdTLKh1NJq5NeMRCLG`. Son build `d5781145720af29541dd8bec34246df769733596383a5d88e737af769406fb0f` est également conservé dans `previous-dist/` du dossier externe de livraison. Ne pas effacer le stockage des carnets ni rétrograder les migrations. Aucun commit/push Git ou changement de base distante n’a été effectué.
+Pour revenir au frontend antérieur, réassigner uniquement l’alias bêta à `<identifiant retiré>`. Son build `d5781145720af29541dd8bec34246df769733596383a5d88e737af769406fb0f` est également conservé dans `previous-dist/` du dossier externe de livraison. Ne pas effacer le stockage des carnets ni rétrograder les migrations. Aucun commit/push Git ou changement de base distante n’a été effectué.
 
 La cible est la bêta déjà publiée dans cette conversation. L’ancien déploiement est conservé pour retour arrière. Aucun changement de base distante, de domaine principal ou de protection globale n’est nécessaire.
 

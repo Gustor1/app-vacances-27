@@ -57,15 +57,15 @@ Pour annuler : retirer uniquement les imports et intégrations TripTiming/useTri
 
 ## Publication demandée le 3 novembre 2026
 
-À la demande explicite de publier sur la version live sans relancer les longues suites, livraison sur la bêta habituelle : https://app-vacances-27-beta-eliottle.vercel.app/.
+À la demande explicite de publier sur la version live sans relancer les longues suites, livraison sur la bêta habituelle : <adresse de déploiement retirée>
 
-- Déploiement Vercel : `dpl_8NJY36kLyvDStPkvzEDkVVtotSW7`, état **READY** ; URL de version : https://app-vacances-27-ntueig5tx-eliottle.vercel.app.
+- Déploiement Vercel : `<identifiant retiré>`, état **READY** ; URL de version : <adresse de déploiement retirée>
 - Réassignation de l’alias bêta confirmée par lecture Vercel ; accès public spécifique de l’alias conservé. Les autres adresses restent inchangées.
 - Build : `1d8c1bdb209b867759b33e59f687c96418e3fbef6761b81b4b96f1cbffbe9c30`. Compilation Vite réussie, service worker généré, intégrité des 115 ressources du manifeste contrôlée localement. Avertissements de taille de chunk et import statique/dynamique des sprites déjà présents, sans échec de compilation.
 - Configuration : les trois paramètres publics Vite locaux correspondent exactement aux variables preview du projet. Aucune variable distante modifiée. Seuls les fichiers compilés et leur configuration statique sont envoyés, sans fichier d’environnement ou source privée.
 - Les tests ciblés, types et lint de la livraison locale précédente sont réutilisés. Aucune nouvelle exécution du gate, des suites globales ou de tests authentifiés ; contrôle distant limité à l’état READY et à l’affectation de l’alias, sans nouveau test navigateur public.
 - Copie récupérable du code, patch, build candidat et référence de retour arrière : `C:/Users/eliot/Documents/detours-release-20261103-compteur-1793651988724/`.
-- Retour arrière : réassigner uniquement l’alias bêta à `dpl_nyPjrPj8ShMczGVCjggSKNAZt4qw` (`app-vacances-27-873i684rj-eliottle.vercel.app`). Aucune restauration de données nécessaire.
+- Retour arrière : réassigner uniquement l’alias bêta à `<identifiant retiré>` (`<adresse de déploiement retirée>`). Aucune restauration de données nécessaire.
 - Aucun commit, push GitHub, fusion ou changement de base distante effectué. Le déploiement inclut le compteur sur l’état local avec les corrections antérieures conservées.
 
 Si une ancienne fenêtre garde l’ancienne interface, fermer toutes les fenêtres/onglets Détours puis rouvrir la bêta, sans effacer les données du navigateur.

@@ -4,8 +4,8 @@ Publication demandée pour montrer les travaux aux proches, avec audit global re
 
 ## Liens publics
 
-- Détours : https://app-vacances-27-beta-eliottle.vercel.app/
-- Atelier des mascottes : https://app-vacances-27-beta-eliottle.vercel.app/mascotte/
+- Détours : <adresse de déploiement retirée>
+- Atelier des mascottes : <adresse de déploiement retirée>
 - Branche GitHub : https://github.com/Gustor1/app-vacances-27/tree/codex/demo-progression-20261025
 - PR en brouillon vers `codex/carnets-universels` : https://github.com/Gustor1/app-vacances-27/pull/5
 
@@ -13,10 +13,10 @@ Commit applicatif : `b6f186b47e30622cc0d4ec151fa788b44039ed05`. Le push distant 
 
 ## Déploiement final
 
-Projet Vercel existant : `app-vacances-27` (`prj_GdllwjlfvjDogyKdH2ABRJay350a`), équipe `eliottle`.
+Projet Vercel existant : `app-vacances-27` (`<identifiant retiré>`), équipe `<équipe Vercel>`.
 
-- Déploiement final : `dpl_DgZQ9gmstEUvDvwfVvRVuxwVdxeU`, état `READY`.
-- URL du déploiement : `https://app-vacances-27-1nwposnwh-eliottle.vercel.app` (l’alias bêta ci-dessus est le lien public à partager).
+- Déploiement final : `<identifiant retiré>`, état `READY`.
+- URL du déploiement : `<adresse de déploiement retirée>` (l’alias bêta ci-dessus est le lien public à partager).
 - Build réellement servi : `034dd551dcec87d1fac14c4eb1cdacc282835260b23327d03a04cfe96c50934b`.
 - Entrée observée dans l’accueil publié : `/assets/index-YmuK6ke3.js`.
 - Manifeste public lu dans le navigateur : 108 fichiers, dont 8 pour l’atelier des mascottes. Copie dans `build-info-public.json`.
@@ -67,4 +67,4 @@ Le `dist/` local restant est le build du gate à backend factice. La version pub
 
 ## Retour arrière
 
-L’alias bêta pointait avant cette livraison sur `dpl_61vHQY2eSUUTK9x6WPy6RgPkV1sy`. Réassigner ce même alias à ce déploiement permet de revenir au frontend précédent, sans intervention sur les carnets ou la base distante. Un retour du code ne restaure pas les données utilisateur : préserver les sauvegardes avant toute restauration explicite.
+L’alias bêta pointait avant cette livraison sur `<identifiant retiré>`. Réassigner ce même alias à ce déploiement permet de revenir au frontend précédent, sans intervention sur les carnets ou la base distante. Un retour du code ne restaure pas les données utilisateur : préserver les sauvegardes avant toute restauration explicite.

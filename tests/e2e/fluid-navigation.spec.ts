@@ -19,8 +19,8 @@ for (const width of [320, 390, 740, 1000]) {
     await expect(page.getByRole('group', { name: 'Actions du compte' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(account).toBeFocused();
-    await search.fill('Shenzhen');
-    await expect(page.getByRole('heading', { name: 'À la recherche de « Shenzhen »' })).toBeVisible();
+    await search.fill('Pékin');
+    await expect(page.getByRole('heading', { name: 'À la recherche de « Pékin »' })).toBeVisible();
   });
 }
 

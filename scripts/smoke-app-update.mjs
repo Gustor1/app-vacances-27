@@ -27,7 +27,7 @@ for (const engine of [chromium, webkit]) {
     // Leave a real unsaved city form visible through failed installation/resume.
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('button', { name: 'Mon planning', exact: true }).click();
-    await page.getByRole('button', { name: 'Modifier Shenzhen', exact: true }).click();
+    await page.getByRole('button', { name: 'Modifier Pékin', exact: true }).click();
     await page.getByRole('dialog').getByLabel('Ville, région ou lieu de séjour', { exact: true }).fill('Brouillon ville préservé');
     const build = JSON.parse(await readFile('dist/build-info.json', 'utf8'));
     const lazy = build.files.find(file => /\/WorldView-.*\.js$/.test(file.path));
@@ -75,7 +75,7 @@ for (const engine of [chromium, webkit]) {
     if (engine === chromium) await expect.poll(async () => (await Promise.all(context.serviceWorkers().map(worker => worker.evaluate(async () => !(await caches.keys()).includes('a-l-est-previous-test')).catch(() => false)))).some(Boolean), { timeout: 15000 }).toBe(true);
     page = await context.newPage(); await page.goto(server.url);
     page.on('pageerror', error => errors.push(error.message));
-    await page.getByRole('button', { name: 'Ouvrir Chine 2027', exact: true }).click();
+    await page.getByRole('button', { name: 'Ouvrir Exemple · Chine', exact: true }).click();
     await page.locator('.app-shell').waitFor();
     await page.waitForFunction(async () => !(await caches.keys()).includes('a-l-est-previous-test'));
     await page.waitForFunction(async () => {

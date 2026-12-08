@@ -1,10 +1,10 @@
 # Publication bêta — 12 novembre 2026
 
-Demande explicite de l'utilisateur : mettre en ligne les cartes « En direct du carnet » de la vue Maintenant. Production (`app-vacances-27.vercel.app`, `main` du 2 octobre), `main`, la base partagée `codex/carnets-universels` et Supabase inchangés. Aucune migration.
+Demande explicite de l'utilisateur : mettre en ligne les cartes « En direct du carnet » de la vue Maintenant. Production (`<adresse de production retirée>`, `main` du 2 octobre), `main`, la base partagée `codex/carnets-universels` et Supabase inchangés. Aucune migration.
 
 ## Version publiée
 
-- Alias `app-vacances-27-beta-eliottle.vercel.app` réassigné à `dpl_ANqKU6VQ9yPeaEieHYFCsbbKz66T` (`app-vacances-27-rkdjao6ni-eliottle.vercel.app`) : build Git de Vercel pour la branche `claude/live-activity-video`, commit `708cf72` (PR #12, **non fusionnée** dans `codex/carnets-universels` au moment de la bascule).
+- Alias `<adresse de déploiement retirée>` réassigné à `<identifiant retiré>` (`<adresse de déploiement retirée>`) : build Git de Vercel pour la branche `claude/live-activity-video`, commit `708cf72` (PR #12, **non fusionnée** dans `codex/carnets-universels` au moment de la bascule).
 - Build servi `007f3eed533f90ca6481bba09f8be79e32aa7396978bea8e0e8ac58d7ec453c3`, `baseRevision` `708cf72`, entrée `/assets/index-BnadfX5s.js`.
 - Écart applicatif avec la bêta précédente (`5f706d7`) : `src/live-activities.ts`, `src/components/LiveActivities.tsx` et `.css`, branchement dans `src/components/NowView.tsx`, 21 lignes de `src/locales/now.ts`, test `tests/live-activities.test.mjs`. Aucune donnée, aucun format de sauvegarde modifié.
 - Variables Vercel de preview (URL Supabase, clé publique, collaboration) communes à toutes les branches : même configuration que la bêta précédente.
@@ -26,7 +26,7 @@ Non vérifiés : compte réel, OAuth, synchronisation distante, iPhone/Safari r�
 
 ## Retour arrière
 
-Réassigner uniquement l'alias bêta à `dpl_84HGMh3rL92FeZHHao5UQAhDnLkC` (`app-vacances-27-ox8c622t3-eliottle.vercel.app`, build `0cdbad5c…`, commit `5f706d7`). Aucune donnée à restaurer ; refaire ensuite la préparation hors ligne sur l'appareil.
+Réassigner uniquement l'alias bêta à `<identifiant retiré>` (`<adresse de déploiement retirée>`, build `0cdbad5c…`, commit `5f706d7`). Aucune donnée à restaurer ; refaire ensuite la préparation hors ligne sur l'appareil.
 
 ## Suite
 

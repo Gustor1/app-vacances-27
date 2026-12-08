@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "base": "https://app-vacances-27-beta-eliottle.vercel.app",
+  "base": "<adresse de déploiement retirée>",
   "commit": "88b641a5eeed666b3f7a01d36c2b6b5df25befb4",
   "buildId": "b38b6476d92f3ef1017d3b8ddafbd8822ed4da7ad9fc59e32e2429d596eb1d09",
   "verifiedFiles": 111,

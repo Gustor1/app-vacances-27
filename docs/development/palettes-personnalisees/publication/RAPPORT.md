@@ -1,11 +1,11 @@
 # Publication des palettes — 19 octobre 2026
 
-L’utilisateur a demandé « push ça en ligne ». La version locale validée est publiée sur la bêta Détours habituelle : **https://app-vacances-27-beta-eliottle.vercel.app/**.
+L’utilisateur a demandé « push ça en ligne ». La version locale validée est publiée sur la bêta Détours habituelle : **<adresse de déploiement retirée>
 
-- Projet/équipe vérifiés par le connecteur Vercel : `prj_GdllwjlfvjDogyKdH2ABRJay350a` / `team_lVeovobBaIvDqajTP8FZ3UvH`.
-- Déploiement **READY**, créé en preview : `dpl_E6v9zr2TgMEdTLKh1NJq5NeMRCLG`, URL identifiable `https://app-vacances-27-6irkdg4sk-eliottle.vercel.app` (protection Vercel existante).
-- Alias bêta réassigné après lecture authentifiée du manifeste et de l’entrée HTML de la preview. Protection du projet inchangée ; exception publique préexistante de l’alias conservée. L’alias `app-vacances-27.vercel.app` reste sur son déploiement précédent.
-- Ancien déploiement de la bêta conservé : `dpl_Pa7FKYDyjEwsAtMaYxKRvnZe76NS`, URL `app-vacances-27-k866hgari-eliottle.vercel.app`. Les 23 fichiers de son manifeste ont été téléchargés et vérifiés avant bascule, avec son service worker, dans `previous-dist/` du dossier externe de livraison.
+- Projet/équipe vérifiés par le connecteur Vercel : `<identifiant retiré>` / `<identifiant retiré>`.
+- Déploiement **READY**, créé en preview : `<identifiant retiré>`, URL identifiable `<adresse de déploiement retirée>` (protection Vercel existante).
+- Alias bêta réassigné après lecture authentifiée du manifeste et de l’entrée HTML de la preview. Protection du projet inchangée ; exception publique préexistante de l’alias conservée. L’alias `<adresse de production retirée>` reste sur son déploiement précédent.
+- Ancien déploiement de la bêta conservé : `<identifiant retiré>`, URL `<adresse de déploiement retirée>`. Les 23 fichiers de son manifeste ont été téléchargés et vérifiés avant bascule, avec son service worker, dans `previous-dist/` du dossier externe de livraison.
 - Aucun commit/push Git ou changement de base distante. Les fichiers locaux mixtes n’ont pas été réinitialisés. La publication transporte seulement les fichiers compilés et la configuration de desserte statique.
 
 ## Build et preuves
@@ -27,6 +27,6 @@ Le premier essai de la recette publique a terminé le parcours mais signalé deu
 
 Dossier externe : `C:/Users/eliot/Documents/detours-release-palettes-20261019`. Il contient le build nouveau, 256 fichiers source/config/tests/assets copiés (hors documents et secrets), leur manifeste, l’ancien build, les contrôles et la recette publique. Les sauvegardes antérieures restent conservées.
 
-Pour annuler ce frontend, réassigner uniquement l’alias `app-vacances-27-beta-eliottle.vercel.app` au déploiement `dpl_Pa7FKYDyjEwsAtMaYxKRvnZe76NS` avec la même équipe. Ne pas supprimer les carnets, le stockage navigateur, les anciens déploiements ni les migrations additives. Un retour de code ne restaure pas les données ; refaire un contrôle de préparation hors ligne après changement de version.
+Pour annuler ce frontend, réassigner uniquement l’alias `<adresse de déploiement retirée>` au déploiement `<identifiant retiré>` avec la même équipe. Ne pas supprimer les carnets, le stockage navigateur, les anciens déploiements ni les migrations additives. Un retour de code ne restaure pas les données ; refaire un contrôle de préparation hors ligne après changement de version.
 
 La personnalisation peut être testée via **Préférences → Couleurs → Plus de palettes**. Les sessions installées/onglets déjà ouverts peuvent proposer une mise à jour de l’application. Ne pas effacer le stockage pour actualiser l’interface.

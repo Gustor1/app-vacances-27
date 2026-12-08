@@ -75,12 +75,12 @@ test('native Chromium touch completes the mascot drag and leaves page scrolling 
 
 test('indicative centre and numbered places have names and keyboard popups',async({page})=>{
   await page.goto('/');await page.getByRole('button',{name:'Ajouter l’exemple Chine',exact:true}).click();
-  const marker=page.getByRole('button',{name:'Shenzhen · centre indicatif',exact:true});
+  const marker=page.getByRole('button',{name:'Pékin · centre indicatif',exact:true});
   await expect(marker).toBeVisible();await marker.focus();await page.keyboard.press('Enter');
-  await expect(page.locator('.leaflet-popup-content')).toContainText('Shenzhen · centre indicatif');
+  await expect(page.locator('.leaflet-popup-content')).toContainText('Pékin · centre indicatif');
   await page.keyboard.press('Escape');await expect(page.locator('.leaflet-popup')).toHaveCount(0);
   await page.locator('.sidebar').getByRole('button',{name:'La carte du voyage',exact:true}).click();
-  const city=page.getByRole('button',{name:'1. Shenzhen · 深圳',exact:true});
+  const city=page.getByRole('button',{name:'1. Pékin · 北京',exact:true});
   await expect(city).toBeVisible();await city.focus();await page.keyboard.press('Enter');
-  await expect(page.locator('.leaflet-popup-content')).toContainText('Shenzhen');
+  await expect(page.locator('.leaflet-popup-content')).toContainText('Pékin');
 });

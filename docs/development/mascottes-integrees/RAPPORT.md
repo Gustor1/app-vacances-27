@@ -4,11 +4,11 @@
 
 Pico (hirondelle, par défaut), Mochi (axolotl) et Bivouac (sac à dos) sont intégrés à l’accueil et aux vrais carnets. L’ancienne illustration statique est retirée de l’interface ; les messages utiles de premier carnet, de relecture et de préparation hors ligne sont conservés sous forme de texte.
 
-Site public : https://app-vacances-27-beta-eliottle.vercel.app/
+Site public : <adresse de déploiement retirée>
 Code publié : b1f243b6591a3923f26e6ba3edc42cae667af9b3, branche codex/mascottes-integrees.
 Pull request : https://github.com/Gustor1/app-vacances-27/pull/6 (brouillon vers codex/carnets-universels).
-Déploiement READY : dpl_GDbwpsdccHJuHsw4GmGDUwKpd6YT.
-URL du déploiement : https://app-vacances-27-gertqg8xa-eliottle.vercel.app
+Déploiement READY : <identifiant retiré>.
+URL du déploiement : <adresse de déploiement retirée>
 
 ## Utilisation
 
@@ -46,4 +46,4 @@ Sauvegarde externe : C:/Users/eliot/Documents/detours-mascottes-integration-reco
 
 Les 65 preuves historiques régénérées par les tests ont été archivées dans ce dossier externe, puis restaurées depuis la révision 70306fc. La liste est dans preserved-evidence.json. Les nouvelles preuves et les journaux sont rangés ici.
 
-L’alias bêta a été affecté au déploiement ci-dessus. Retour arrière possible en le réaffectant, sur autorisation, à dpl_DgZQ9gmstEUvDvwfVvRVuxwVdxeU (démo précédente avec mascotte statique). Aucune fusion main, modification de protection ou migration distante dans cette tâche. Le dist local reste celui du gate simulé : ne pas le publier ; Vercel a reconstruit depuis le commit poussé avec les variables existantes de la preview.
+L’alias bêta a été affecté au déploiement ci-dessus. Retour arrière possible en le réaffectant, sur autorisation, à <identifiant retiré> (démo précédente avec mascotte statique). Aucune fusion main, modification de protection ou migration distante dans cette tâche. Le dist local reste celui du gate simulé : ne pas le publier ; Vercel a reconstruit depuis le commit poussé avec les variables existantes de la preview.

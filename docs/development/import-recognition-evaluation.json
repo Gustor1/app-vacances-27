@@ -1183,32 +1183,32 @@
     "milliseconds": 6.748,
     "cities": [
       {
-        "name": "SHENZHEN",
+        "name": "Étape 1",
         "days": 3,
         "items": 15
       },
       {
-        "name": "GUANGZHOU",
+        "name": "Étape 2",
         "days": 3,
         "items": 12
       },
       {
-        "name": "YANGSHUO",
+        "name": "Étape 3",
         "days": 3,
         "items": 12
       },
       {
-        "name": "CHONGQING / WULONG",
+        "name": "Étape 4",
         "days": 4,
         "items": 23
       },
       {
-        "name": "CHENGDU",
+        "name": "Étape 5",
         "days": 3,
         "items": 21
       },
       {
-        "name": "Suzhou",
+        "name": "Étape 6",
         "days": 1,
         "items": 9
       }

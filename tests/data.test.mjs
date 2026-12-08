@@ -5,13 +5,13 @@ import { bonusItems } from '../src/data/bonus.ts';
 import { amapLink, amapSearch, parseBackup, safeExternalUrl, validateState, toggleValue } from '../src/lib.ts';
 const fresh = () => ({version:1,cities:structuredClone(initialCities),favorites:[],done:[],bookings:[],notes:{},departureDate:''});
 
-test('le carnet importe les 17 jours, les 6 villes documentées et Shanghai à compléter', () => {
+test('le carnet d’exemple fictif contient 6 jours, 3 villes documentées et Hangzhou à compléter', () => {
   const value = fresh();
   assert.equal(validateState(value),true);
-  assert.equal(initialCities.length,7);
-  assert.equal(initialCities.reduce((total,c)=>total+c.days.length,0),17);
-  assert.equal(initialCities.find(c=>c.id==='shanghai').days.length,0);
-  assert.equal(bonusItems.length,130);
+  assert.equal(initialCities.length,4);
+  assert.equal(initialCities.reduce((total,c)=>total+c.days.length,0),6);
+  assert.equal(initialCities.find(c=>c.id==='hangzhou').days.length,0);
+  assert.equal(bonusItems.length,10);
   assert.equal(new Set(bonusItems.map(b=>b.id)).size,bonusItems.length);
   assert.ok(bonusItems.every(b=>initialCities.some(c=>c.id===b.cityId)));
   assert.deepEqual(parseBackup(JSON.stringify(value)),value);
@@ -46,15 +46,16 @@ test('un import altéré est rejeté avant de remplacer le carnet',()=>{
 test('les listes personnelles se sauvegardent sans perdre les notes',()=>{
   const value=fresh();
   value.favorites=toggleValue(value.favorites,bonusItems[0].id);
-  value.done=['sz-1-arrival']; value.notes={general:'Mes billets',shenzhen:'Hôtel à Futian'};
-  value.bookings=['cq-1-raffles']; value.departureDate='2027-05-01';
+  value.done=['bj-1-arrival']; value.notes={general:'Mes billets',beijing:'Hôtel à Dongcheng'};
+  value.bookings=['xa-2-army']; value.departureDate='2027-05-01';
   assert.deepEqual(parseBackup(JSON.stringify(value)),value);
   assert.deepEqual(toggleValue(value.favorites,bonusItems[0].id),[]);
 });
-test('les précisions du document bonus sont reliées aux activités réservables',()=>{
-  const chongqing=initialCities.find(c=>c.id==='chongqing');
-  const steps=chongqing.days.flatMap(d=>d.steps);
-  assert.equal(steps.find(s=>s.id==='cq-1-raffles').booking,true);
-  assert.equal(steps.find(s=>s.id==='cq-2-theatre').booking,true);
-  assert.match(steps.find(s=>s.id==='cq-2-jiangbei').chineseName,/江滩公园/);
+test('l’exemple fictif garde des activités réservables et facultatives',()=>{
+  const beijing=initialCities.find(c=>c.id==='beijing');
+  const steps=beijing.days.flatMap(d=>d.steps);
+  assert.equal(steps.find(s=>s.id==='bj-2-palace').booking,true);
+  assert.equal(steps.find(s=>s.id==='bj-3-train').booking,true);
+  assert.equal(steps.find(s=>s.id==='bj-2-hutong').optional,true);
+  assert.match(steps.find(s=>s.id==='bj-2-palace').chineseName,/故宫/);
 });

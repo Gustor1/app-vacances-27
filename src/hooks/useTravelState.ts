@@ -2,10 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SetStateAction } from 'react';
 import type { StoredState } from '../types';
 import { cleanReferences, parseBackup, validateState } from '../lib';
-import { mergeCatalog, mergeChanges } from '../persistence';
+import { mergeChanges } from '../persistence';
 
 import { archive, chinaTrip, parseTrip, readTrip, recoveryKey, tripKey, writeTrip } from '../journeys';
-import { initialCities } from '../data/trip';
 import { useCloud } from '../cloud/CloudProvider';
 import type { TripStorage } from '../cloud/storage';
 import { commitAssistant, commitStepOrderUndo, writeWithRecovery, type StepOrderUndo } from '../travel-write';
@@ -25,7 +24,8 @@ function initialize(seed: StoredState, localStorage: TripStorage) {
   try {
     raw = localStorage.getItem(tripKey(id));
     const existing = readTrip(localStorage, id);
-    const state = existing.journey?.followsCatalog ? mergeCatalog(existing, initialCities) : existing;
+    // Notebooks are never merged with the bundled example: it is fictional and may change.
+    const state = existing;
     return {state,error:'',raw:null,blocked:false,recovery:readRecovery(id, localStorage)};
   } catch {
     return {state:seed,error:'La sauvegarde locale est illisible. Télécharge le fichier original pour le conserver.',raw,blocked:true,recovery:readRecovery(id, localStorage)};
