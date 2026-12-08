@@ -1,0 +1,218 @@
+Vérification locale : profils jetables, URL Supabase factice, sorties C:\Users\eliot\AppData\Local\Temp\detours-verify-mlLclQ
+
+Contrôle : palettes, logo et préférences
+
+Running 37 tests using 1 worker
+
+  ok  1 tests\e2e\apple-design.spec.ts:3:1 › closing a sheet preserves keyboard navigation and an unsaved trip stays unsaved (4.0s)
+  ok  2 tests\e2e\apple-design.spec.ts:15:1 › a mobile sheet follows a drag, reverses without losing the draft, then dismisses on a flick (3.1s)
+  ok  3 tests\e2e\apple-design.spec.ts:44:1 › reduced motion uses a static sheet and retains all keyboard controls (736ms)
+  ok  4 tests\e2e\brand-palettes.spec.ts:19:1 › the rendered bird and its badge follow all 24 palettes without changing the notebook (11.8s)
+  ok  5 tests\e2e\brand-palettes.spec.ts:67:1 › palette-colored brand survives reload and reaches the notebook footer (2.4s)
+  ok  6 tests\e2e\iphone-glass.spec.ts:5:1 › header fills the viewport and has no seam in both themes, before and after scrolling (1.8s)
+  ok  7 tests\e2e\iphone-glass.spec.ts:32:1 › a real touch opens and closes the glass bridge (1.6s)
+  ok  8 tests\e2e\palette-claire.spec.ts:8:1 › the approved bird is loaded and selection menus use the softened light field surface (816ms)
+  ok  9 tests\e2e\palette-claire.spec.ts:28:1 › bootstrap resolves the palette before React, including an explicit dark preference (670ms)
+  ok 10 tests\e2e\palette-claire.spec.ts:46:1 › theme changes sync between tabs, follow system settings and preserve notebook data (2.7s)
+  ok 11 tests\e2e\palette-claire.spec.ts:70:1 › rendered light surfaces, controls and composed translucent colors meet their contrast targets (1.2s)
+  ok 12 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in fr, including zoom and landscape (3.9s)
+  ok 13 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in en, including zoom and landscape (3.9s)
+  ok 14 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in zh-CN, including zoom and landscape (4.0s)
+  ok 15 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in es, including zoom and landscape (4.0s)
+  ok 16 tests\e2e\palettes-personnalisees.spec.ts:17:1 › all twelve families apply both appearances, keep notebooks intact and remain usable at 390px (8.5s)
+  ok 17 tests\e2e\palettes-personnalisees.spec.ts:59:1 › independent day/night choices survive reload, tab changes and legacy preference writes (4.7s)
+  ok 18 tests\e2e\palettes-personnalisees.spec.ts:78:3 › palette saving throw: session choices work, failure is visible, notebooks and old settings are preserved (1.9s)
+  ok 19 tests\e2e\palettes-personnalisees.spec.ts:78:3 › palette saving silent: session choices work, failure is visible, notebooks and old settings are preserved (1.9s)
+  ok 20 tests\e2e\palettes-personnalisees.spec.ts:97:1 › unknown stored version is retained, defaults stay usable and changing language does not overwrite it (882ms)
+  ok 21 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in fr (1.5s)
+  ok 22 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in en (1.5s)
+  ok 23 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in zh-CN (1.6s)
+  ok 24 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in es (1.6s)
+  ok 25 tests\e2e\palettes-personnalisees.spec.ts:122:1 › automatic appearance follows the system while keeping both choices, including before React loads (746ms)
+  ok 26 tests\e2e\preferences-refresh.spec.ts:4:1 › installation has the correct name and keeps the existing identity (11ms)
+  ok 27 tests\e2e\preferences-refresh.spec.ts:13:1 › mascot previews work while hidden, with keyboard selection and persistence (1.6s)
+  ok 28 tests\e2e\preferences-refresh.spec.ts:48:1 › black palette persists, follows automatic mode and is translated in every language (2.3s)
+  ok 29 tests\e2e\preferences.spec.ts:19:1 › dark preference persists and readable surfaces follow it (2.5s)
+  ok 30 tests\e2e\preferences.spec.ts:33:1 › automatic theme follows device changes but an explicit theme remains stable (1.7s)
+  ok 31 tests\e2e\preferences.spec.ts:47:1 › English navigation and editable forms cover all main views (3.1s)
+  ok 32 tests\e2e\preferences.spec.ts:80:1 › interface language does not translate or rewrite personal notes and source content (2.2s)
+  ok 33 tests\e2e\preferences.spec.ts:93:1 › two tabs synchronise theme and language preferences (2.4s)
+  ok 34 tests\e2e\preferences.spec.ts:108:1 › preferences keyboard Escape returns focus to its trigger (1.2s)
+  ok 35 tests\e2e\preferences.spec.ts:121:3 › mobile navigation and layouts fit 320px in both languages and themes (3.5s)
+  ok 36 tests\e2e\preferences.spec.ts:121:3 › mobile navigation and layouts fit 390px in both languages and themes (3.6s)
+  ok 37 tests\e2e\preferences.spec.ts:151:1 › selected map markers remain selected and their Amap popup follows the language (1.6s)
+
+  37 passed (1.7m)
+
+Contrôle : analyse planning simulée dans le navigateur
+
+Running 3 tests using 1 worker
+
+  ok 1 tests\e2e\planning-analysis.spec.ts:26:1 › SIMULATED provider: paste, analyze, correct, create and open an account-local notebook (5.0s)
+  ok 2 tests\e2e\planning-analysis.spec.ts:61:1 › SIMULATED slow provider: cancellation and new source suppress late results even if transport ignores abort (1.4s)
+  ok 3 tests\e2e\planning-analysis.spec.ts:93:1 › SIMULATED provider failures retain source through reload and never create a partial notebook (2.3s)
+
+  3 passed (10.3s)
+
+Contrôle : états L4/L5/L6 et préférences dans le navigateur
+
+Running 28 tests using 1 worker
+
+  ok  1 tests\e2e\l4-status.spec.ts:5:1 › compte sans session : file conservée, changement de compte isolé et échec local explicite (4.0s)
+  ok  2 tests\e2e\l5-maps.spec.ts:7:51 › cartes google : recherche distincte du trajet, modes et prochaine étape (1.5s)
+  ok  3 tests\e2e\l5-maps.spec.ts:7:51 › cartes amap : recherche distincte du trajet, modes et prochaine étape (1.4s)
+  ok  4 tests\e2e\l5-maps.spec.ts:36:35 › voyage CN : préférence personnelle Google par défaut (1.4s)
+  ok  5 tests\e2e\l5-maps.spec.ts:36:35 › voyage FR : préférence personnelle Google par défaut (1.6s)
+  ok  6 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : fr, google, clavier, hors ligne et reflow (2.0s)
+  ok  7 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : fr, amap, clavier, hors ligne et reflow (1.9s)
+  ok  8 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : en, google, clavier, hors ligne et reflow (2.0s)
+  ok  9 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : en, amap, clavier, hors ligne et reflow (2.0s)
+  ok 10 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : zh-CN, google, clavier, hors ligne et reflow (1.9s)
+  ok 11 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : zh-CN, amap, clavier, hors ligne et reflow (2.0s)
+  ok 12 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : es, google, clavier, hors ligne et reflow (1.9s)
+  ok 13 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : es, amap, clavier, hors ligne et reflow (2.0s)
+  ok 14 tests\e2e\l5-now.spec.ts:8:63 › Maintenant fr : deux actions, adresse locale, données du jour, clavier et dates (2.4s)
+  ok 15 tests\e2e\l5-now.spec.ts:8:63 › Maintenant en : deux actions, adresse locale, données du jour, clavier et dates (2.5s)
+  ok 16 tests\e2e\l5-now.spec.ts:8:63 › Maintenant zh-CN : deux actions, adresse locale, données du jour, clavier et dates (2.5s)
+  ok 17 tests\e2e\l5-now.spec.ts:8:63 › Maintenant es : deux actions, adresse locale, données du jour, clavier et dates (2.4s)
+  ok 18 tests\e2e\l6-preparation.spec.ts:7:52 › L6 urban : comparer, annuler, adopter et revenir sans perdre billets/dépenses (2.4s)
+  ok 19 tests\e2e\l6-preparation.spec.ts:7:52 › L6 excursion : comparer, annuler, adopter et revenir sans perdre billets/dépenses (2.3s)
+  ok 20 tests\e2e\l6-preparation.spec.ts:7:52 › L6 transfer : comparer, annuler, adopter et revenir sans perdre billets/dépenses (2.3s)
+  ok 21 tests\e2e\l6-preparation.spec.ts:21:62 › L6 fr : saisie, inconnues, comparaison, clavier et 320px (1.7s)
+  ok 22 tests\e2e\l6-preparation.spec.ts:21:62 › L6 en : saisie, inconnues, comparaison, clavier et 320px (1.7s)
+  ok 23 tests\e2e\l6-preparation.spec.ts:21:62 › L6 zh-CN : saisie, inconnues, comparaison, clavier et 320px (1.8s)
+  ok 24 tests\e2e\l6-preparation.spec.ts:21:62 › L6 es : saisie, inconnues, comparaison, clavier et 320px (1.7s)
+  ok 25 tests\e2e\l6-preparation.spec.ts:35:1 › L6 lecteur : comparaison disponible, adoption et formulaires bloqués (1.4s)
+  ok 26 tests\e2e\map-preferences.spec.ts:26:1 › choix personnel : Google par défaut, Amap dans toutes les vues, conservation après rechargement sans modifier le carnet (2.8s)
+  ok 27 tests\e2e\map-preferences.spec.ts:47:1 › préférence entre onglets et sauvegarde refusée : choix actif mais échec annoncé (1.5s)
+  ok 28 tests\e2e\map-preferences.spec.ts:56:1 › préférences des comptes A et B et du mode local isolées, sans envoi de carnet (3.2s)
+
+  28 passed (1.0m)
+
+Contrôle : smoke-production
+Served build verified: 8e92682b50b79088365707cc4f760335c2ebab8b4a7c08b265e2925b60ed2392
+Service worker upgrade verified: previous cache replaced by current compiled assets.
+Production smoke passed: map selection, local geography, service worker, offline reload, offline notes, both source documents, mobile overflow, four interface languages offline, Chinese phrases, zero runtime errors, several journals offline, no China content in Japan, world first opened offline and personal visits persisted.
+Offline cache verified: 123 requests.
+
+Contrôle : smoke-backup
+Backup production smoke passed: export and restore offline in separate Chrome profiles, document and note content, reload, 390px, reduced motion, no runtime errors.
+
+Contrôle : smoke-ui
+Account errors, long text, layouts, 200% reflow and keyboard verified: fr.
+Account errors, long text, layouts, 200% reflow and keyboard verified: en.
+Account errors, long text, layouts, 200% reflow and keyboard verified: zh-CN.
+Account errors, long text, layouts, 200% reflow and keyboard verified: es.
+UI smoke passed: conflict export spacing and both download contents, radio choices, cold/reload tabs, lazy world, account menu keyboard, compiled Google config, 320/390/1440 layouts, recovery labels, modal spacing and pending sign-out cache preservation.
+
+Contrôle : smoke-common-sharing
+UI commune validée : trois profils créateur/éditeur/lecteur, rôles individuels, annulation et confirmation du départ, réinvitation, refus des anciens liens, contributions intactes, partage direct, conflit hors ligne, révocation et 320/390/1440px. API et sessions simulées.
+
+Contrôle : smoke-l4-offline
+L4 offline smoke passed: missing/corrected lazy cache, offline edit and reload, dated checks, bounded receipts, recovery keyboard, four languages, 320/390/1440.
+
+Contrôle : smoke-l4-persistence
+L4 disk-profile persistence passed: installed Chrome fully closed, reopened offline, note/document/cache preserved, reconnected. Isolated profile: C:\Users\eliot\AppData\Local\Temp\detours-l4-disk-0XwVv5. Network emulation; no real-account or iPhone proof.
+
+Contrôle : smoke-l5-now
+L5 compiled offline passed: hotel/show card, next step, booking, day note, personal map choice changed offline and preserved after reload, reduced motion, zero runtime errors.
+
+Contrôle : smoke-l6-preparation
+L6 compiled offline passed: compare/adopt, reload, booked activity warning, original restored, reservations/expenses preserved, reduced motion, no runtime errors.
+
+Contrôle : smoke-l8-release
+L8 compiled passed: served identity 8e92682b50b79088365707cc4f760335c2ebab8b4a7c08b265e2925b60ed2392; unopened world/Markdown modules offline; all views, note/reload; native cross-tab alternative/title/reader/revocation invalidation; no runtime errors. Account permissions simulated locally, not remote proof.
+
+Contrôle : kit et JSON structurés compilés hors ligne
+{"passed":true,"downloads":4,"output":"C:\\Users\\eliot\\AppData\\Local\\Temp\\detours-verify-mlLclQ\\docs\\development\\lot-03-bis-kit-import\\compiled"}
+
+Contrôle : PDF et DOCX compilés hors ligne
+{"passed":true,"documents":5,"output":"C:\\Users\\eliot\\AppData\\Local\\Temp\\detours-verify-mlLclQ\\docs\\development\\lot-03-documents\\compiled"}
+
+Contrôle : compagnon compilé hors ligne
+Companion compiled offline passed: checks, safe card, ideas, preview, undo, export and reload; no external requests during companion use (initial map requests recorded separately).
+
+Contrôle : souvenirs navigateur
+
+Running 9 tests using 1 worker
+
+  ok 1 tests\e2e\souvenirs.spec.ts:15:64 › personal memory fr: durable caption, explicit print consent, keyboard, widths and no private leaks (4.8s)
+  ok 2 tests\e2e\souvenirs.spec.ts:15:64 › personal memory en: durable caption, explicit print consent, keyboard, widths and no private leaks (3.0s)
+  ok 3 tests\e2e\souvenirs.spec.ts:15:64 › personal memory zh-CN: durable caption, explicit print consent, keyboard, widths and no private leaks (2.8s)
+  ok 4 tests\e2e\souvenirs.spec.ts:15:64 › personal memory es: durable caption, explicit print consent, keyboard, widths and no private leaks (2.8s)
+  ok 5 tests\e2e\souvenirs.spec.ts:36:1 › real decoder: EXIF rotation, metadata removal, signatures, unsupported formats and bounded output (821ms)
+  ok 6 tests\e2e\souvenirs.spec.ts:58:1 › IndexedDB atomic abort, quota failure, missing media, conflicts and account/trip isolation (444ms)
+  ok 7 tests\e2e\souvenirs.spec.ts:80:1 › photo package is bounded, integrity checked, restored without overwrite and idempotent (463ms)
+  ok 8 tests\e2e\souvenirs.spec.ts:95:1 › global media budget refuses a large batch atomically and concurrent tabs preserve revisions (842ms)
+  ok 9 tests\e2e\souvenirs.spec.ts:112:1 › cancel and unreadable photo recovery; deleting all days leaves the package accessible (3.8s)
+
+  9 passed (21.6s)
+
+Contrôle : souvenirs compilés hors ligne
+Souvenirs compiled: offline photo, explicit print choices, separate backup, fresh restore, retry and delete passed.
+
+Contrôle : assistant navigateur
+
+Running 14 tests using 1 worker
+
+  ok  1 tests\e2e\assistant.spec.ts:17:62 › assistant fr search, safe sources, preview, actual note, undo, keyboard and mobile (4.3s)
+  ok  2 tests\e2e\assistant.spec.ts:17:62 › assistant en search, safe sources, preview, actual note, undo, keyboard and mobile (2.1s)
+  ok  3 tests\e2e\assistant.spec.ts:17:62 › assistant zh-CN search, safe sources, preview, actual note, undo, keyboard and mobile (2.2s)
+  ok  4 tests\e2e\assistant.spec.ts:17:62 › assistant es search, safe sources, preview, actual note, undo, keyboard and mobile (2.0s)
+  ok  5 tests\e2e\assistant.spec.ts:31:1 › actual field, move and coherent lightened day retain original history and export (4.0s)
+  ok  6 tests\e2e\assistant.spec.ts:41:1 › concurrent revision blocks application and undo, preserving the other tab (2.4s)
+  ok  7 tests\e2e\assistant.spec.ts:47:48 › storage before failure keeps explicit retry idempotent (1.9s)
+  ok  8 tests\e2e\assistant.spec.ts:47:48 › storage after failure keeps explicit retry idempotent (1.9s)
+  ok  9 tests\e2e\assistant.spec.ts:51:48 › shared reader controls, revoked rights are rechecked at commit (1.9s)
+  ok 10 tests\e2e\assistant.spec.ts:51:48 › shared editor controls, revoked rights are rechecked at commit (1.9s)
+  ok 11 tests\e2e\assistant.spec.ts:60:1 › closing a pending action cancels its late lock callback without writing (3.1s)
+  ok 12 tests\e2e\assistant.spec.ts:67:1 › ambiguous tomorrow near midnight requires an explicit dated destination (1.6s)
+  ok 13 tests\e2e\assistant.spec.ts:72:1 › account switch while waiting for lock clears session and rejects late action (2.7s)
+  ok 14 tests\e2e\assistant.spec.ts:79:1 › revision arriving during pending lock is preserved and refreshed for a new preview (2.4s)
+
+  14 passed (36.3s)
+
+Contrôle : assistant compilé hors ligne
+Assistant compiled offline passed: local search, preview, actual mutation, double click, reload, export and imported copy; no assistant external requests.
+
+Contrôle : mascotte navigateur
+
+Running 11 tests using 1 worker
+
+  ok  1 tests\e2e\floating-mascot.spec.ts:5:1 › animated companions: three characters, narrow hitbox, drag, preferences and real trip shortcuts (4.9s)
+  ok  2 tests\e2e\floating-mascot.spec.ts:53:1 › touch drag, cancellation, reduced motion and viewport resizing (830ms)
+  ok  3 tests\e2e\floating-mascot.spec.ts:82:39 › companion and menu stay reachable at every edge (home) (2.0s)
+  ok  4 tests\e2e\floating-mascot.spec.ts:82:39 › companion and menu stay reachable at every edge (notebook) (2.5s)
+  ok  5 tests\e2e\mascot.spec.ts:17:64 › mascot fr: genuine states, themes, widths, zoom, keyboard and accessible text (2.7s)
+  ok  6 tests\e2e\mascot.spec.ts:17:64 › mascot en: genuine states, themes, widths, zoom, keyboard and accessible text (2.6s)
+  ok  7 tests\e2e\mascot.spec.ts:17:64 › mascot zh-CN: genuine states, themes, widths, zoom, keyboard and accessible text (2.6s)
+  ok  8 tests\e2e\mascot.spec.ts:17:64 › mascot es: genuine states, themes, widths, zoom, keyboard and accessible text (2.6s)
+  ok  9 tests\e2e\mascot.spec.ts:51:1 › toggle is immediate, durable, keyboard accessible and leaves the import untouched (3.2s)
+  ok 10 tests\e2e\mascot.spec.ts:68:1 › failed image and failed preference write leave all ordinary actions available (1.9s)
+  ok 11 tests\e2e\mascot.spec.ts:82:1 › account switch resets personal visibility and welcome without touching another scope (1.4s)
+
+  11 passed (29.4s)
+
+Contrôle : mascotte compilée hors ligne
+Mascot compiled offline, preference and readiness checks passed.
+
+Contrôle : lieux compilés hors ligne
+Places compiled offline passed: reload, credits, export, remote photo opt-in, unavailable search, removal and originals.
+
+Contrôle : PWA mobile compilée
+PWA mobile compiled passed: 40 layouts, icons served/cached, manifest/installability, four languages, offline edit/close/reopen/reconnect; build 8e92682b50b79088365707cc4f760335c2ebab8b4a7c08b265e2925b60ed2392.
+
+Contrôle : mise à jour Chrome et WebKit
+chromium: update detected and applied; cache upgraded and new worker controls the page.
+chromium: resume detects release through the old HTML cache; manual update preserves journals; new release works offline.
+webkit: update detected and applied; cache upgraded and new worker controls the page.
+webkit: resume, manual update, journals and cache verified. Offline emulation excluded (Playwright #42775).
+
+Contrôle : titre installation Chrome avec ancien manifeste en cache
+Chrome installation manifest: stale worker reproduced, corrected name online/offline, app identity and notebook preserved.
+
+Contrôle : planning compilé, carte, hors ligne et restauration
+Planning import production smoke passed: real local file recognition while offline (days, dates, times, activities, suggestion), explicit demonstration for one Louvre map marker, disabled remote extraction, keyboard/source choice, corrected preview, durable creation, unknown places without invented coordinates/dates, reload, worker/offline planning and map, real downloaded archive restored equivalently in another profile, 320/390/1440px, zero runtime errors.
+Temporary screenshots: C:\Users\eliot\AppData\Local\Temp\detours-planning-import-0FVZi7
+Rapport : C:\Users\eliot\AppData\Local\Temp\detours-verify-mlLclQ\validation.json — RÉUSSI
+exit 0

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
+import type { SetStateAction } from 'react';
 import type { StoredState } from '../types';
 import { cleanReferences, parseBackup, validateState } from '../lib';
 import { mergeCatalog, mergeChanges } from '../persistence';
@@ -10,6 +10,7 @@ import { useCloud } from '../cloud/CloudProvider';
 import type { TripStorage } from '../cloud/storage';
 import { commitAssistant, commitStepOrderUndo, writeWithRecovery, type StepOrderUndo } from '../travel-write';
 import { assistantRevision, type AssistantProposal } from '../assistant';
+import { withFreshLock } from '../fresh-lock';
 
 export function recoveryState(raw: string): StoredState { try { return parseTrip(raw).state; } catch { const old = parseBackup(raw); return old.journey ? old : chinaTrip(old); } }
 
@@ -57,18 +58,21 @@ export function useTravelState(seed: StoredState, readOnly = false) {
   const strictBusy = useRef(false);
   useEffect(()=>{live.current.active=true;return()=>{live.current.active=false;};},[]);
 
-  const update = useCallback((action: SetStateAction<StoredState>, replace = false) => {
-    if (readOnlyRef.current) return;
+  /** Returns false when the change is refused before any write (read-only or invalid),
+   * so callers never announce a success that did not happen. */
+  const update = useCallback((action: SetStateAction<StoredState>, replace = false): boolean => {
+    if (readOnlyRef.current) return false;
     const base = current.current;
     const desired = cleanReferences(typeof action==='function' ? action(base) : action);
-    if (!validateState(desired) || desired.journey?.id !== id) { setStorageError('Une modification contient des informations invalides. Rien n’a été remplacé.'); return; }
+    if (!validateState(desired) || desired.journey?.id !== id) { setStorageError('Une modification contient des informations invalides. Rien n’a été remplacé.'); return false; }
     current.current=desired; setReactState(desired);
-    if (blocked.current && !replace) return;
+    if (blocked.current && !replace) return true;
     const actionNumber=++sequence.current;
     ++pending.current; setSaving(true);
-    const write = async () => {
+    /** Resolves true only when the notebook was actually written (lot ship 11: renews the freshness token). */
+    const write = async (): Promise<boolean> => {
       try {
-        if (readOnlyRef.current) return;
+        if (readOnlyRef.current) return false;
         const raw=localStorage.getItem(key);
         if (!raw && !replace) throw new Error('La sauvegarde a été supprimée dans un autre onglet. Ton carnet actuel reste exportable.');
         let merged=desired;
@@ -78,6 +82,15 @@ export function useTravelState(seed: StoredState, readOnly = false) {
           merged=cleanReferences(mergeChanges(unsavedBase.current || base,desired,latest));
           if (!validateState(merged) || merged.journey?.id !== id) throw new Error('Les modifications d’un autre onglet nécessitent une restauration. Exporte ton carnet avant de continuer.');
           if (JSON.stringify(archive(merged))!==JSON.stringify(archive(desired))) setSyncMessage('Les changements de l’autre onglet ont été conservés.');
+          // Nothing changed in this tab (startup snapshot): storage already holds `merged`.
+          // Rewriting it would replay a copy that may lag behind another tab's write,
+          // since localStorage reaches other tabs asynchronously, and erase that change.
+          if (!unsavedBase.current && JSON.stringify(base)===JSON.stringify(desired)) {
+            lastWritten.current=raw; committed.current=merged;
+            blocked.current=false; setStorageError(''); setCorruptRaw(null);
+            if (actionNumber===sequence.current) { current.current=merged; setReactState(merged); }
+            return false;
+          }
         }
         const nextRaw=JSON.stringify(archive(merged));
         const previous=writeWithRecovery(localStorage,merged);
@@ -86,11 +99,14 @@ export function useTravelState(seed: StoredState, readOnly = false) {
         lastWritten.current=nextRaw; committed.current=merged;
         blocked.current=false; setStorageError(''); setCorruptRaw(null);
         if (actionNumber===sequence.current) { current.current=merged; setReactState(merged); }
-      } catch (error) { unsavedBase.current ||= base; setStorageError(error instanceof Error && error.message.startsWith('La sauvegarde') ? error.message : 'Sauvegarde locale impossible. Exporte ton carnet pour conserver tes changements.'); }
+        return true;
+      } catch (error) { unsavedBase.current ||= base; setStorageError(error instanceof Error && error.message.startsWith('La sauvegarde') ? error.message : 'Sauvegarde locale impossible. Exporte ton carnet pour conserver tes changements.'); return false; }
       finally { --pending.current; if (!pending.current) setSaving(false); }
     };
-    const locked = async ():Promise<void> => { if(navigator.locks) {try {await navigator.locks.request(key,async()=>{await write();});} catch {await write();}} else await write(); };
+    // Lot ship 11: the lock also waits until this tab sees the previous holder's write.
+    const locked = async ():Promise<void> => { if(navigator.locks) {try {await withFreshLock(key,write,wrote=>wrote);} catch {await write();}} else await write(); };
     queue.current=queue.current.then(locked,locked).then(()=>undefined);
+    return true;
   }, [id,key,backupKey,localStorage]);
 
   // Controlled actions do not optimistically alter the visible/exportable state.
@@ -104,13 +120,14 @@ export function useTravelState(seed: StoredState, readOnly = false) {
     const actionNumber=++sequence.current;
     try {
       // No fallback without a lock: rerunning a checked write could overwrite another tab.
-      await navigator.locks.request(key,()=>{
+      // Strict: a copy that may lag behind another tab's write is refused, never merged.
+      await withFreshLock(key,()=>{
         const active=live.current.active && live.current.scope===scope && live.current.storage===localStorage && !signal?.aborted && actionNumber===sequence.current;
         const result=commitAssistant(localStorage,{scope,tripId:id,readOnly:readOnlyRef.current,allowedFields,active},proposal,undo);
         current.current=result.state; committed.current=result.state; lastWritten.current=JSON.stringify(archive(result.state));
         setReactState(result.state); if(result.recovery)setRecovery(result.recovery);
         setStorageError(''); setCorruptRaw(null);
-      });
+      },()=>true,{strict:true});
     } catch(error) {
       // Storage events are ignored while a write is pending. On a conflict,
       // refresh the missed revision so closing/rebuilding the preview can recover.
@@ -127,15 +144,21 @@ export function useTravelState(seed: StoredState, readOnly = false) {
     // Initialize the snapshot once; subsequent changes use the transactional setter.
   }, [initial.blocked,update]);
   useEffect(()=> {
-    const receive=(event: StorageEvent)=> {
+    // `fromAccount`: the account sync rewrote the record in this tab (lot ship 06). It is not
+    // another tab, and a rewrite that leaves the notebook unchanged deserves no message at all.
+    const receive=(event: StorageEvent, fromAccount=false)=> {
       if(event.key!==localStorage.physicalKey(key) || pending.current) return;
       const nextRaw = localStorage.getItem(key);
       if(nextRaw===lastWritten.current) return;
-      if(!event.newValue) { blocked.current=true; setStorageError('Le carnet a été supprimé dans un autre onglet. Ton exemplaire reste exportable.'); return; }
-      try { const next=readTrip(localStorage,id); current.current=next; committed.current=next; setReactState(next); blocked.current=false; setStorageError(''); setSyncMessage('Carnet actualisé depuis un autre onglet.'); }
-      catch { blocked.current=true;setCorruptRaw(event.newValue);setStorageError('La sauvegarde d’un autre onglet est illisible. Ton exemplaire reste exportable.'); }
+      if(!event.newValue) { blocked.current=true; setStorageError(fromAccount ? 'Le carnet a été supprimé depuis ton compte. Ton exemplaire reste exportable.' : 'Le carnet a été supprimé dans un autre onglet. Ton exemplaire reste exportable.'); return; }
+      try {
+        const next=readTrip(localStorage,id), changed=JSON.stringify(archive(next))!==JSON.stringify(archive(current.current));
+        current.current=next; committed.current=next; setReactState(next); blocked.current=false; setStorageError('');
+        if (changed) setSyncMessage(fromAccount ? 'Carnet mis à jour depuis ton compte.' : 'Carnet actualisé depuis un autre onglet.');
+      }
+      catch { blocked.current=true;setCorruptRaw(event.newValue);setStorageError(fromAccount ? 'La version de ton compte est illisible. Ton exemplaire reste exportable.' : 'La sauvegarde d’un autre onglet est illisible. Ton exemplaire reste exportable.'); }
     };
-    const cloudReceive = () => receive({ key: localStorage.physicalKey(key), newValue: localStorage.getItem(key) } as StorageEvent);
+    const cloudReceive = () => receive({ key: localStorage.physicalKey(key), newValue: localStorage.getItem(key) } as StorageEvent, true);
     window.addEventListener('storage',receive); window.addEventListener('detours-storage',cloudReceive);
     return ()=>{window.removeEventListener('storage',receive);window.removeEventListener('detours-storage',cloudReceive);};
   },[id,key,localStorage]);
@@ -154,19 +177,19 @@ export function useTravelState(seed: StoredState, readOnly = false) {
     window.addEventListener('pagehide',flush);
     return ()=>window.removeEventListener('pagehide',flush);
   },[id,key,localStorage]);
-  const setState = update as Dispatch<SetStateAction<StoredState>>;
+  const setState = update as (action: SetStateAction<StoredState>) => boolean;
   const undoStepOrder = async (undo: StepOrderUndo) => {
     if (!navigator.locks || strictBusy.current || pending.current || blocked.current || unsavedBase.current) throw new Error('Attends la sauvegarde. Si elle reste impossible, exporte le carnet.');
     strictBusy.current = true; ++pending.current; setSaving(true);
     const actionNumber = ++sequence.current;
     try {
-      await navigator.locks.request(key, () => {
+      await withFreshLock(key, () => {
         const active = live.current.active && live.current.scope === scope && live.current.storage === localStorage && actionNumber === sequence.current;
         const result = commitStepOrderUndo(localStorage, { tripId: id, readOnly: readOnlyRef.current, active }, undo);
         current.current = result.state; committed.current = result.state; lastWritten.current = JSON.stringify(archive(result.state));
         setReactState(result.state); if (result.recovery) setRecovery(result.recovery);
         setStorageError(''); setCorruptRaw(null);
-      });
+      }, () => true, { strict: true });
     } finally { strictBusy.current = false; --pending.current; if (live.current.active && !pending.current) setSaving(false); }
   };
   const replaceState=(next:StoredState)=> {update({...next,journey:state.journey},true);};

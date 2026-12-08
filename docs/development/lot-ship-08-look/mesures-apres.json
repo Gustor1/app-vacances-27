@@ -1,0 +1,374 @@
+{
+ "accueil-1440": {
+  "glass": 0,
+  "pills": 4,
+  "radii": {
+   "10px": 10,
+   "14px": 1,
+   "16px": 1,
+   "22px": 10,
+   "50px": 1,
+   "6px": 9,
+   "pill": 4
+  },
+  "weights": {
+   "400": 36,
+   "500": 7,
+   "600": 18,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS",
+   "BOULANGERIE"
+  ]
+ },
+ "planning-1440": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 21,
+   "14px": 1,
+   "16px": 6,
+   "22px": 7,
+   "2px": 1,
+   "50px": 9,
+   "6px": 3,
+   "pill": 1
+  },
+  "weights": {
+   "400": 55,
+   "500": 8,
+   "600": 38,
+   "700": 3,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS",
+   "UN VOYAGEÀ MON RYTHME"
+  ]
+ },
+ "vue-ensemble-1440": {
+  "glass": 2,
+  "pills": 1,
+  "radii": {
+   "10px": 9,
+   "14px": 1,
+   "16px": 5,
+   "22px": 2,
+   "50px": 5,
+   "pill": 1
+  },
+  "weights": {
+   "400": 27,
+   "500": 2,
+   "600": 24,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "carte-1440": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 9,
+   "14px": 1,
+   "16px": 4,
+   "22px": 3,
+   "2px": 1,
+   "50px": 6,
+   "6px": 1,
+   "pill": 1
+  },
+  "weights": {
+   "400": 25,
+   "500": 1,
+   "600": 21,
+   "700": 3,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "pratique-1440": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 14,
+   "14px": 1,
+   "16px": 1,
+   "22px": 7,
+   "3px": 1,
+   "50px": 4,
+   "6px": 1,
+   "pill": 1
+  },
+  "weights": {
+   "400": 41,
+   "500": 5,
+   "600": 38,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "bonus-1440": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 13,
+   "14px": 1,
+   "16px": 3,
+   "22px": 2,
+   "50px": 5,
+   "6px": 1,
+   "pill": 1
+  },
+  "weights": {
+   "400": 19,
+   "500": 1,
+   "600": 25,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "maintenant-1440": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 9,
+   "14px": 1,
+   "16px": 1,
+   "22px": 4,
+   "50px": 4,
+   "pill": 1
+  },
+  "weights": {
+   "400": 16,
+   "500": 3,
+   "600": 21,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "preferences-1440": {
+  "glass": 0,
+  "pills": 4,
+  "radii": {
+   "10px": 33,
+   "14px": 1,
+   "16px": 2,
+   "22px": 11,
+   "4px": 48,
+   "50px": 1,
+   "6px": 9,
+   "pill": 4
+  },
+  "weights": {
+   "400": 74,
+   "500": 7,
+   "600": 31,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS",
+   "BOULANGERIE"
+  ]
+ },
+ "accueil-390": {
+  "glass": 0,
+  "pills": 4,
+  "radii": {
+   "10px": 6,
+   "12px": 1,
+   "16px": 1,
+   "22px": 8,
+   "50px": 1,
+   "6px": 9,
+   "pill": 4
+  },
+  "weights": {
+   "400": 24,
+   "500": 7,
+   "600": 10,
+   "800": 2
+  },
+  "caps": [
+   "BOULANGERIE"
+  ]
+ },
+ "planning-390": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 22,
+   "14px": 1,
+   "16px": 7,
+   "22px": 7,
+   "2px": 1,
+   "50px": 8,
+   "6px": 3,
+   "pill": 1
+  },
+  "weights": {
+   "400": 49,
+   "500": 8,
+   "600": 42,
+   "700": 3,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "vue-ensemble-390": {
+  "glass": 2,
+  "pills": 1,
+  "radii": {
+   "10px": 9,
+   "14px": 1,
+   "16px": 6,
+   "22px": 2,
+   "50px": 5,
+   "pill": 1
+  },
+  "weights": {
+   "400": 25,
+   "500": 2,
+   "600": 28,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "carte-390": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 10,
+   "14px": 1,
+   "16px": 5,
+   "22px": 3,
+   "2px": 1,
+   "50px": 6,
+   "6px": 1,
+   "pill": 1
+  },
+  "weights": {
+   "400": 22,
+   "500": 1,
+   "600": 25,
+   "700": 3,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "pratique-390": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 12,
+   "14px": 1,
+   "16px": 2,
+   "22px": 6,
+   "50px": 4,
+   "6px": 1,
+   "pill": 1
+  },
+  "weights": {
+   "400": 35,
+   "500": 4,
+   "600": 38,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "bonus-390": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 14,
+   "14px": 1,
+   "16px": 4,
+   "22px": 2,
+   "50px": 5,
+   "6px": 1,
+   "pill": 1
+  },
+  "weights": {
+   "400": 16,
+   "500": 1,
+   "600": 29,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "maintenant-390": {
+  "glass": 0,
+  "pills": 1,
+  "radii": {
+   "10px": 9,
+   "14px": 1,
+   "16px": 2,
+   "22px": 4,
+   "50px": 4,
+   "pill": 1
+  },
+  "weights": {
+   "400": 14,
+   "500": 3,
+   "600": 25,
+   "700": 1,
+   "800": 2
+  },
+  "caps": [
+   "LES BEAUX DÉTOURS"
+  ]
+ },
+ "preferences-390": {
+  "glass": 0,
+  "pills": 4,
+  "radii": {
+   "10px": 29,
+   "12px": 1,
+   "16px": 2,
+   "22px": 9,
+   "4px": 48,
+   "50px": 1,
+   "6px": 9,
+   "pill": 4
+  },
+  "weights": {
+   "400": 62,
+   "500": 7,
+   "600": 23,
+   "800": 2
+  },
+  "caps": [
+   "BOULANGERIE"
+  ]
+ }
+}

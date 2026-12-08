@@ -1,0 +1,827 @@
+
+> carnet-chine-2027@1.0.0 verify:local
+> node scripts/verify-local.mjs
+
+Vérification locale : profils jetables, URL Supabase factice, sorties C:\Users\eliot\AppData\Local\Temp\detours-verify-qMFiKD
+
+Contrôle : types produit
+
+Contrôle : types tests/configurations
+
+Contrôle : lint
+
+Contrôle : tests unitaires
+✔ real verified write, idempotent retry, recovery, roundtrip and guarded undo: note (57.9573ms)
+✔ real verified write, idempotent retry, recovery, roundtrip and guarded undo: field (10.5874ms)
+✔ real verified write, idempotent retry, recovery, roundtrip and guarded undo: move (8.8376ms)
+✔ real verified write, idempotent retry, recovery, roundtrip and guarded undo: lighten (6.9371ms)
+✔ allowed fields change only their named field, keep private data and reject overlay confusion (3.0731ms)
+✔ closed vocabulary, malformed types, forbidden powers and bounded values fail before writing (5.3233ms)
+✔ reserved, pending booking, anchor and prepared activities are preserved (1.7739ms)
+✔ move keeps identity, notes, requirements, favorites and every preparation untouched (1.1226ms)
+✔ lightening is a single coherent archive with initial plan, booked steps and prior alternatives intact (1.0695ms)
+✔ ambiguous names and hostile source are literal searchable data and never grant rights (1.193ms)
+✔ tomorrow uses each destination calendar near midnight, ambiguity retained, DST and undated excluded (1.3213ms)
+✔ revision conflict before apply, after apply and before undo never overwrites third-party changes (11.1991ms)
+✔ reader, changed account/trip, late response, changed fields and revoked/deleted records reject mutations (9.1797ms)
+✔ a verified note follows existing private/shared projection; no assistant conversation is stored (1.1908ms)
+✔ quota before recovery or trip write preserves original and supports explicit offline retry (8.9061ms)
+✔ interrupted acknowledgement after atomic write reconciles once without duplicate notes or alternatives (8.8554ms)
+✔ tampered proposal and unreadable/deleted trip fail without resurrection (2.3657ms)
+✔ all assistant messages have four language entries (0.2921ms)
+✔ sauvegarde complète : tous les champs et relations dans un espace vierge, sans jetons (121.3656ms)
+✔ un carnet et une collection dépassant 5 Mo restent segmentés et restaurables, limites anciennes inchangées (645.0406ms)
+✔ segment coupé à une paire Unicode, octets exacts et corruption rejetée avant toute écriture (40.1083ms)
+✔ quota avant journal ne modifie rien ; interruption après carnet reprend sans duplication (20.3961ms)
+✔ collision, souvenirs et préférences existants conservés ; changement concurrent bloque (23.8193ms)
+✔ modification après interruption ne se fait pas écraser ; autre opération bloquée (13.71ms)
+✔ v1/v2 compatibles ; compte exporté seul, aucun droit ou file restauré (15.7639ms)
+✔ octets autour des limites historiques et v3, journal compact sous quota (237.2859ms)
+✔ quatre langues couvrent les messages de sauvegarde et leurs variables (0.6706ms)
+✔ un accusé de réception arrivé après un départ ne réactive jamais la capsule (34.7703ms)
+✔ une capsule distante inchangée ne redéclenche pas la synchronisation (0.4649ms)
+✔ résolution commune : choix complets requis et les deux sources restent récupérables (3.1911ms)
+✔ un changement de périmètre conserve le travail en attente sans réexposer une catégorie masquée (1.3897ms)
+✔ session expirée : identité de cache conservée sans jeton ; déconnexion enlève seulement l’indice, jamais les carnets (0.6895ms)
+✔ toutes les traductions bêta gardent les variables et les quatre langues (4.1716ms)
+✔ pays stables, statuts validés, anciens exports restent lisibles sans pays inventés (6.8711ms)
+✔ visites multi-pays idempotentes, annulation, import et duplication ne comptent pas des carnets (1.1836ms)
+✔ ancien séjour, suppression de carnet et restauration préservent les identités (0.6448ms)
+✔ repartir garde les adresses, enlève dates, réservations, références et dépenses (2.5823ms)
+✔ Google Maps encode accents, chinois, coordonnées validées, départ actuel et étape suivante ; Amap garde ses requêtes (0.7392ms)
+✔ projection partagée retire notes, références, documents, argent et champs futurs ; copie lecteur sans privés (12.0959ms)
+✔ fusion distante : champs indépendants, champ identique, suppression/modification et ordre concurrent (0.4724ms)
+✔ cache par compte et file atomique survivent au rechargement ; quota ne dissocie pas données et file (1.4224ms)
+✔ coupure pendant l’envoi et nouvelle édition : requête idempotente, nouvelle édition reste en attente (1.7055ms)
+✔ conflit conserve les versions, aucune réécriture silencieuse ; tombstone ne ressuscite jamais (2.7812ms)
+✔ droits retirés conservent un export isolé mais ne permettent aucun renvoi (0.661ms)
+✔ réinvitation réouvre le planning serveur, sauvegarde le travail refusé et un lecteur reste protégé localement (1.5462ms)
+✔ confirmations sur deux appareils ont les mêmes identités ; participer ne crée aucune visite (1.2565ms)
+✔ dates calendaires réelles, années bissextiles et limites (0.9056ms)
+✔ lendemain UTC : changements de mois, année et DST sans décalage (1.3425ms)
+✔ échappement des champs et identifiants stables sans injection (0.4124ms)
+✔ pliage RFC 5545 à 75 octets UTF-8 sans casser les caractères chinois ou emoji (0.6615ms)
+✔ ICS exporte uniquement les jours explicitement datés et inclut les notes chinoises et Amap (0.9778ms)
+✔ un champ importé ne crée jamais un événement et une date invalide est ignorée (0.6338ms)
+✔ departure checks only prove explicit bookings, requirements and pairwise complete intervals; no optional-empty or start-only false positives (5.8517ms)
+✔ dismissals reevaluate date/timezone or relevant data, not notes; stale issue cannot suppress new evidence (20.2143ms)
+✔ city-only saved ideas honor favorites, exclusions, completion, unknown durations and duplicates without coordinates (1.4308ms)
+✔ undo preserves concurrent notes/bookings/completion/timing and unrelated changes; concurrent same idea shares deterministic identity (1.5746ms)
+✔ validated optional device data roundtrips backups/duplicates, stays outside all projections, safe card is a whitelist (9.2691ms)
+✔ account/device checks survive acknowledgement, remote refresh and interrupted upload; reader and other accounts isolated (15.675ms)
+✔ le carnet importe les 17 jours, les 6 villes documentées et Shanghai à compléter (15.0524ms)
+✔ les adresses ouvrent Amap avec la bonne requête chinoise encodée (1.2787ms)
+✔ les liens externes malveillants et les faux domaines Amap sont écartés (0.1796ms)
+✔ un import altéré est rejeté avant de remplacer le carnet (5.2199ms)
+✔ les listes personnelles se sauvegardent sans perdre les notes (2.2611ms)
+✔ les précisions du document bonus sont reliées aux activités réservables (0.2058ms)
+✔ without any protected write, a holder reads at once (1.0601ms)
+✔ a holder waits until the previous write reaches its own storage (68.9972ms)
+✔ a write that never arrives makes the wait give up (74.1443ms)
+✔ a strict holder refuses a copy it could not refresh, and realigns the tokens (48.571ms)
+✔ an ordinary holder still writes after a timeout, and renews the token after its write (47.6278ms)
+✔ a holder that wrote nothing leaves the token alone (0.3916ms)
+✔ without IndexedDB, the lock behaves as before (0.2912ms)
+✔ the local token key never ends like a notebook key (0.1558ms)
+✔ migration complète, source brute et récupération conservées ; reprise idempotente (53.9778ms)
+✔ absence de source : aucune création implicite ; source invalide ou quota : récupération intacte (16.7662ms)
+✔ la migration ne réussit pas sans relecture de la sauvegarde (6.4018ms)
+✔ Chine, Japon et France sont indépendants ; un carnet vide ne reçoit aucun contenu Chine (7.3351ms)
+✔ duplication remappe toutes les relations sans perdre dates, coches ou montants (9.4921ms)
+✔ imports anciens, nouveaux et collection : copies supplémentaires ; format inconnu rejeté (27.9492ms)
+✔ heures locales : deux fuseaux, passage saisonnier, heure inexistante et répétée (2.8344ms)
+✔ devises : aucune conversion implicite, conversion explicite et overflow signalé (4.5925ms)
+✔ lot ship 06: a single-zone country proposes its time zone, a multi-zone one proposes nothing (12.5722ms)
+✔ Live Activities : décalage des fuseaux et heure locale de l’étape (20.08ms)
+✔ Live Activities : le détour du jour suit l’ordre de coche, pas la position (1.0018ms)
+✔ Live Activities : compteurs du carnet et traductions complètes (1.7695ms)
+✔ requête groupée : codes demandés, date réelle et conversions incomplètes (54.4513ms)
+✔ total personnel est recalculé depuis les originaux sans modifier les conversions enregistrées (22.9429ms)
+✔ cache public corrompu, date impossible ou horodatage futur ne donne jamais un faux taux (0.5023ms)
+✔ préférence personnelle valide et isolée par compte, aucun changement du carnet partagé (0.6483ms)
+✔ les préférences tolèrent un stockage absent, corrompu ou des options inconnues (1.5473ms)
+✔ les traductions préservent chaque variable dynamique (5.3581ms)
+✔ dates civiles localisées sans déplacement de jour, dates invalides gardées telles quelles (24.1134ms)
+✔ les quatre langues sont mémorisées et choisissent le bon format de date (0.4189ms)
+✔ chinois et espagnol couvrent le catalogue anglais sans modifier les valeurs personnelles (1.3748ms)
+✔ la langue conserve les textes personnels et interpole les valeurs sans les retraduire (0.1203ms)
+✔ pluriels : « 1 étape », « 1 journée », « 1 résultat » dans les quatre langues (1.1899ms)
+✔ chaque forme plurielle a ses trois traductions (0.3544ms)
+✔ dates : seule la première lettre prend une majuscule (0.2209ms)
+✔ l’ancien sous-titre par défaut, enregistré en français, se lit comme vide (0.3886ms)
+✔ model proposal validates against source with generated fields never marked user (2.1465ms)
+✔ invented title, booking, coordinates and unknown fields are rejected visibly (2.388ms)
+✔ malformed, fenced, ungrounded and overlong responses are refused (0.2593ms)
+✔ chat transport unwraps assistant content without treating prompt as output (1.8271ms)
+✔ scoring detects merged activities, wrong assignment, false booking and lost alternative (0.6012ms)
+✔ corpus and prompt remain frozen, all anchors have source and four languages covered (29.4728ms)
+✔ worker termination is idempotent for a real child terminated by signal (10.2947ms)
+✔ préférence cartes : Google par défaut même avec une ancienne ville Amap, sans mutation (1.2206ms)
+✔ Google listing searches use name, address and city even with coordinates; all entry points agree (2.0147ms)
+✔ directions preserve valid coordinates, modes and previous stop, omitting an unspecified origin (0.4466ms)
+✔ explicit Google listing ignores Amap preference and URL; generic links and directions preserve Amap (0.39ms)
+✔ mascot preference validates booleans and keeps old, corrupt and future data harmless (1.3387ms)
+✔ personal mascot settings never enter trip records or another account (0.4611ms)
+✔ every mascot message and preference has all four language versions (0.3229ms)
+✔ devise proposée pour un pays connu, choix explicite pour plusieurs pays ou pays ambigu (0.9347ms)
+✔ chaque dépense garde son taux, les changements de taux ne modifient que les montants non convertis (30.451ms)
+✔ les anciens taux sont figés sans inventer de date, y compris le budget original (1.16ms)
+✔ changement de référence aller-retour garde les originaux et toutes les conversions (14.5354ms)
+✔ arrondis par devise et par dépense, totals incomplets et débordements restent signalés (1.2292ms)
+✔ source des taux vérifiée, erreurs et réponses invalides ne deviennent jamais des conversions (29.5497ms)
+✔ les sauvegardes et projections conservent et valident les taux datés (1.7202ms)
+✔ Now uses each city’s civil day and allows overlapping days without device zone (2.1377ms)
+✔ Now selects first unfinished ordered step, confirmed reservations and day-local notes (0.3528ms)
+✔ Now keeps entered hotel address, flags dates, and chooses only booked departures for this city/day (2.5614ms)
+✔ Now dictionaries cover all messages without missing translations (0.4991ms)
+✔ demo preserves old journal identity separately and routes China to Amap, France to Google (0.9354ms)
+✔ disabled, missing key, unknown model and invalid settings never make a request (2.1403ms)
+✔ fixed endpoint, no redirect, key only in header, exact original text and strict public provenance (56.003ms)
+✔ transport oracle covers all frozen languages and is explicitly distinct from real model quality (66.5071ms)
+✔ hostile source stays in one data message and never becomes tools or extra roles (0.3419ms)
+✔ chosen MiniMax profile matches documented sampling and the frozen experiment output budget (0.2351ms)
+✔ public validator rejects version without altering source (0.6315ms)
+✔ public validator rejects coordinates without altering source (0.3446ms)
+✔ public validator rejects field without altering source (0.1952ms)
+✔ structurally valid invented city is refused by additional source guard (0.4089ms)
+✔ structurally valid invented date is refused by additional source guard (1.7421ms)
+✔ structurally valid invented booking is refused by additional source guard (1.3089ms)
+✔ structurally valid invented address is refused by additional source guard (0.3098ms)
+✔ negative reservation and valid literal date/time normalization are handled conservatively (1.628ms)
+✔ an explicitly confirmed booking is permitted without changing external evidence into user evidence (0.8855ms)
+✔ CLI refuses live execution without model choice or key, without creating a live run (372.5688ms)
+✔ wrong assignment and lost alternatives fail business metrics even if structure is valid (0.9253ms)
+✔ omissions, merges, false bookings and missing notes are not hidden by JSON validity (0.5241ms)
+✔ invalid JSON and Markdown fences remain visible errors, not repaired responses (0.9016ms)
+✔ HTTP 401 is sanitized, counted and never retried (0.9049ms)
+✔ HTTP 403 is sanitized, counted and never retried (0.3871ms)
+✔ HTTP 402 is sanitized, counted and never retried (0.307ms)
+✔ HTTP 429 is sanitized, counted and never retried (0.3086ms)
+✔ HTTP 500 is sanitized, counted and never retried (0.5745ms)
+✔ HTTP 503 is sanitized, counted and never retried (0.2779ms)
+✔ refusal, tool response, truncated output and malformed envelope do not become plannings (1.1657ms)
+✔ provider token counters are retained, absent or malformed counters are unavailable (1.2833ms)
+✔ body byte limits, UTF-8 errors and API-key echo are rejected safely (1.6802ms)
+✔ double submission makes one call, cancellation rejects late fetch and allows another request (3.2134ms)
+✔ pre-cancelled requests consume no attempt and timeout rejects fetch that ignores abort (16.9477ms)
+✔ timeout includes reading a delayed response body (15.4904ms)
+✔ in-process budget is bounded and durable reservation runs before each fetch (1.9912ms)
+✔ journal persists interruption, refuses replay, and a lock excludes simultaneous runs (14.8347ms)
+✔ 100 durable attempts cannot be reset by a new client or fresh process state (4.6812ms)
+✔ existing review correction, reload and idempotent creation preserve the previous notebook (15.1994ms)
+✔ live analysis separates raw fidelity, guard rejection, transport failure and unknown consumption (1.7163ms)
+✔ an unreturned safety case cannot be interpreted as a successful zero-hallucination check (0.2233ms)
+✔ hors ligne : manifeste de la version ouverte et ressources relues sans réseau (71.0834ms)
+✔ hors ligne : un chunk différé absent ou un fichier corrompu ne passe pas pour disponible (5.9154ms)
+✔ hors ligne : manifeste altéré ou cache absent ne confirme aucune préparation (2.1213ms)
+✔ contrôle daté : métadonnées bornées et isolées par compte/carnet, aucune source copiée (1.3139ms)
+✔ synchronisation : copie, file, requête active, conflit, compte absent et échec local distincts (0.2117ms)
+✔ offline checklist and recovery translations are complete (0.4375ms)
+✔ palette preferences are additive, recover from invalid data and preserve each valid appearance (2.5937ms)
+✔ signature light: text, selection, links, filled actions, control edges and focus remain readable (0.9132ms)
+✔ signature dark: text, selection, links, filled actions, control edges and focus remain readable (0.2389ms)
+✔ porcelaine light: text, selection, links, filled actions, control edges and focus remain readable (0.258ms)
+✔ porcelaine dark: text, selection, links, filled actions, control edges and focus remain readable (0.1936ms)
+✔ eucalyptus light: text, selection, links, filled actions, control edges and focus remain readable (0.1919ms)
+✔ eucalyptus dark: text, selection, links, filled actions, control edges and focus remain readable (0.176ms)
+✔ sauge light: text, selection, links, filled actions, control edges and focus remain readable (0.2625ms)
+✔ sauge dark: text, selection, links, filled actions, control edges and focus remain readable (0.2425ms)
+✔ ocean light: text, selection, links, filled actions, control edges and focus remain readable (0.3507ms)
+✔ ocean dark: text, selection, links, filled actions, control edges and focus remain readable (0.2442ms)
+✔ glacier light: text, selection, links, filled actions, control edges and focus remain readable (0.2398ms)
+✔ glacier dark: text, selection, links, filled actions, control edges and focus remain readable (0.1625ms)
+✔ foret light: text, selection, links, filled actions, control edges and focus remain readable (0.1315ms)
+✔ foret dark: text, selection, links, filled actions, control edges and focus remain readable (0.1303ms)
+✔ bordeaux light: text, selection, links, filled actions, control edges and focus remain readable (0.5521ms)
+✔ bordeaux dark: text, selection, links, filled actions, control edges and focus remain readable (0.1349ms)
+✔ corail light: text, selection, links, filled actions, control edges and focus remain readable (0.2372ms)
+✔ corail dark: text, selection, links, filled actions, control edges and focus remain readable (0.1601ms)
+✔ abricot light: text, selection, links, filled actions, control edges and focus remain readable (0.161ms)
+✔ abricot dark: text, selection, links, filled actions, control edges and focus remain readable (0.1158ms)
+✔ soleil light: text, selection, links, filled actions, control edges and focus remain readable (0.1266ms)
+✔ soleil dark: text, selection, links, filled actions, control edges and focus remain readable (0.3627ms)
+✔ violet light: text, selection, links, filled actions, control edges and focus remain readable (0.1695ms)
+✔ violet dark: text, selection, links, filled actions, control edges and focus remain readable (0.1253ms)
+✔ noir light: text, selection, links, filled actions, control edges and focus remain readable (0.1949ms)
+✔ noir dark: text, selection, links, filled actions, control edges and focus remain readable (0.1682ms)
+✔ generated startup assets agree with the palette catalog (4.9278ms)
+✔ pre-React bootstrap resolves custom palettes and survives unavailable or malformed storage without writes (12.2773ms)
+✔ deux onglets conservent notes distinctes, visites et changements imbriqués (8.2148ms)
+✔ collections créées simultanément et hébergements de villes différentes sont fusionnés (4.0092ms)
+✔ une suppression ou un nouvel ordre local ne supprime pas les nouveaux éléments distants (0.226ms)
+✔ le nouveau catalogue complète les journées et corrige les champs non personnalisés (18.0858ms)
+✔ les suppressions personnelles restent supprimées après mise à jour du catalogue (1.9077ms)
+✔ une ville retirée du catalogue reste conservée si elle contient des dépenses personnelles (1.0245ms)
+✔ les sauvegardes rejettent dates impossibles, ids vides et nouvelles collections malformées (4.3773ms)
+✔ Amap conserve une adresse de succursale précise et la recherche tolère les accents (0.3809ms)
+✔ search only sends explicit public terms/language, candidates remain distinct, bounded cache and malformed response (24.7767ms)
+✔ targeted entity/Commons lookup validates coordinates, URLs, dimensions and full credits without injecting markup (4.0893ms)
+✔ 429/503 honor Retry-After seconds and dates, no automatic retries; timeout/cancel/malformed and bounded concurrency (17.4924ms)
+✔ accepted coordinates preserve personal title/originals; export/restore/duplicate, private projection and removal are reversible (36.3149ms)
+✔ account/device associations never enter uploads and survive acknowledgement, remote updates, retry and late concurrent removal (10.6859ms)
+✔ real DOCX preserves headings, list items, table cells, Unicode and link text without following links (40.9591ms)
+✔ real excessive, forged, active, fake and entity packages reject without truncation (67.9795ms)
+✔ XML cannot expand entities; depth is bounded; text limit is UTF-16 without truncation (0.8953ms)
+✔ old and corrected document drafts round-trip in scope, preserving exact original extraction and no binary (3.6484ms)
+✔ external templates are static, localized, and document errors have four interface languages (0.8346ms)
+✔ extraction client is unavailable without an explicit build flag; no simulated result (1.4808ms)
+✔ endpoint fails closed when enablement, auth or quota adapter is absent (31.0044ms)
+✔ authentication, source bounds and atomic quota precede a provider call (4.2657ms)
+✔ provider receives only source plus extraction instructions, bounded strict output and no tools (3.0929ms)
+✔ invalid, hallucinated, incomplete, oversized outputs and provider errors are rejected without retries (6.7456ms)
+✔ cancellation and bounded provider timeout abort fetch and create no draft response (48.5743ms)
+✔ timeout bounds authentication and quota adapters even when they ignore cancellation (57.5719ms)
+✔ planning file reads UTF-8 text and Markdown without altering source, accents, newlines or BOM (1.7015ms)
+✔ planning file rejects unsupported and renamed binary documents (0.8869ms)
+✔ planning file rejects invalid UTF-8 and UTF-16 instead of replacing undecodable bytes (0.2565ms)
+✔ planning file enforces byte and character limits without truncation or premature reads (3.5867ms)
+✔ planning file reports empty content and read failures explicitly (0.2712ms)
+✔ three annotated programmes preserve dates, nights, suggestions and conflicts (39.3507ms)
+✔ untrusted JSON, invented source values, HTML and impossible values do not gain authority (1.2908ms)
+✔ explicit date choice and correction do not infer dates or hourly periods (0.3371ms)
+✔ incomplete manual corrections persist but cannot commit; invented descriptions reject (1.0807ms)
+✔ fully user-authored preview works without source; provider still requires source (0.9273ms)
+✔ explicitly excluded invalid hotel dates do not block the remaining itinerary (0.7434ms)
+✔ broad citations cannot silently discard unstructured source or invent approximate coordinates (0.7146ms)
+✔ confirmation summary includes all four preserved Paris notes before creation (0.1708ms)
+✔ recovery refuses a trip with mismatched journal content but reopens subsequent legitimate edits (6.3178ms)
+✔ durable session and repeated confirmation create a single independent trip (5.2362ms)
+✔ a stale confirmation cannot overwrite newer review corrections from another tab (2.9957ms)
+✔ a resumed prepared candidate keeps its saved review and source in the receipt (3.1079ms)
+✔ quota or interruption preserves source and stable identity, including after trip write (3.4684ms)
+✔ two accounts and local space are isolated, imported account trips do not enqueue sync (4.6991ms)
+✔ old draft sessions and additive review decisions round-trip without changing source (0.802ms)
+✔ lot ship 06: countries chosen at review reach the trip; unknown codes are refused (1.8763ms)
+✔ lot01 defect 07 (16.9484ms)
+✔ lot01 defect 08 (13.9311ms)
+✔ lot01 defect 12 (2.9792ms)
+✔ lot01 defect 15 (1.0479ms)
+✔ lot01 defect 17 (1.8362ms)
+✔ lot01 defect 19 (0.3585ms)
+✔ lot01 defect 20 (6.0331ms)
+✔ lot01 defect 23 (1.04ms)
+✔ lot01 defect 33 (0.4377ms)
+✔ compact programmes stay visible for review without rewriting their source or decisions (2.3446ms)
+✔ review separates explicit notes from unprocessed material and links incomplete assignments (0.6248ms)
+✔ lowercase words without a following structural day do not become cities (0.2006ms)
+✔ emoji and quoted text retain exact source provenance (0.235ms)
+✔ ASCII arrows do not split hyphenated names or ordinary minus signs (0.8307ms)
+✔ quote removal is restricted to line starts (0.1854ms)
+✔ weekday inside an activity does not define a new day (0.1964ms)
+✔ abbreviated dates need an explicit year and a literal dot (0.2561ms)
+✔ table inheritance stops at a new day or conflicting explicit date (0.2932ms)
+✔ PDF footer filtering preserves numbered activities and cautious continuation (0.4017ms)
+✔ a named confirmed hotel stays a stay while a budget estimate stays in notes (1.0089ms)
+✔ compacted long notes never disappear from the review behind a heading (7.5401ms)
+✔ a conditional alternative is never proposed as a confirmed ordinary activity (0.4262ms)
+✔ ambiguous numeric date after a day label leads to a review passage until user correction (0.284ms)
+✔ new personal notes are not mistaken for unprocessed source quotes (0.286ms)
+✔ a long promoted passage stays durable without truncating source or inventing a title (0.9254ms)
+✔ a named hotel with only an estimated price remains a proposed stay (0.3126ms)
+✔ unselected hotel estimates stay notes inside bullets and table cells too (0.3587ms)
+✔ local recognition: French Markdown (30.2778ms)
+✔ local recognition: English numbered list (1.2343ms)
+✔ local recognition: Spanish accents (1.0416ms)
+✔ local recognition: Chinese date and period (6.4547ms)
+✔ local recognition: French natural date (0.5315ms)
+✔ local recognition: English month first (0.4925ms)
+✔ local recognition: midnight and noon (0.5557ms)
+✔ local recognition: undated relative days (0.4348ms)
+✔ local recognition: no inferred year (0.4065ms)
+✔ local recognition: ambiguous numeric date (0.3847ms)
+✔ local recognition: invalid calendar date (0.3147ms)
+✔ local recognition: period is not a clock time (0.4666ms)
+✔ local recognition: suggestions remain optional (1.1841ms)
+✔ local recognition: positive reservation statement (0.9256ms)
+✔ local recognition: English negative reservation (0.3762ms)
+✔ local recognition: Chinese negative reservation (0.6872ms)
+✔ local recognition: multiple city blocks (0.3304ms)
+✔ local recognition: plain city before day (0.8258ms)
+✔ local recognition: missing city stays empty (0.2228ms)
+✔ local recognition: Markdown table (0.8087ms)
+✔ local recognition: table day and city columns (0.5012ms)
+✔ local recognition: indented multiline descriptions (0.605ms)
+✔ local recognition: unknown prose retained (0.3042ms)
+✔ local recognition: CRLF and Unicode bullets (0.4481ms)
+✔ local recognition: bold day and bullet title (0.3616ms)
+✔ local recognition: clock range retains end in description (0.2589ms)
+✔ local recognition: instructions are ordinary source text (0.2113ms)
+✔ local recognition: unknown headings retained (0.2531ms)
+✔ local recognition: no structure produces reviewable empty draft (0.3793ms)
+✔ local recognition: Chinese table (0.9939ms)
+✔ local recognition: partial date headings retain missing year (0.3633ms)
+✔ local recognition: ambiguous numeric date headings keep their structure (0.3278ms)
+✔ local recognition: numbered day headings (0.2913ms)
+✔ local recognition: period subheadings apply to activities (0.4978ms)
+✔ local recognition: plain period subtitles and explicit item override (0.5201ms)
+✔ local recognition: plain city blocks repeat (0.3571ms)
+✔ local recognition: clock-led activity containing a date is not a day (0.3655ms)
+✔ local recognition: numbered activity containing a date is not a day (0.2667ms)
+✔ local recognition: future reservation is not confirmed (0.3522ms)
+✔ local recognition: past reservation cancelled is not confirmed (0.3408ms)
+✔ local recognition: reservation uncertainty and restricted access are not bookings (0.4851ms)
+✔ local recognition: uppercase twelve hour clocks (0.3861ms)
+✔ recognized clock and date survive conversion; unknown source survives without full-source document (21.0055ms)
+✔ normalization never authorizes unrelated dates or times from a broad citation (0.939ms)
+✔ missing city cannot become a trip before user correction (0.6714ms)
+✔ invalid and oversized source fails before parsing (0.286ms)
+✔ bundled original planning preserves its six destinations, seventeen days and ninety-two activities (6.3069ms)
+✔ provider booking claims reject the same uncertain evidence as local recognition (1.5239ms)
+✔ stress evaluator never counts two names merged in one title as two activities (11.4419ms)
+✔ stress evaluator detects swapped days despite correct activity counts (2.841ms)
+✔ stress evaluator preserves intentional repeated visits on different days (0.7158ms)
+✔ stress evaluator catches false times, extra activities and wrong cities (0.8811ms)
+✔ stress corpus has 36 unique readable sources and source-grounded expectations (0.6218ms)
+✔ public minimum and full JSON adapt deterministically with external paths, never user evidence (37.9968ms)
+✔ bad format/version, backup, fields, bounds, dates, hours and unsafe schemes fail with paths (8.5466ms)
+✔ unmapped transfers, Unicode and literal markup remain text without expense creation (2.3371ms)
+✔ structured correction, quota/interruption/replay, intentional copy, export and account scope preserve data (39.9577ms)
+✔ every downloaded kit and example is generated from the exact runtime contract (8.6919ms)
+✔ le budget ne fusionne jamais euros et yuans sans taux renseigné (1.396ms)
+✔ les dates impossibles et les montants invalides sont rejetés (8.037ms)
+✔ les conversions dépassant les nombres finis ne produisent pas de faux total (0.2413ms)
+✔ le parsing des montants reste strict et accepte la virgule française (0.2299ms)
+✔ L6 : données absentes restent incomplètes ; conflit uniquement avec heures et durées suffisantes (6.653ms)
+✔ L6 urban : adoption, réservations, dépenses, Maintenant et retour au plan initial (2.4175ms)
+✔ L6 excursion : adoption, réservations, dépenses, Maintenant et retour au plan initial (0.551ms)
+✔ L6 transfer : adoption, réservations, dépenses, Maintenant et retour au plan initial (1.3349ms)
+✔ L6 : archives, projection explicite, duplication et retour préservent les relations (23.4538ms)
+✔ L6 : références supprimées nettoyées, ancien carnet accepté, valeurs invalides refusées (1.0123ms)
+✔ L6 : concurrence indépendante conservée et sélection divergente signalée (0.6249ms)
+✔ L6 : traductions complètes et variables préservées (0.3427ms)
+Fixture rls-check-810789b4-7d93-4dfe-af1b-77936526d7bf: tombstone verified, members removed, invitations cancelled; retained server history.
+Fixture rls-check-7fc8763c-3caa-43f1-a7b1-de78157d467c: tombstone verified, members removed, invitations cancelled; retained server history.
+✔ gate : un échec conserve son code et empêche les contrôles suivants (2.4572ms)
+✔ build : identité nouvelle acceptée, bundle ancien, manifeste altéré et chemin dangereux refusés (1.9666ms)
+✔ build servi : URL absolue sans baseURL, entrée et octets vérifiés (1.94ms)
+✔ distant simulé : échec après création/invitation nettoie seulement la fixture (1.2012ms)
+✔ distant simulé : nettoyage impossible conserve les deux erreurs et refuse conflit ou identité étrangère (1.0113ms)
+✔ distant simulé : réponse perdue nettoyée si la création est prouvée ; collision jamais supprimée (0.627ms)
+✔ distant simulé : sans création, pas de nettoyage ; identifiant arbitraire refusé (0.3121ms)
+✔ encoded image budgets reject unknown formats, truncated data and oversized pixels before decoding (1.6952ms)
+✔ scope keys cannot collide, including crafted separators and account switches (0.1632ms)
+✔ versioned note package rejects malformed or duplicate entries and preserves existing values (1.0375ms)
+✔ historical trip/full backup formats still restore and the media exclusion travels inside every new backup (25.4958ms)
+✔ all memory messages are translated with matching interpolation (0.5431ms)
+✔ order undo preserves concurrent changes outside the affected steps and is idempotent (22.3202ms)
+✔ concurrent edits, deletion, invalid order and read-only context cannot be overwritten (4.4483ms)
+✔ interrupted readback can retry without repeating the write or losing the recovery (1.7013ms)
+✔ account access changes and other account data remain protected (2.3525ms)
+✔ calendar boundaries include both departure and return, including a one-day stay (15.0496ms)
+✔ leap dates, year boundary, DST and zones use civil days (0.948ms)
+✔ missing, invalid, open-ended and explicit statuses never invent dates or mutate (0.6282ms)
+✔ selection ranks ongoing by recent start, future by earliest start, past by recent end; stable ties and shared participation (3.6682ms)
+✔ all countdown messages have three translated dictionaries (0.1932ms)
+✔ a ring crossing the antimeridian twice becomes two closed pieces, one per side (0.7643ms)
+✔ a ring that runs once around the globe is closed along its pole (0.148ms)
+✔ the bundled world map has no edge-to-edge jump left and keeps every country (27.0894ms)
+ℹ tests 362
+ℹ suites 0
+ℹ pass 362
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1315.9186
+
+Contrôle : build Vite
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 2266 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) C:/Users/eliot/Documents/app-vacances-27/src/mascots/sprites.js is dynamically imported by C:/Users/eliot/Documents/app-vacances-27/src/components/FloatingMascot.tsx but also statically imported by C:/Users/eliot/Documents/app-vacances-27/src/components/MascotPicker.tsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                                         1.04 kB │ gzip:   0.55 kB
+dist/assets/ETHK-B5-H-1MLb5v9x.bcmap                    4.43 kB
+dist/assets/HKscs-B5-H-CXbBbq6g.bcmap                   4.44 kB
+dist/assets/GBT-H-DL9h-WkS.bcmap                        7.27 kB
+dist/assets/GBT-EUC-H-BTsQIL1M.bcmap                    7.29 kB
+dist/assets/GBTpc-EUC-H-DnIh5WJ3.bcmap                  7.30 kB
+dist/assets/GBKp-EUC-H-CElrnV5g.bcmap                  14.69 kB
+dist/assets/GBK-EUC-H-CAORqCkf.bcmap                   14.69 kB
+dist/assets/FoxitSymbol-BVtbc20u.pfb                   16.73 kB
+dist/assets/KSC-Johab-H-CGtV3MPT.bcmap                 16.79 kB
+dist/assets/FoxitFixed-Dyd5Nipw.pfb                    17.60 kB
+dist/assets/FoxitFixedBold-D5TuYRwj.pfb                18.06 kB
+dist/assets/FoxitFixedItalic-DqjQkmbS.pfb              18.75 kB
+dist/assets/FoxitFixedBoldItalic-BqlXQ_Yv.pfb          19.15 kB
+dist/assets/FoxitSerifBold-DZZ4CclT.pfb                19.40 kB
+dist/assets/FoxitSerif-qbgiDIe-.pfb                    19.47 kB
+dist/assets/GBK2K-H-Cv55KPk8.bcmap                     19.66 kB
+dist/assets/FoxitSerifBoldItalic-DSQtwd_X.pfb          20.73 kB
+dist/assets/FoxitSerifItalic-CQs5lx9Y.pfb              21.23 kB
+dist/assets/Adobe-Korea1-UCS2-BEQZuOdo.bcmap           23.29 kB
+dist/assets/UniJIS-UCS2-H-2DbZ0MaQ.bcmap               25.44 kB
+dist/assets/UniKS-UCS2-H-YeUc7k1L.bcmap                25.78 kB
+dist/assets/UniKS-UTF16-H-B0dvB-Td.bcmap               26.33 kB
+dist/assets/UniKS-UTF32-H-olR_LtmR.bcmap               26.45 kB
+dist/assets/UniKS-UTF8-H-CbpebD-y.bcmap                27.79 kB
+dist/assets/FoxitDingbats-BaQLufoW.pfb                 29.51 kB
+dist/assets/Adobe-GB1-UCS2-BA083yIo.bcmap              33.97 kB
+dist/assets/docx.worker-Cj-8v7mF.js                    36.83 kB
+dist/assets/UniJIS-UTF16-H-BlDDPdCK.bcmap              39.44 kB
+dist/assets/UniJIS2004-UTF16-H-KXixH-HI.bcmap          39.53 kB
+dist/assets/UniJISX0213-UTF32-H-BavAhZjb.bcmap         40.52 kB
+dist/assets/UniJIS-UTF32-H-BIQPWkjv.bcmap              40.54 kB
+dist/assets/UniJISX02132004-UTF32-H-DAH-AgUq.bcmap     40.61 kB
+dist/assets/UniJIS2004-UTF32-H-CXrD-9YE.bcmap          40.63 kB
+dist/assets/Adobe-Japan1-UCS2-BL-4M2vS.bcmap           40.95 kB
+dist/assets/Adobe-CNS1-UCS2-fO900upv.bcmap             41.19 kB
+dist/assets/UniJIS-UTF8-H-CGusholx.bcmap               41.70 kB
+dist/assets/UniJIS2004-UTF8-H-BkOctZjn.bcmap           41.78 kB
+dist/assets/UniGB-UCS2-H-D7xzRvZN.bcmap                43.37 kB
+dist/assets/UniGB-UTF16-H-DKjbEwc0.bcmap               44.09 kB
+dist/assets/UniGB-UTF32-H-Behfouj5.bcmap               45.74 kB
+dist/assets/UniGB-UTF8-H-EROft1ro.bcmap                46.84 kB
+dist/assets/UniCNS-UCS2-H-DWzv8UhH.bcmap               48.28 kB
+dist/assets/UniCNS-UTF16-H-Bw0JKgCq.bcmap              50.42 kB
+dist/assets/UniCNS-UTF32-H-IE_GrH2i.bcmap              52.68 kB
+dist/assets/UniCNS-UTF8-H-BbLcFh6Q.bcmap               53.63 kB
+dist/assets/LiberationSans-BoldItalic-Bj53-jFw.ttf    135.12 kB
+dist/assets/LiberationSans-Bold-BPt4bU5Z.ttf          137.05 kB
+dist/assets/LiberationSans-Regular-cbskN6YR.ttf       139.51 kB
+dist/assets/LiberationSans-Italic-5QhGB3P9.ttf        162.04 kB
+dist/assets/pdf.worker.min-CjEcRF4W.mjs             1,264.34 kB
+dist/assets/pico-CqwbONyM.png                       1,975.27 kB
+dist/assets/mochi-DzQVK6bR.png                      2,071.38 kB
+dist/assets/bivouac-CFATfYUK.png                    2,086.08 kB
+dist/assets/WorldLineArt-CBC9QQH_.css                   0.96 kB │ gzip:   0.38 kB
+dist/assets/PlanningImport-B1n2JwKN.css                 2.30 kB │ gzip:   0.71 kB
+dist/assets/map-CIGW-MKW.css                           15.61 kB │ gzip:   6.46 kB
+dist/assets/App-DmToTTwU.css                           28.28 kB │ gzip:   6.34 kB
+dist/assets/index-BMikXREW.css                        184.45 kB │ gzip:  35.08 kB
+dist/assets/world-geography-B2Py0VDU.js                 1.23 kB │ gzip:   0.66 kB
+dist/assets/SourceDocument-HHYfg1iB.js                  1.48 kB │ gzip:   0.86 kB
+dist/assets/documents-EBD9Kmf_.js                       2.17 kB │ gzip:   1.03 kB
+dist/assets/markdown-81WzlVMr.js                        3.21 kB │ gzip:   1.32 kB
+dist/assets/index-B4CftUe7.js                           6.03 kB │ gzip:   1.84 kB
+dist/assets/TravelInteractions-CkxuQIZw.js              6.32 kB │ gzip:   2.47 kB
+dist/assets/WorldView-DPk2bdhB.js                      10.21 kB │ gzip:   4.03 kB
+dist/assets/lang-zh-CJwKpcRW.js                        47.40 kB │ gzip:  18.17 kB
+dist/assets/lang-en-CBfdKEOp.js                        49.34 kB │ gzip:  17.22 kB
+dist/assets/lang-es-DWVqenRU.js                        51.54 kB │ gzip:  17.58 kB
+dist/assets/WorldLineArt-XdOCoHh6.js                   65.80 kB │ gzip:  23.93 kB
+dist/assets/PlanningImport-DC5ksMPs.js                 83.18 kB │ gzip:  29.20 kB
+dist/assets/map-BBfE2e2Q.js                           149.50 kB │ gzip:  43.29 kB
+dist/assets/index-D_f-vvEH.js                         154.46 kB │ gzip:  46.93 kB
+dist/assets/lang-shared-DCbQhzMj.js                   182.97 kB │ gzip:  66.45 kB
+dist/assets/cloud-vgoSUYDz.js                         218.52 kB │ gzip:  57.42 kB
+dist/assets/react-7_dknjxo.js                         221.87 kB │ gzip:  69.04 kB
+dist/assets/App-CVAjODRD.js                           231.68 kB │ gzip:  67.78 kB
+dist/assets/index-D_6Az-iF.js                         342.68 kB │ gzip: 102.25 kB
+dist/assets/document-pdf-Bg3UE3XR.js                  573.71 kB │ gzip: 181.38 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.61s
+
+Contrôle : service worker et manifeste
+Offline cache prepared: 122 files (a-l-est-84a76041f74f).
+
+Contrôle : intégrité du build
+Build verified: 84a76041f74fcf1352a1877d4f79b21604c5d712c932bb53c4632abb81e3d969, 120 assets, entry /assets/index-D_6Az-iF.js
+
+Contrôle : compatibilité SQL L6
+L6 PostgreSQL passed: additive migration repeatable, old/new archives, legacy edits preserve preparation and clean deleted references, invalid timings/references/private fields rejected, owner adoption/return, bookings/expenses intact, unrelated account refused. In-memory database only.
+
+Contrôle : tests navigateur retenus
+
+Running 93 tests using 1 worker
+
+  ok  1 tests\e2e\companion.spec.ts:13:1 › departure corrections, explicit requirements, versioned dismissal, restore and no optional-empty warnings (6.1s)
+  ok  2 tests\e2e\companion.spec.ts:22:63 › companion fr safe show card, saved ideas, preview, exclusion, undo, keyboard and mobile (2.2s)
+  ok  3 tests\e2e\companion.spec.ts:22:63 › companion en safe show card, saved ideas, preview, exclusion, undo, keyboard and mobile (2.2s)
+  ok  4 tests\e2e\companion.spec.ts:22:63 › companion zh-CN safe show card, saved ideas, preview, exclusion, undo, keyboard and mobile (2.3s)
+  ok  5 tests\e2e\companion.spec.ts:22:63 › companion es safe show card, saved ideas, preview, exclusion, undo, keyboard and mobile (2.2s)
+  ok  6 tests\e2e\companion.spec.ts:34:1 › concurrent edits invalidate idea and plan B previews and preserve notes, bookings and original history (2.5s)
+  ok  7 tests\e2e\companion.spec.ts:43:48 › companion shared reader permissions and private exclusions (1.5s)
+  ok  8 tests\e2e\companion.spec.ts:43:48 › companion shared editor permissions and private exclusions (1.5s)
+  ok  9 tests\e2e\fluid-navigation.spec.ts:4:3 › compact connection leaves space for search at 320px (1.0s)
+  ok 10 tests\e2e\fluid-navigation.spec.ts:4:3 › compact connection leaves space for search at 390px (1.0s)
+  ok 11 tests\e2e\fluid-navigation.spec.ts:4:3 › compact connection leaves space for search at 740px (1.0s)
+  ok 12 tests\e2e\fluid-navigation.spec.ts:4:3 › compact connection leaves space for search at 1000px (1.1s)
+  ok 13 tests\e2e\fluid-navigation.spec.ts:27:1 › glass selection travels between mobile buttons and can reverse before settling (1.9s)
+  ok 14 tests\e2e\fluid-navigation.spec.ts:64:1 › reduced motion places selection immediately and desktop navigation stays usable (1.4s)
+  ok 15 tests\e2e\fluid-navigation.spec.ts:81:1 › glass stays inside its dock when an animation starts after the frame timestamp (1.1s)
+  ok 16 tests\e2e\fluid-navigation.spec.ts:102:3 › glass bubble opens a bridge to Carte then closes on the selected button (1.4s)
+  ok 17 tests\e2e\fluid-navigation.spec.ts:102:3 › glass bubble opens a bridge to Bonus then closes on the selected button (1.4s)
+  ok 18 tests\e2e\fluid-navigation.spec.ts:134:1 › the sidebar bubble opens vertically and closes without displacing the buttons (1.4s)
+  ok 19 tests\e2e\full-backup.spec.ts:9:1 › export réel puis restauration vierge retrouve contenus, relations et documents ; réessai sans doublon (2.8s)
+  ok 20 tests\e2e\full-backup.spec.ts:65:1 › corruption et manque de quota préservent les données ; reprise explicite après interruption (1.6s)
+  ok 21 tests\e2e\full-backup.spec.ts:89:1 › collection réelle de plus de 5 Mo restaurée dans Chrome sans doubler le quota (3.2s)
+  ok 22 tests\e2e\full-backup.spec.ts:116:3 › bilan de sauvegarde fr : mobile, clavier et annulation sans écriture (1.9s)
+  ok 23 tests\e2e\full-backup.spec.ts:116:3 › bilan de sauvegarde en : mobile, clavier et annulation sans écriture (2.0s)
+  ok 24 tests\e2e\full-backup.spec.ts:116:3 › bilan de sauvegarde zh-CN : mobile, clavier et annulation sans écriture (1.9s)
+  ok 25 tests\e2e\full-backup.spec.ts:116:3 › bilan de sauvegarde es : mobile, clavier et annulation sans écriture (2.0s)
+  ok 26 tests\e2e\l2-accessibility.spec.ts:6:3 › accueil fr : onglets, clavier, focus et date civile dans un fuseau occidental (1.6s)
+  ok 27 tests\e2e\l2-accessibility.spec.ts:6:3 › accueil en : onglets, clavier, focus et date civile dans un fuseau occidental (1.6s)
+  ok 28 tests\e2e\l2-accessibility.spec.ts:6:3 › accueil zh-CN : onglets, clavier, focus et date civile dans un fuseau occidental (1.6s)
+  ok 29 tests\e2e\l2-accessibility.spec.ts:6:3 › accueil es : onglets, clavier, focus et date civile dans un fuseau occidental (1.6s)
+  ok 30 tests\e2e\live-converter.spec.ts:10:1 › convertisseur connecté et dépenses synchronisées en devise locale et personnelle, taux enregistrés conservés (2.3s)
+  ok 31 tests\e2e\live-converter.spec.ts:25:1 › inversion, arrondis, montants invalides et changement de paire pendant une requête (1.5s)
+  ok 32 tests\e2e\live-converter.spec.ts:34:1 › hors ligne : cache daté disponible et paire manquante signalée, reprise automatique (1.6s)
+  ok 33 tests\e2e\multi-trip.spec.ts:28:1 › installation vierge, voyages vides et première étape sans journée sur mobile (3.1s)
+  ok 34 tests\e2e\multi-trip.spec.ts:43:1 › Chine, Japon et France restent isolés après notes, recherche, export et rechargement (3.7s)
+  ok 35 tests\e2e\multi-trip.spec.ts:57:1 › duplication puis notes, activité, favoris et valise de la copie préservent l’original (1.9s)
+  ok 36 tests\e2e\multi-trip.spec.ts:70:1 › deux onglets ouverts sur des carnets différents ne partagent aucune écriture (3.8s)
+  ok 37 tests\e2e\multi-trip.spec.ts:79:1 › écriture en attente du carnet A après ouverture par import du carnet B (1.5s)
+  ok 38 tests\e2e\multi-trip.spec.ts:91:1 › échec de sauvegarde exportable puis reprise sans perdre la modification précédente (2.1s)
+  ok 39 tests\e2e\multi-trip.spec.ts:101:1 › deux onglets sur le même carnet, brouillon ouvert et changement distant conservé (3.8s)
+  ok 40 tests\e2e\multi-trip.spec.ts:111:1 › nouvelle devise de référence préserve le budget et les montants originaux (1.6s)
+  ok 41 tests\e2e\multi-trip.spec.ts:119:1 › document personnel répertorié, conservé et exporté uniquement dans son carnet (3.2s)
+  ok 42 tests\e2e\places.spec.ts:21:1 › explicit candidate/field confirmation, original correction, remote credits, export/restore and offline removal (3.4s)
+  ok 43 tests\e2e\places.spec.ts:41:62 › places fr keyboard, reduced motion, 320px and 200% zoom (1.7s)
+  ok 44 tests\e2e\places.spec.ts:41:62 › places en keyboard, reduced motion, 320px and 200% zoom (1.7s)
+  ok 45 tests\e2e\places.spec.ts:41:62 › places zh-CN keyboard, reduced motion, 320px and 200% zoom (1.7s)
+  ok 46 tests\e2e\places.spec.ts:41:62 › places es keyboard, reduced motion, 320px and 200% zoom (1.7s)
+  ok 47 tests\e2e\places.spec.ts:51:1 › empty, malformed, 429, cancellation and late response after switching activity (3.1s)
+  ok 48 tests\e2e\places.spec.ts:65:1 › a late entity response cannot associate a different notebook (2.3s)
+  ok 49 tests\e2e\places.spec.ts:74:48 › places account reader respects role and keeps associations personal (1.3s)
+  ok 50 tests\e2e\places.spec.ts:74:48 › places account editor respects role and keeps associations personal (1.8s)
+  ok 51 tests\e2e\planning-documents.spec.ts:9:1 › PDF and DOCX binaries are reviewed locally; corrections and original extraction survive reload (5.0s)
+  ok 52 tests\e2e\planning-documents.spec.ts:33:1 › protected, scanned, corrupt, false-extension and excessive binaries preserve the previous source (6.0s)
+  ok 53 tests\e2e\planning-documents.spec.ts:47:1 › cancellation, timeout and a later file cannot overwrite a newer source (2.1s)
+  ok 54 tests\e2e\planning-documents.spec.ts:68:4 › localized document review and static clipboard at 320px: fr (1.5s)
+  ok 55 tests\e2e\planning-documents.spec.ts:68:4 › localized document review and static clipboard at 320px: en (1.4s)
+  ok 56 tests\e2e\planning-documents.spec.ts:68:4 › localized document review and static clipboard at 320px: zh-CN (1.5s)
+  ok 57 tests\e2e\planning-documents.spec.ts:68:4 › localized document review and static clipboard at 320px: es (1.4s)
+  ok 58 tests\e2e\planning-import.spec.ts:6:1 › manual source, corrections and new notebook survive reload without replacing an existing notebook (3.4s)
+  ok 59 tests\e2e\planning-import.spec.ts:52:1 › ambiguous fixture keeps conflicts visible and exclusion permits creating a notebook (2.0s)
+  ok 60 tests\e2e\planning-import.spec.ts:75:5 › review fits 320px and keyboard focus stays in dialog (fr) (1.4s)
+  ok 61 tests\e2e\planning-import.spec.ts:75:5 › review fits 390px and keyboard focus stays in dialog (fr) (1.5s)
+  ok 62 tests\e2e\planning-import.spec.ts:75:5 › review fits 320px and keyboard focus stays in dialog (en) (1.4s)
+  ok 63 tests\e2e\planning-import.spec.ts:75:5 › review fits 390px and keyboard focus stays in dialog (en) (1.5s)
+  ok 64 tests\e2e\planning-import.spec.ts:75:5 › review fits 320px and keyboard focus stays in dialog (zh-CN) (1.3s)
+  ok 65 tests\e2e\planning-import.spec.ts:75:5 › review fits 390px and keyboard focus stays in dialog (zh-CN) (1.5s)
+  ok 66 tests\e2e\planning-import.spec.ts:75:5 › review fits 320px and keyboard focus stays in dialog (es) (1.4s)
+  ok 67 tests\e2e\planning-import.spec.ts:75:5 › review fits 390px and keyboard focus stays in dialog (es) (1.5s)
+  ok 68 tests\e2e\planning-local.spec.ts:14:1 › a real Markdown file becomes corrected days and activities, survives reload and preserves the existing notebook (3.3s)
+  ok 69 tests\e2e\planning-local.spec.ts:59:1 › pasted source without a city keeps the missing city visible and requires correction before creation (1.6s)
+  ok 70 tests\e2e\planning-local.spec.ts:86:1 › invalid real files preserve the current source and valid replacement needs an explicit choice (2.9s)
+  ok 71 tests\e2e\planning-local.spec.ts:129:3 › local file recognition works in en at 320px without overflow (1.3s)
+  ok 72 tests\e2e\planning-local.spec.ts:129:3 › local file recognition works in zh-CN at 320px without overflow (1.4s)
+  ok 73 tests\e2e\planning-local.spec.ts:129:3 › local file recognition works in es at 320px without overflow (1.4s)
+  ok 74 tests\e2e\planning-lot01.spec.ts:4:1 › unprocessed source can become an activity or a durable note; assignment survives reload (2.8s)
+  ok 75 tests\e2e\planning-lot01.spec.ts:35:1 › nearly empty recognition gives an explicit factual summary and source links (1.3s)
+  ok 76 tests\e2e\planning-lot01.spec.ts:45:1 › a long passage can become a durable activity without truncating its provenance (2.0s)
+  ok 77 tests\e2e\planning-structured.spec.ts:10:1 › real JSON download/import, explicit replacement, correction, reload, confirmation and replay preserve the previous notebook (4.4s)
+  ok 78 tests\e2e\planning-structured.spec.ts:48:1 › invalid JSON, versions, backup, fields and executable URLs do not overwrite a draft; errors export contains no values (1.5s)
+  ok 79 tests\e2e\planning-structured.spec.ts:62:1 › structured quota failure and interrupted write remain recoverable through reload (2.4s)
+  ok 80 tests\e2e\planning-structured.spec.ts:76:3 › downloaded localized kit, keyboard, JSON and 200% reflow: fr (1.2s)
+  ok 81 tests\e2e\planning-structured.spec.ts:76:3 › downloaded localized kit, keyboard, JSON and 200% reflow: en (1.2s)
+  ok 82 tests\e2e\planning-structured.spec.ts:76:3 › downloaded localized kit, keyboard, JSON and 200% reflow: zh-CN (1.3s)
+  ok 83 tests\e2e\planning-structured.spec.ts:76:3 › downloaded localized kit, keyboard, JSON and 200% reflow: es (1.2s)
+  ok 84 tests\e2e\pwa-lot02.spec.ts:4:1 › installation offer received before Preferences, dismissal and installed state (878ms)
+  ok 85 tests\e2e\pwa-lot02.spec.ts:22:3 › storage persistence denied: no startup request, no notebook mutation (1.1s)
+  ok 86 tests\e2e\pwa-lot02.spec.ts:22:3 › storage persistence granted: no startup request, no notebook mutation (1.2s)
+  ok 87 tests\e2e\pwa-lot02.spec.ts:22:3 › storage persistence error: no startup request, no notebook mutation (1.2s)
+  ok 88 tests\e2e\pwa-lot02.spec.ts:22:3 › storage persistence unsupported: no startup request, no notebook mutation (1.1s)
+  ok 89 tests\e2e\pwa-lot02.spec.ts:54:1 › maps external window and return preserve the notebook for Google and Amap (2.4s)
+  ok 90 tests\e2e\world-languages.spec.ts:8:3 › 中文（简体）: library, all views, dates, forms and saved notes (4.7s)
+  ok 91 tests\e2e\world-languages.spec.ts:83:3 › 中文（简体）: 320px navigation, preferences and both themes fit (2.9s)
+  ok 92 tests\e2e\world-languages.spec.ts:8:3 › Español: library, all views, dates, forms and saved notes (4.5s)
+  ok 93 tests\e2e\world-languages.spec.ts:83:3 › Español: 320px navigation, preferences and both themes fit (2.8s)
+
+  93 passed (3.3m)
+
+Contrôle : palettes, logo et préférences
+
+Running 37 tests using 1 worker
+
+  ok  1 tests\e2e\apple-design.spec.ts:3:1 › closing a sheet preserves keyboard navigation and an unsaved trip stays unsaved (3.5s)
+  ok  2 tests\e2e\apple-design.spec.ts:15:1 › a mobile sheet follows a drag, reverses without losing the draft, then dismisses on a flick (2.8s)
+  ok  3 tests\e2e\apple-design.spec.ts:44:1 › reduced motion uses a static sheet and retains all keyboard controls (738ms)
+  ok  4 tests\e2e\brand-palettes.spec.ts:19:1 › the rendered bird and its badge follow all 24 palettes without changing the notebook (11.8s)
+  ok  5 tests\e2e\brand-palettes.spec.ts:67:1 › palette-colored brand survives reload and reaches the notebook footer (2.4s)
+  ok  6 tests\e2e\iphone-glass.spec.ts:5:1 › header fills the viewport and has no seam in both themes, before and after scrolling (1.9s)
+  ok  7 tests\e2e\iphone-glass.spec.ts:32:1 › a real touch opens and closes the glass bridge (1.6s)
+  ok  8 tests\e2e\palette-claire.spec.ts:8:1 › the approved bird is loaded and selection menus use the softened light field surface (826ms)
+  ok  9 tests\e2e\palette-claire.spec.ts:28:1 › bootstrap resolves the palette before React, including an explicit dark preference (685ms)
+  ok 10 tests\e2e\palette-claire.spec.ts:46:1 › theme changes sync between tabs, follow system settings and preserve notebook data (2.7s)
+  ok 11 tests\e2e\palette-claire.spec.ts:70:1 › rendered light surfaces, controls and composed translucent colors meet their contrast targets (1.2s)
+  ok 12 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in fr, including zoom and landscape (3.9s)
+  ok 13 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in en, including zoom and landscape (4.0s)
+  ok 14 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in zh-CN, including zoom and landscape (4.1s)
+  ok 15 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in es, including zoom and landscape (3.9s)
+  ok 16 tests\e2e\palettes-personnalisees.spec.ts:17:1 › all twelve families apply both appearances, keep notebooks intact and remain usable at 390px (8.5s)
+  ok 17 tests\e2e\palettes-personnalisees.spec.ts:59:1 › independent day/night choices survive reload, tab changes and legacy preference writes (2.7s)
+  ok 18 tests\e2e\palettes-personnalisees.spec.ts:78:3 › palette saving throw: session choices work, failure is visible, notebooks and old settings are preserved (1.9s)
+  ok 19 tests\e2e\palettes-personnalisees.spec.ts:78:3 › palette saving silent: session choices work, failure is visible, notebooks and old settings are preserved (1.9s)
+  ok 20 tests\e2e\palettes-personnalisees.spec.ts:97:1 › unknown stored version is retained, defaults stay usable and changing language does not overwrite it (877ms)
+  ok 21 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in fr (1.5s)
+  ok 22 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in en (1.5s)
+  ok 23 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in zh-CN (1.5s)
+  ok 24 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in es (1.5s)
+  ok 25 tests\e2e\palettes-personnalisees.spec.ts:122:1 › automatic appearance follows the system while keeping both choices, including before React loads (719ms)
+  ok 26 tests\e2e\preferences-refresh.spec.ts:4:1 › installation has the correct name and keeps the existing identity (13ms)
+  ok 27 tests\e2e\preferences-refresh.spec.ts:13:1 › mascot previews work while hidden, with keyboard selection and persistence (1.5s)
+  ok 28 tests\e2e\preferences-refresh.spec.ts:48:1 › black palette persists, follows automatic mode and is translated in every language (2.4s)
+  ok 29 tests\e2e\preferences.spec.ts:19:1 › dark preference persists and readable surfaces follow it (2.4s)
+  ok 30 tests\e2e\preferences.spec.ts:33:1 › automatic theme follows device changes but an explicit theme remains stable (1.7s)
+  ok 31 tests\e2e\preferences.spec.ts:47:1 › English navigation and editable forms cover all main views (3.1s)
+  ok 32 tests\e2e\preferences.spec.ts:80:1 › interface language does not translate or rewrite personal notes and source content (2.2s)
+  ok 33 tests\e2e\preferences.spec.ts:93:1 › two tabs synchronise theme and language preferences (2.4s)
+  ok 34 tests\e2e\preferences.spec.ts:108:1 › preferences keyboard Escape returns focus to its trigger (1.2s)
+  ok 35 tests\e2e\preferences.spec.ts:121:3 › mobile navigation and layouts fit 320px in both languages and themes (3.5s)
+  ok 36 tests\e2e\preferences.spec.ts:121:3 › mobile navigation and layouts fit 390px in both languages and themes (3.5s)
+  ok 37 tests\e2e\preferences.spec.ts:151:1 › selected map markers remain selected and their Amap popup follows the language (1.6s)
+
+  37 passed (1.6m)
+
+Contrôle : analyse planning simulée dans le navigateur
+
+Running 3 tests using 1 worker
+
+  ok 1 tests\e2e\planning-analysis.spec.ts:26:1 › SIMULATED provider: paste, analyze, correct, create and open an account-local notebook (5.1s)
+  ok 2 tests\e2e\planning-analysis.spec.ts:61:1 › SIMULATED slow provider: cancellation and new source suppress late results even if transport ignores abort (1.5s)
+  ok 3 tests\e2e\planning-analysis.spec.ts:93:1 › SIMULATED provider failures retain source through reload and never create a partial notebook (2.3s)
+
+  3 passed (10.5s)
+
+Contrôle : états L4/L5/L6 et préférences dans le navigateur
+
+Running 28 tests using 1 worker
+
+  ok  1 tests\e2e\l4-status.spec.ts:5:1 › compte sans session : file conservée, changement de compte isolé et échec local explicite (4.0s)
+  ok  2 tests\e2e\l5-maps.spec.ts:7:51 › cartes google : recherche distincte du trajet, modes et prochaine étape (1.5s)
+  ok  3 tests\e2e\l5-maps.spec.ts:7:51 › cartes amap : recherche distincte du trajet, modes et prochaine étape (1.4s)
+  ok  4 tests\e2e\l5-maps.spec.ts:36:35 › voyage CN : préférence personnelle Google par défaut (1.4s)
+  ok  5 tests\e2e\l5-maps.spec.ts:36:35 › voyage FR : préférence personnelle Google par défaut (1.4s)
+  ok  6 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : fr, google, clavier, hors ligne et reflow (1.9s)
+  ok  7 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : fr, amap, clavier, hors ligne et reflow (1.9s)
+  ok  8 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : en, google, clavier, hors ligne et reflow (2.0s)
+  ok  9 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : en, amap, clavier, hors ligne et reflow (1.9s)
+  ok 10 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : zh-CN, google, clavier, hors ligne et reflow (2.0s)
+  ok 11 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : zh-CN, amap, clavier, hors ligne et reflow (2.0s)
+  ok 12 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : es, google, clavier, hors ligne et reflow (2.0s)
+  ok 13 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : es, amap, clavier, hors ligne et reflow (2.0s)
+  ok 14 tests\e2e\l5-now.spec.ts:8:63 › Maintenant fr : deux actions, adresse locale, données du jour, clavier et dates (2.4s)
+  ok 15 tests\e2e\l5-now.spec.ts:8:63 › Maintenant en : deux actions, adresse locale, données du jour, clavier et dates (2.5s)
+  ok 16 tests\e2e\l5-now.spec.ts:8:63 › Maintenant zh-CN : deux actions, adresse locale, données du jour, clavier et dates (2.5s)
+  ok 17 tests\e2e\l5-now.spec.ts:8:63 › Maintenant es : deux actions, adresse locale, données du jour, clavier et dates (2.4s)
+  ok 18 tests\e2e\l6-preparation.spec.ts:7:52 › L6 urban : comparer, annuler, adopter et revenir sans perdre billets/dépenses (2.4s)
+  ok 19 tests\e2e\l6-preparation.spec.ts:7:52 › L6 excursion : comparer, annuler, adopter et revenir sans perdre billets/dépenses (2.3s)
+  ok 20 tests\e2e\l6-preparation.spec.ts:7:52 › L6 transfer : comparer, annuler, adopter et revenir sans perdre billets/dépenses (2.4s)
+  ok 21 tests\e2e\l6-preparation.spec.ts:21:62 › L6 fr : saisie, inconnues, comparaison, clavier et 320px (1.7s)
+  ok 22 tests\e2e\l6-preparation.spec.ts:21:62 › L6 en : saisie, inconnues, comparaison, clavier et 320px (1.8s)
+  ok 23 tests\e2e\l6-preparation.spec.ts:21:62 › L6 zh-CN : saisie, inconnues, comparaison, clavier et 320px (1.8s)
+  ok 24 tests\e2e\l6-preparation.spec.ts:21:62 › L6 es : saisie, inconnues, comparaison, clavier et 320px (1.8s)
+  ok 25 tests\e2e\l6-preparation.spec.ts:35:1 › L6 lecteur : comparaison disponible, adoption et formulaires bloqués (1.4s)
+  ok 26 tests\e2e\map-preferences.spec.ts:26:1 › choix personnel : Google par défaut, Amap dans toutes les vues, conservation après rechargement sans modifier le carnet (2.8s)
+  ok 27 tests\e2e\map-preferences.spec.ts:47:1 › préférence entre onglets et sauvegarde refusée : choix actif mais échec annoncé (1.5s)
+  ok 28 tests\e2e\map-preferences.spec.ts:56:1 › préférences des comptes A et B et du mode local isolées, sans envoi de carnet (3.2s)
+
+  28 passed (1.0m)
+
+Contrôle : smoke-production
+Served build verified: 84a76041f74fcf1352a1877d4f79b21604c5d712c932bb53c4632abb81e3d969
+Service worker upgrade verified: previous cache replaced by current compiled assets.
+Production smoke passed: map selection, local geography, service worker, offline reload, offline notes, both source documents, mobile overflow, four interface languages offline, Chinese phrases, zero runtime errors, several journals offline, no China content in Japan, world first opened offline and personal visits persisted.
+Offline cache verified: 123 requests.
+
+Contrôle : smoke-backup
+Backup production smoke passed: export and restore offline in separate Chrome profiles, document and note content, reload, 390px, reduced motion, no runtime errors.
+
+Contrôle : smoke-ui
+Account errors, long text, layouts, 200% reflow and keyboard verified: fr.
+Account errors, long text, layouts, 200% reflow and keyboard verified: en.
+Account errors, long text, layouts, 200% reflow and keyboard verified: zh-CN.
+Account errors, long text, layouts, 200% reflow and keyboard verified: es.
+UI smoke passed: conflict export spacing and both download contents, radio choices, cold/reload tabs, lazy world, account menu keyboard, compiled Google config, 320/390/1440 layouts, recovery labels, modal spacing and pending sign-out cache preservation.
+
+Contrôle : smoke-common-sharing
+UI commune validée : trois profils créateur/éditeur/lecteur, rôles individuels, annulation et confirmation du départ, réinvitation, refus des anciens liens, contributions intactes, partage direct, conflit hors ligne, révocation et 320/390/1440px. API et sessions simulées.
+
+Contrôle : smoke-l4-offline
+L4 offline smoke passed: missing/corrected lazy cache, offline edit and reload, dated checks, bounded receipts, recovery keyboard, four languages, 320/390/1440.
+
+Contrôle : smoke-l4-persistence
+L4 disk-profile persistence passed: installed Chrome fully closed, reopened offline, note/document/cache preserved, reconnected. Isolated profile: C:\Users\eliot\AppData\Local\Temp\detours-l4-disk-7NEvLS. Network emulation; no real-account or iPhone proof.
+
+Contrôle : smoke-l5-now
+L5 compiled offline passed: hotel/show card, next step, booking, day note, personal map choice changed offline and preserved after reload, reduced motion, zero runtime errors.
+
+Contrôle : smoke-l6-preparation
+L6 compiled offline passed: compare/adopt, reload, booked activity warning, original restored, reservations/expenses preserved, reduced motion, no runtime errors.
+
+Contrôle : smoke-l8-release
+L8 compiled passed: served identity 84a76041f74fcf1352a1877d4f79b21604c5d712c932bb53c4632abb81e3d969; unopened world/Markdown modules offline; all views, note/reload; native cross-tab alternative/title/reader/revocation invalidation; no runtime errors. Account permissions simulated locally, not remote proof.
+
+Contrôle : kit et JSON structurés compilés hors ligne
+{"passed":true,"downloads":4,"output":"C:\\Users\\eliot\\AppData\\Local\\Temp\\detours-verify-qMFiKD\\docs\\development\\lot-03-bis-kit-import\\compiled"}
+
+Contrôle : PDF et DOCX compilés hors ligne
+{"passed":true,"documents":5,"output":"C:\\Users\\eliot\\AppData\\Local\\Temp\\detours-verify-qMFiKD\\docs\\development\\lot-03-documents\\compiled"}
+
+Contrôle : compagnon compilé hors ligne
+Companion compiled offline passed: checks, safe card, ideas, preview, undo, export and reload; no external requests during companion use (initial map requests recorded separately).
+
+Contrôle : souvenirs navigateur
+
+Running 9 tests using 1 worker
+
+  ok 1 tests\e2e\souvenirs.spec.ts:15:64 › personal memory fr: durable caption, explicit print consent, keyboard, widths and no private leaks (5.0s)
+  ok 2 tests\e2e\souvenirs.spec.ts:15:64 › personal memory en: durable caption, explicit print consent, keyboard, widths and no private leaks (3.0s)
+  ok 3 tests\e2e\souvenirs.spec.ts:15:64 › personal memory zh-CN: durable caption, explicit print consent, keyboard, widths and no private leaks (3.0s)
+  ok 4 tests\e2e\souvenirs.spec.ts:15:64 › personal memory es: durable caption, explicit print consent, keyboard, widths and no private leaks (3.0s)
+  ok 5 tests\e2e\souvenirs.spec.ts:36:1 › real decoder: EXIF rotation, metadata removal, signatures, unsupported formats and bounded output (763ms)
+  ok 6 tests\e2e\souvenirs.spec.ts:58:1 › IndexedDB atomic abort, quota failure, missing media, conflicts and account/trip isolation (433ms)
+  ok 7 tests\e2e\souvenirs.spec.ts:80:1 › photo package is bounded, integrity checked, restored without overwrite and idempotent (453ms)
+  ok 8 tests\e2e\souvenirs.spec.ts:95:1 › global media budget refuses a large batch atomically and concurrent tabs preserve revisions (851ms)
+  ok 9 tests\e2e\souvenirs.spec.ts:112:1 › cancel and unreadable photo recovery; deleting all days leaves the package accessible (3.8s)
+
+  9 passed (22.1s)
+
+Contrôle : souvenirs compilés hors ligne
+Souvenirs compiled: offline photo, explicit print choices, separate backup, fresh restore, retry and delete passed.
+
+Contrôle : assistant navigateur
+
+Running 14 tests using 1 worker
+
+  ok  1 tests\e2e\assistant.spec.ts:17:62 › assistant fr search, safe sources, preview, actual note, undo, keyboard and mobile (4.3s)
+  ok  2 tests\e2e\assistant.spec.ts:17:62 › assistant en search, safe sources, preview, actual note, undo, keyboard and mobile (2.2s)
+  ok  3 tests\e2e\assistant.spec.ts:17:62 › assistant zh-CN search, safe sources, preview, actual note, undo, keyboard and mobile (2.2s)
+  ok  4 tests\e2e\assistant.spec.ts:17:62 › assistant es search, safe sources, preview, actual note, undo, keyboard and mobile (2.1s)
+  ok  5 tests\e2e\assistant.spec.ts:31:1 › actual field, move and coherent lightened day retain original history and export (3.8s)
+  ok  6 tests\e2e\assistant.spec.ts:41:1 › concurrent revision blocks application and undo, preserving the other tab (2.5s)
+  ok  7 tests\e2e\assistant.spec.ts:47:48 › storage before failure keeps explicit retry idempotent (1.9s)
+  ok  8 tests\e2e\assistant.spec.ts:47:48 › storage after failure keeps explicit retry idempotent (2.0s)
+  ok  9 tests\e2e\assistant.spec.ts:51:48 › shared reader controls, revoked rights are rechecked at commit (1.9s)
+  ok 10 tests\e2e\assistant.spec.ts:51:48 › shared editor controls, revoked rights are rechecked at commit (2.0s)
+  ok 11 tests\e2e\assistant.spec.ts:60:1 › closing a pending action cancels its late lock callback without writing (3.0s)
+  ok 12 tests\e2e\assistant.spec.ts:67:1 › ambiguous tomorrow near midnight requires an explicit dated destination (1.6s)
+  ok 13 tests\e2e\assistant.spec.ts:72:1 › account switch while waiting for lock clears session and rejects late action (2.5s)
+  ok 14 tests\e2e\assistant.spec.ts:79:1 › revision arriving during pending lock is preserved and refreshed for a new preview (2.4s)
+
+  14 passed (36.2s)
+
+Contrôle : assistant compilé hors ligne
+Assistant compiled offline passed: local search, preview, actual mutation, double click, reload, export and imported copy; no assistant external requests.
+
+Contrôle : mascotte navigateur
+
+Running 11 tests using 1 worker
+
+  ok  1 tests\e2e\floating-mascot.spec.ts:5:1 › animated companions: three characters, narrow hitbox, drag, preferences and real trip shortcuts (4.8s)
+  ok  2 tests\e2e\floating-mascot.spec.ts:53:1 › touch drag, cancellation, reduced motion and viewport resizing (845ms)
+  ok  3 tests\e2e\floating-mascot.spec.ts:82:39 › companion and menu stay reachable at every edge (home) (2.0s)
+  ok  4 tests\e2e\floating-mascot.spec.ts:82:39 › companion and menu stay reachable at every edge (notebook) (2.5s)
+  ok  5 tests\e2e\mascot.spec.ts:17:64 › mascot fr: genuine states, themes, widths, zoom, keyboard and accessible text (2.6s)
+  ok  6 tests\e2e\mascot.spec.ts:17:64 › mascot en: genuine states, themes, widths, zoom, keyboard and accessible text (2.5s)
+  ok  7 tests\e2e\mascot.spec.ts:17:64 › mascot zh-CN: genuine states, themes, widths, zoom, keyboard and accessible text (2.6s)
+  ok  8 tests\e2e\mascot.spec.ts:17:64 › mascot es: genuine states, themes, widths, zoom, keyboard and accessible text (2.5s)
+  ok  9 tests\e2e\mascot.spec.ts:51:1 › toggle is immediate, durable, keyboard accessible and leaves the import untouched (3.2s)
+  ok 10 tests\e2e\mascot.spec.ts:68:1 › failed image and failed preference write leave all ordinary actions available (2.0s)
+  ok 11 tests\e2e\mascot.spec.ts:82:1 › account switch resets personal visibility and welcome without touching another scope (1.4s)
+
+  11 passed (28.7s)
+
+Contrôle : mascotte compilée hors ligne
+Mascot compiled offline, preference and readiness checks passed.
+
+Contrôle : lieux compilés hors ligne
+Places compiled offline passed: reload, credits, export, remote photo opt-in, unavailable search, removal and originals.
+
+Contrôle : PWA mobile compilée
+PWA mobile compiled passed: 40 layouts, icons served/cached, manifest/installability, four languages, offline edit/close/reopen/reconnect; build 84a76041f74fcf1352a1877d4f79b21604c5d712c932bb53c4632abb81e3d969.
+
+Contrôle : mise à jour Chrome et WebKit
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    'a-l-est-trip-v2:trip-1c8e87d4-0fb7-4409-8066-db6958f6881d': '{"version":2,"scope":"trip","id":"trip-1c8e87d4-0fb7-4409-8066-db6958f6881d","state":{"version":1,"cities":[{"id":"shenzhen","name":"Shenzhen","chineseName":"深圳","subtitle":"Premiers pas entre gratte-ciel et bord de mer","color":"#648e76","coordinates":[22.5431,114.0579],"nights":2,"image":"/china-landscape.svg","notes":["Séjour prévu : 3 jours et 2 nuits. Dates et hôtel à compléter.","À réserver : entrée du musée et train pour Guangzhou. Aucune réservation confirmée dans le document.","Le musée d’histoire naturelle est indiqué à Pingshan dans le planning : vérifier le nom exact, l’adresse, l’ouverture et la billetterie avant de fixer le trajet.","Si Huaqiangbei prend plus de temps que prévu, supprimer Qianhai Stone Park."],"days":[{"id":"shenzhen-1","title":"Arrivée","steps":[{"id":"sz-1-arrival","title":"Arrivée à Shenzhen","description":"Rejoindre Shenzhen ; horaire et point d’arrivée à compléter.","category":"transport"},{"id":"sz-1-hotel","title":"Installation à Futian","chineseName":"福田区","description":"Rejoindre l’hôtel dans le quartier de Futian. Établissement à préciser.","category":"hotel","amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E7%A6%8F%E7%94%B0%E5%8C%BA&callnative=1"},{"id":"sz-1-dinner","title":"Dîner dans le quartier","description":"Première soirée et dîner près de l’hôtel, à Futian.","category":"food","period":"Soir"}]},{"id":"shenzhen-2","title":"Musée et panorama","steps":[{"id":"sz-2-museum","title":"Shenzhen Natural History Museum","chineseName":"深圳自然博物馆","description":"Visite du musée, indiqué à Pingshan dans le document. Localisation et ouverture à vérifier avant réservation.","category":"visit","booking":true,"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E8%87%AA%E7%84%B6%E5%8D%9A%E7%89%A9%E9%A6%86&callnative=1"},{"id":"sz-2-lunch","title":"Déjeuner","description":"Pause déjeuner après le musée.","category":"food"},{"id":"sz-2-park","title":"Lianhuashan Park","chineseName":"莲花山公园","description":"Promenade dans le parc jusqu’à la statue de Deng Xiaoping.","category":"walk","coordinates":[22.555,114.059],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E8%8E%B2%E8%8A%B1%E5%B1%B1%E5%85%AC%E5%9B%AD%20%E9%82%93%E5%B0%8F%E5%B9%B3%E9%93%9C%E5%83%8F&callnative=1"},{"id":"sz-2-sky","title":"Free Sky · Ping An Finance Center","chineseName":"平安金融中心 云际观光层","description":"Monter au point de vue avant le coucher du soleil.","category":"visit","period":"Avant le coucher du soleil","coordinates":[22.536,114.051],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E5%B9%B3%E5%AE%89%E9%87%91%E8%9E%8D%E4%B8%AD%E5%BF%83%20%E4%BA%91%E9%99%85%E8%A7%82%E5%85%89%E5%B1%82&callnative=1"},{"id":"sz-2-dinner","title":"Dîner à Futian","description":"Retour à Futian pour le dîner.","category":"food","period":"Soir","amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E7%A6%8F%E7%94%B0%E5%8C%BA&callnative=1"}]},{"id":"shenzhen-3","title":"Marché, bord de mer et Guangzhou","steps":[{"id":"sz-3-market","title":"Huaqiangbei · SEG Electronics Market","chineseName":"华强北 赛格电子市场","description":"Explorer le quartier et le marché de l’électronique.","category":"shopping","coordinates":[22.543,114.086],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E5%8D%8E%E5%BC%BA%E5%8C%97%20%E8%B5%9B%E6%A0%BC%E7%94%B5%E5%AD%90%E5%B8%82%E5%9C%BA&callnative=1"},{"id":"sz-3-lunch","title":"Déjeuner","description":"Pause déjeuner après Huaqiangbei.","category":"food"},{"id":"sz-3-luggage","title":"Récupérer les bagages","description":"Repasser à l’hôtel avant de poursuivre vers le bord de mer.","category":"hotel"},{"id":"sz-3-qianhai","title":"Qianhai Stone Park","chineseName":"前海石公园","description":"Étape facultative à supprimer si Huaqiangbei a pris plus de temps que prévu.","category":"walk","optional":true,"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E5%89%8D%E6%B5%B7%E7%9F%B3%E5%85%AC%E5%9B%AD&callnative=1"},{"id":"sz-3-harbour","title":"Happy Harbour · OH Bay","chineseName":"欢乐港湾","description":"Promenade, grande roue et coucher de soleil au bord de l’eau.","category":"walk","period":"Coucher du soleil","coordinates":[22.548,113.885],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E6%AC%A2%E4%B9%90%E6%B8%AF%E6%B9%BE&callnative=1"},{"id":"sz-3-station","title":"Gare de Shenzhen North","chineseName":"深圳北站","description":"Rejoindre la gare avec une marge adaptée au départ du train.","category":"transport","coordinates":[22.609,114.029],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%8C%97%E7%AB%99&callnative=1"},{"id":"sz-3-train","title":"Train pour Guangzhou","description":"Trajet Shenzhen → Guangzhou. Train, horaire et gare d’arrivée à préciser.","category":"transport","booking":true}]}]},{"id":"guangzhou","name":"Guangzhou","chineseName":"广州","subtitle":"Quartiers historiques et lumières de Canton","color":"#b58c51","coordinates":[23.1291,113.2644],"nights":2,"image":"/china-landscape.svg","notes":["Séjour prévu : 3 jours et 2 nuits. Dates et hôtel à compléter.","Prévoir une demi-journée pour Baiyun Mountain.","Le transport entre Guangzhou et Yangshuo reste à organiser."],"days":[{"id":"guangzhou-1","title":"Arrivée en soirée","steps":[{"id":"gz-1-hotel","title":"Installation à l’hôtel","description":"Arrivée à Guangzhou en soirée et dépôt des bagages.","category":"hotel","period":"Soir"},{"id":"gz-1-beijing","title":"Beijing Road","chineseName":"北京路步行街","description":"Première promenade dans le quartier animé de Beijing Road.","category":"walk","coordinates":[23.125,113.27],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E5%8C%97%E4%BA%AC%E8%B7%AF%E6%AD%A5%E8%A1%8C%E8%A1%97&callnative=1"},{"id":"gz-1-dafo","title":"Temple Dafo","chineseName":"大佛寺","description":"Visite si vous avez encore de l’énergie après l’arrivée.","category":"visit","optional":true,"coordinates":[23.121,113.27],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E5%A4%A7%E4%BD%9B%E5%AF%BA&callnative=1"}]},{"id":"guangzhou-2","title":"Visites et Canton Tower","steps":[{"id":"gz-2-chen","title":"Chen Clan Ancestral Hall","chineseName":"陈家祠","description":"Commencer la journée par la maison ancestrale du clan Chen.","category":"visit","coordinates":[23.129,113.24],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E9%99%88%E5%AE%B6%E7%A5%A0&callnative=1"},{"id":"gz-2-lychee","title":"Lychee Bay","chineseName":"荔枝湾","description":"Découvrir les canaux et le quartier de Lychee Bay.","category":"walk","amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E8%8D%94%E6%9E%9D%E6%B9%BE&callnative=1"},{"id":"gz-2-yongqing","title":"Yongqing Fang et Enning Road","chineseName":"永庆坊 恩宁路","description":"Poursuivre dans les rues historiques de Yongqing Fang et d’Enning Road.","category":"walk","amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E6%B0%B8%E5%BA%86%E5%9D%8A%20%E6%81%A9%E5%AE%81%E8%B7%AF&callnative=1"},{"id":"gz-2-shamian","title":"Shamian Island","chineseName":"沙面岛","description":"Promenade sur l’île de Shamian.","category":"walk","coordinates":[23.109,113.238],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E6%B2%99%E9%9D%A2%E5%B2%9B&callnative=1"},{"id":"gz-2-break","title":"Pause","description":"Garder un moment de repos avant la soirée.","category":"walk"},{"id":"gz-2-square","title":"Huacheng Square","chineseName":"花城广场","description":"Rejoindre la grande place du quartier moderne.","category":"walk","coordinates":[23.119,113.324],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E8%8A%B1%E5%9F%8E%E5%B9%BF%E5%9C%BA&callnative=1"},{"id":"gz-2-bridge","title":"Haixin Bridge","chineseName":"海心桥","description":"Poursuivre vers le pont piéton au-dessus de la rivière des Perles.","category":"walk","amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E6%B5%B7%E5%BF%83%E6%A1%A5&callnative=1"},{"id":"gz-2-tower","title":"Canton Tower de nuit","chineseName":"广州塔","description":"Profiter de la tour illuminée. Créneau souhaité dans le planning : 20 h–22 h ; ce n’est pas une réservation.","category":"visit","period":"20 h–22 h · prévu","coordinates":[23.106,113.324],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%E5%A1%94&callnative=1"}]},{"id":"guangzhou-3","title":"Matinée nature","steps":[{"id":"gz-3-baiyun","title":"Baiyun Mountain","chineseName":"白云山","description":"Prévoir une demi-journée pour découvrir la montagne et ses panoramas.","category":"walk","period":"Matinée · une demi-journée","coordinates":[23.184,113.298],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E7%99%BD%E4%BA%91%E5%B1%B1&callnative=1"}]}]},{"id":"yangshuo","name":"Yangshuo","chineseName":"阳朔","subtitle":"Rivières paisibles et reliefs karstiques","color":"#5d8b71","coordinates":[24.7785,110.4966],"nights":2,"image":"/china-landscape.svg","notes":["Séjour prévu : 3 jours et 2 nuits. Dates et hôtel à compléter.","Le train pour Chongqing est souhaité l’après-midi du troisième jour ; horaire et disponibilité à vérifier."],"days":[{"id":"yangshuo-1","title":"Arrivée et West Street","steps":[{"id":"ys-1-arrival","title":"Arrivée à Yangshuo","description":"Mode de transport et horaire d’arrivée à compléter.","category":"transport"},{"id":"ys-1-hotel","title":"Installation à l’hôtel","description":"Déposer les bagages et s’installer.","category":"hotel"},{"id":"ys-1-west","title":"West Street","chineseName":"西街","description":"Découvrir la rue animée de Yangshuo.","category":"walk","coordinates":[24.773,110.491],"amapUrl":"https://uri.amap.com/search?keyword=%E9%98%B3%E6%9C%94%20%E8%A5%BF%E8%A1%97&callnative=1"}]},{"id":"yangshuo-2","title":"La vallée de Yulong","steps":[{"id":"ys-2-raft","title":"Radeau sur la rivière Yulong","chineseName":"遇龙河","description":"Descente en radeau. Embarcadère et portion de rivière à choisir.","category":"visi'... 122654 more characters,
++   'detours-fresh-v1:a-l-est-trip-v2:trip-1c8e87d4-0fb7-4409-8066-db6958f6881d:token': 'e8d5e703-14f1-4575-97bd-a448689a39f6',
+-   'detours-fresh-v1:a-l-est-trip-v2:trip-1c8e87d4-0fb7-4409-8066-db6958f6881d:token': '144bffbf-029d-41a7-8419-511601d06c0d',
+    'detours-mascot-v1': '{"version":1,"enabled":true,"welcomeSeen":true}'
+  }
+
+    at file:///C:/Users/eliot/Documents/app-vacances-27/scripts/smoke-app-update.mjs:71:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: {
+    'detours-mascot-v1': '{"version":1,"enabled":true,"welcomeSeen":true}',
+    'detours-fresh-v1:a-l-est-trip-v2:trip-1c8e87d4-0fb7-4409-8066-db6958f6881d:token': 'e8d5e703-14f1-4575-97bd-a448689a39f6',
+    'a-l-est-trip-v2:trip-1c8e87d4-0fb7-4409-8066-db6958f6881d': '{"version":2,"scope":"trip","id":"trip-1c8e87d4-0fb7-4409-8066-db6958f6881d","state":{"version":1,"cities":[{"id":"shenzhen","name":"Shenzhen","chineseName":"深圳","subtitle":"Premiers pas entre gratte-ciel et bord de mer","color":"#648e76","coordinates":[22.5431,114.0579],"nights":2,"image":"/china-landscape.svg","notes":["Séjour prévu : 3 jours et 2 nuits. Dates et hôtel à compléter.","À réserver : entrée du musée et train pour Guangzhou. Aucune réservation confirmée dans le document.","Le musée d’histoire naturelle est indiqué à Pingshan dans le planning : vérifier le nom exact, l’adresse, l’ouverture et la billetterie avant de fixer le trajet.","Si Huaqiangbei prend plus de temps que prévu, supprimer Qianhai Stone Park."],"days":[{"id":"shenzhen-1","title":"Arrivée","steps":[{"id":"sz-1-arrival","title":"Arrivée à Shenzhen","description":"Rejoindre Shenzhen ; horaire et point d’arrivée à compléter.","category":"transport"},{"id":"sz-1-hotel","title":"Installation à Futian","chineseName":"福田区","description":"Rejoindre l’hôtel dans le quartier de Futian. Établissement à préciser.","category":"hotel","amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E7%A6%8F%E7%94%B0%E5%8C%BA&callnative=1"},{"id":"sz-1-dinner","title":"Dîner dans le quartier","description":"Première soirée et dîner près de l’hôtel, à Futian.","category":"food","period":"Soir"}]},{"id":"shenzhen-2","title":"Musée et panorama","steps":[{"id":"sz-2-museum","title":"Shenzhen Natural History Museum","chineseName":"深圳自然博物馆","description":"Visite du musée, indiqué à Pingshan dans le document. Localisation et ouverture à vérifier avant réservation.","category":"visit","booking":true,"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E8%87%AA%E7%84%B6%E5%8D%9A%E7%89%A9%E9%A6%86&callnative=1"},{"id":"sz-2-lunch","title":"Déjeuner","description":"Pause déjeuner après le musée.","category":"food"},{"id":"sz-2-park","title":"Lianhuashan Park","chineseName":"莲花山公园","description":"Promenade dans le parc jusqu’à la statue de Deng Xiaoping.","category":"walk","coordinates":[22.555,114.059],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E8%8E%B2%E8%8A%B1%E5%B1%B1%E5%85%AC%E5%9B%AD%20%E9%82%93%E5%B0%8F%E5%B9%B3%E9%93%9C%E5%83%8F&callnative=1"},{"id":"sz-2-sky","title":"Free Sky · Ping An Finance Center","chineseName":"平安金融中心 云际观光层","description":"Monter au point de vue avant le coucher du soleil.","category":"visit","period":"Avant le coucher du soleil","coordinates":[22.536,114.051],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E5%B9%B3%E5%AE%89%E9%87%91%E8%9E%8D%E4%B8%AD%E5%BF%83%20%E4%BA%91%E9%99%85%E8%A7%82%E5%85%89%E5%B1%82&callnative=1"},{"id":"sz-2-dinner","title":"Dîner à Futian","description":"Retour à Futian pour le dîner.","category":"food","period":"Soir","amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E7%A6%8F%E7%94%B0%E5%8C%BA&callnative=1"}]},{"id":"shenzhen-3","title":"Marché, bord de mer et Guangzhou","steps":[{"id":"sz-3-market","title":"Huaqiangbei · SEG Electronics Market","chineseName":"华强北 赛格电子市场","description":"Explorer le quartier et le marché de l’électronique.","category":"shopping","coordinates":[22.543,114.086],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E5%8D%8E%E5%BC%BA%E5%8C%97%20%E8%B5%9B%E6%A0%BC%E7%94%B5%E5%AD%90%E5%B8%82%E5%9C%BA&callnative=1"},{"id":"sz-3-lunch","title":"Déjeuner","description":"Pause déjeuner après Huaqiangbei.","category":"food"},{"id":"sz-3-luggage","title":"Récupérer les bagages","description":"Repasser à l’hôtel avant de poursuivre vers le bord de mer.","category":"hotel"},{"id":"sz-3-qianhai","title":"Qianhai Stone Park","chineseName":"前海石公园","description":"Étape facultative à supprimer si Huaqiangbei a pris plus de temps que prévu.","category":"walk","optional":true,"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E5%89%8D%E6%B5%B7%E7%9F%B3%E5%85%AC%E5%9B%AD&callnative=1"},{"id":"sz-3-harbour","title":"Happy Harbour · OH Bay","chineseName":"欢乐港湾","description":"Promenade, grande roue et coucher de soleil au bord de l’eau.","category":"walk","period":"Coucher du soleil","coordinates":[22.548,113.885],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E6%AC%A2%E4%B9%90%E6%B8%AF%E6%B9%BE&callnative=1"},{"id":"sz-3-station","title":"Gare de Shenzhen North","chineseName":"深圳北站","description":"Rejoindre la gare avec une marge adaptée au départ du train.","category":"transport","coordinates":[22.609,114.029],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%8C%97%E7%AB%99&callnative=1"},{"id":"sz-3-train","title":"Train pour Guangzhou","description":"Trajet Shenzhen → Guangzhou. Train, horaire et gare d’arrivée à préciser.","category":"transport","booking":true}]}]},{"id":"guangzhou","name":"Guangzhou","chineseName":"广州","subtitle":"Quartiers historiques et lumières de Canton","color":"#b58c51","coordinates":[23.1291,113.2644],"nights":2,"image":"/china-landscape.svg","notes":["Séjour prévu : 3 jours et 2 nuits. Dates et hôtel à compléter.","Prévoir une demi-journée pour Baiyun Mountain.","Le transport entre Guangzhou et Yangshuo reste à organiser."],"days":[{"id":"guangzhou-1","title":"Arrivée en soirée","steps":[{"id":"gz-1-hotel","title":"Installation à l’hôtel","description":"Arrivée à Guangzhou en soirée et dépôt des bagages.","category":"hotel","period":"Soir"},{"id":"gz-1-beijing","title":"Beijing Road","chineseName":"北京路步行街","description":"Première promenade dans le quartier animé de Beijing Road.","category":"walk","coordinates":[23.125,113.27],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E5%8C%97%E4%BA%AC%E8%B7%AF%E6%AD%A5%E8%A1%8C%E8%A1%97&callnative=1"},{"id":"gz-1-dafo","title":"Temple Dafo","chineseName":"大佛寺","description":"Visite si vous avez encore de l’énergie après l’arrivée.","category":"visit","optional":true,"coordinates":[23.121,113.27],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E5%A4%A7%E4%BD%9B%E5%AF%BA&callnative=1"}]},{"id":"guangzhou-2","title":"Visites et Canton Tower","steps":[{"id":"gz-2-chen","title":"Chen Clan Ancestral Hall","chineseName":"陈家祠","description":"Commencer la journée par la maison ancestrale du clan Chen.","category":"visit","coordinates":[23.129,113.24],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E9%99%88%E5%AE%B6%E7%A5%A0&callnative=1"},{"id":"gz-2-lychee","title":"Lychee Bay","chineseName":"荔枝湾","description":"Découvrir les canaux et le quartier de Lychee Bay.","category":"walk","amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E8%8D%94%E6%9E%9D%E6%B9%BE&callnative=1"},{"id":"gz-2-yongqing","title":"Yongqing Fang et Enning Road","chineseName":"永庆坊 恩宁路","description":"Poursuivre dans les rues historiques de Yongqing Fang et d’Enning Road.","category":"walk","amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E6%B0%B8%E5%BA%86%E5%9D%8A%20%E6%81%A9%E5%AE%81%E8%B7%AF&callnative=1"},{"id":"gz-2-shamian","title":"Shamian Island","chineseName":"沙面岛","description":"Promenade sur l’île de Shamian.","category":"walk","coordinates":[23.109,113.238],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E6%B2%99%E9%9D%A2%E5%B2%9B&callnative=1"},{"id":"gz-2-break","title":"Pause","description":"Garder un moment de repos avant la soirée.","category":"walk"},{"id":"gz-2-square","title":"Huacheng Square","chineseName":"花城广场","description":"Rejoindre la grande place du quartier moderne.","category":"walk","coordinates":[23.119,113.324],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E8%8A%B1%E5%9F%8E%E5%B9%BF%E5%9C%BA&callnative=1"},{"id":"gz-2-bridge","title":"Haixin Bridge","chineseName":"海心桥","description":"Poursuivre vers le pont piéton au-dessus de la rivière des Perles.","category":"walk","amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E6%B5%B7%E5%BF%83%E6%A1%A5&callnative=1"},{"id":"gz-2-tower","title":"Canton Tower de nuit","chineseName":"广州塔","description":"Profiter de la tour illuminée. Créneau souhaité dans le planning : 20 h–22 h ; ce n’est pas une réservation.","category":"visit","period":"20 h–22 h · prévu","coordinates":[23.106,113.324],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%E5%A1%94&callnative=1"}]},{"id":"guangzhou-3","title":"Matinée nature","steps":[{"id":"gz-3-baiyun","title":"Baiyun Mountain","chineseName":"白云山","description":"Prévoir une demi-journée pour découvrir la montagne et ses panoramas.","category":"walk","period":"Matinée · une demi-journée","coordinates":[23.184,113.298],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E7%99%BD%E4%BA%91%E5%B1%B1&callnative=1"}]}]},{"id":"yangshuo","name":"Yangshuo","chineseName":"阳朔","subtitle":"Rivières paisibles et reliefs karstiques","color":"#5d8b71","coordinates":[24.7785,110.4966],"nights":2,"image":"/china-landscape.svg","notes":["Séjour prévu : 3 jours et 2 nuits. Dates et hôtel à compléter.","Le train pour Chongqing est souhaité l’après-midi du troisième jour ; horaire et disponibilité à vérifier."],"days":[{"id":"yangshuo-1","title":"Arrivée et West Street","steps":[{"id":"ys-1-arrival","title":"Arrivée à Yangshuo","description":"Mode de transport et horaire d’arrivée à compléter.","category":"transport"},{"id":"ys-1-hotel","title":"Installation à l’hôtel","description":"Déposer les bagages et s’installer.","category":"hotel"},{"id":"ys-1-west","title":"West Street","chineseName":"西街","description":"Découvrir la rue animée de Yangshuo.","category":"walk","coordinates":[24.773,110.491],"amapUrl":"https://uri.amap.com/search?keyword=%E9%98%B3%E6%9C%94%20%E8%A5%BF%E8%A1%97&callnative=1"}]},{"id":"yangshuo-2","title":"La vallée de Yulong","steps":[{"id":"ys-2-raft","title":"Radeau sur la rivière Yulong","chineseName":"遇龙河","description":"Descente en radeau. Embarcadère et portion de rivière à choisir.","category":"visi'... 122654 more characters
+  },
+  expected: {
+    'detours-mascot-v1': '{"version":1,"enabled":true,"welcomeSeen":true}',
+    'detours-fresh-v1:a-l-est-trip-v2:trip-1c8e87d4-0fb7-4409-8066-db6958f6881d:token': '144bffbf-029d-41a7-8419-511601d06c0d',
+    'a-l-est-trip-v2:trip-1c8e87d4-0fb7-4409-8066-db6958f6881d': '{"version":2,"scope":"trip","id":"trip-1c8e87d4-0fb7-4409-8066-db6958f6881d","state":{"version":1,"cities":[{"id":"shenzhen","name":"Shenzhen","chineseName":"深圳","subtitle":"Premiers pas entre gratte-ciel et bord de mer","color":"#648e76","coordinates":[22.5431,114.0579],"nights":2,"image":"/china-landscape.svg","notes":["Séjour prévu : 3 jours et 2 nuits. Dates et hôtel à compléter.","À réserver : entrée du musée et train pour Guangzhou. Aucune réservation confirmée dans le document.","Le musée d’histoire naturelle est indiqué à Pingshan dans le planning : vérifier le nom exact, l’adresse, l’ouverture et la billetterie avant de fixer le trajet.","Si Huaqiangbei prend plus de temps que prévu, supprimer Qianhai Stone Park."],"days":[{"id":"shenzhen-1","title":"Arrivée","steps":[{"id":"sz-1-arrival","title":"Arrivée à Shenzhen","description":"Rejoindre Shenzhen ; horaire et point d’arrivée à compléter.","category":"transport"},{"id":"sz-1-hotel","title":"Installation à Futian","chineseName":"福田区","description":"Rejoindre l’hôtel dans le quartier de Futian. Établissement à préciser.","category":"hotel","amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E7%A6%8F%E7%94%B0%E5%8C%BA&callnative=1"},{"id":"sz-1-dinner","title":"Dîner dans le quartier","description":"Première soirée et dîner près de l’hôtel, à Futian.","category":"food","period":"Soir"}]},{"id":"shenzhen-2","title":"Musée et panorama","steps":[{"id":"sz-2-museum","title":"Shenzhen Natural History Museum","chineseName":"深圳自然博物馆","description":"Visite du musée, indiqué à Pingshan dans le document. Localisation et ouverture à vérifier avant réservation.","category":"visit","booking":true,"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E8%87%AA%E7%84%B6%E5%8D%9A%E7%89%A9%E9%A6%86&callnative=1"},{"id":"sz-2-lunch","title":"Déjeuner","description":"Pause déjeuner après le musée.","category":"food"},{"id":"sz-2-park","title":"Lianhuashan Park","chineseName":"莲花山公园","description":"Promenade dans le parc jusqu’à la statue de Deng Xiaoping.","category":"walk","coordinates":[22.555,114.059],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E8%8E%B2%E8%8A%B1%E5%B1%B1%E5%85%AC%E5%9B%AD%20%E9%82%93%E5%B0%8F%E5%B9%B3%E9%93%9C%E5%83%8F&callnative=1"},{"id":"sz-2-sky","title":"Free Sky · Ping An Finance Center","chineseName":"平安金融中心 云际观光层","description":"Monter au point de vue avant le coucher du soleil.","category":"visit","period":"Avant le coucher du soleil","coordinates":[22.536,114.051],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E5%B9%B3%E5%AE%89%E9%87%91%E8%9E%8D%E4%B8%AD%E5%BF%83%20%E4%BA%91%E9%99%85%E8%A7%82%E5%85%89%E5%B1%82&callnative=1"},{"id":"sz-2-dinner","title":"Dîner à Futian","description":"Retour à Futian pour le dîner.","category":"food","period":"Soir","amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E7%A6%8F%E7%94%B0%E5%8C%BA&callnative=1"}]},{"id":"shenzhen-3","title":"Marché, bord de mer et Guangzhou","steps":[{"id":"sz-3-market","title":"Huaqiangbei · SEG Electronics Market","chineseName":"华强北 赛格电子市场","description":"Explorer le quartier et le marché de l’électronique.","category":"shopping","coordinates":[22.543,114.086],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E5%8D%8E%E5%BC%BA%E5%8C%97%20%E8%B5%9B%E6%A0%BC%E7%94%B5%E5%AD%90%E5%B8%82%E5%9C%BA&callnative=1"},{"id":"sz-3-lunch","title":"Déjeuner","description":"Pause déjeuner après Huaqiangbei.","category":"food"},{"id":"sz-3-luggage","title":"Récupérer les bagages","description":"Repasser à l’hôtel avant de poursuivre vers le bord de mer.","category":"hotel"},{"id":"sz-3-qianhai","title":"Qianhai Stone Park","chineseName":"前海石公园","description":"Étape facultative à supprimer si Huaqiangbei a pris plus de temps que prévu.","category":"walk","optional":true,"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E5%89%8D%E6%B5%B7%E7%9F%B3%E5%85%AC%E5%9B%AD&callnative=1"},{"id":"sz-3-harbour","title":"Happy Harbour · OH Bay","chineseName":"欢乐港湾","description":"Promenade, grande roue et coucher de soleil au bord de l’eau.","category":"walk","period":"Coucher du soleil","coordinates":[22.548,113.885],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%20%E6%AC%A2%E4%B9%90%E6%B8%AF%E6%B9%BE&callnative=1"},{"id":"sz-3-station","title":"Gare de Shenzhen North","chineseName":"深圳北站","description":"Rejoindre la gare avec une marge adaptée au départ du train.","category":"transport","coordinates":[22.609,114.029],"amapUrl":"https://uri.amap.com/search?keyword=%E6%B7%B1%E5%9C%B3%E5%8C%97%E7%AB%99&callnative=1"},{"id":"sz-3-train","title":"Train pour Guangzhou","description":"Trajet Shenzhen → Guangzhou. Train, horaire et gare d’arrivée à préciser.","category":"transport","booking":true}]}]},{"id":"guangzhou","name":"Guangzhou","chineseName":"广州","subtitle":"Quartiers historiques et lumières de Canton","color":"#b58c51","coordinates":[23.1291,113.2644],"nights":2,"image":"/china-landscape.svg","notes":["Séjour prévu : 3 jours et 2 nuits. Dates et hôtel à compléter.","Prévoir une demi-journée pour Baiyun Mountain.","Le transport entre Guangzhou et Yangshuo reste à organiser."],"days":[{"id":"guangzhou-1","title":"Arrivée en soirée","steps":[{"id":"gz-1-hotel","title":"Installation à l’hôtel","description":"Arrivée à Guangzhou en soirée et dépôt des bagages.","category":"hotel","period":"Soir"},{"id":"gz-1-beijing","title":"Beijing Road","chineseName":"北京路步行街","description":"Première promenade dans le quartier animé de Beijing Road.","category":"walk","coordinates":[23.125,113.27],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E5%8C%97%E4%BA%AC%E8%B7%AF%E6%AD%A5%E8%A1%8C%E8%A1%97&callnative=1"},{"id":"gz-1-dafo","title":"Temple Dafo","chineseName":"大佛寺","description":"Visite si vous avez encore de l’énergie après l’arrivée.","category":"visit","optional":true,"coordinates":[23.121,113.27],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E5%A4%A7%E4%BD%9B%E5%AF%BA&callnative=1"}]},{"id":"guangzhou-2","title":"Visites et Canton Tower","steps":[{"id":"gz-2-chen","title":"Chen Clan Ancestral Hall","chineseName":"陈家祠","description":"Commencer la journée par la maison ancestrale du clan Chen.","category":"visit","coordinates":[23.129,113.24],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E9%99%88%E5%AE%B6%E7%A5%A0&callnative=1"},{"id":"gz-2-lychee","title":"Lychee Bay","chineseName":"荔枝湾","description":"Découvrir les canaux et le quartier de Lychee Bay.","category":"walk","amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E8%8D%94%E6%9E%9D%E6%B9%BE&callnative=1"},{"id":"gz-2-yongqing","title":"Yongqing Fang et Enning Road","chineseName":"永庆坊 恩宁路","description":"Poursuivre dans les rues historiques de Yongqing Fang et d’Enning Road.","category":"walk","amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E6%B0%B8%E5%BA%86%E5%9D%8A%20%E6%81%A9%E5%AE%81%E8%B7%AF&callnative=1"},{"id":"gz-2-shamian","title":"Shamian Island","chineseName":"沙面岛","description":"Promenade sur l’île de Shamian.","category":"walk","coordinates":[23.109,113.238],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E6%B2%99%E9%9D%A2%E5%B2%9B&callnative=1"},{"id":"gz-2-break","title":"Pause","description":"Garder un moment de repos avant la soirée.","category":"walk"},{"id":"gz-2-square","title":"Huacheng Square","chineseName":"花城广场","description":"Rejoindre la grande place du quartier moderne.","category":"walk","coordinates":[23.119,113.324],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E8%8A%B1%E5%9F%8E%E5%B9%BF%E5%9C%BA&callnative=1"},{"id":"gz-2-bridge","title":"Haixin Bridge","chineseName":"海心桥","description":"Poursuivre vers le pont piéton au-dessus de la rivière des Perles.","category":"walk","amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E6%B5%B7%E5%BF%83%E6%A1%A5&callnative=1"},{"id":"gz-2-tower","title":"Canton Tower de nuit","chineseName":"广州塔","description":"Profiter de la tour illuminée. Créneau souhaité dans le planning : 20 h–22 h ; ce n’est pas une réservation.","category":"visit","period":"20 h–22 h · prévu","coordinates":[23.106,113.324],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%E5%A1%94&callnative=1"}]},{"id":"guangzhou-3","title":"Matinée nature","steps":[{"id":"gz-3-baiyun","title":"Baiyun Mountain","chineseName":"白云山","description":"Prévoir une demi-journée pour découvrir la montagne et ses panoramas.","category":"walk","period":"Matinée · une demi-journée","coordinates":[23.184,113.298],"amapUrl":"https://uri.amap.com/search?keyword=%E5%B9%BF%E5%B7%9E%20%E7%99%BD%E4%BA%91%E5%B1%B1&callnative=1"}]}]},{"id":"yangshuo","name":"Yangshuo","chineseName":"阳朔","subtitle":"Rivières paisibles et reliefs karstiques","color":"#5d8b71","coordinates":[24.7785,110.4966],"nights":2,"image":"/china-landscape.svg","notes":["Séjour prévu : 3 jours et 2 nuits. Dates et hôtel à compléter.","Le train pour Chongqing est souhaité l’après-midi du troisième jour ; horaire et disponibilité à vérifier."],"days":[{"id":"yangshuo-1","title":"Arrivée et West Street","steps":[{"id":"ys-1-arrival","title":"Arrivée à Yangshuo","description":"Mode de transport et horaire d’arrivée à compléter.","category":"transport"},{"id":"ys-1-hotel","title":"Installation à l’hôtel","description":"Déposer les bagages et s’installer.","category":"hotel"},{"id":"ys-1-west","title":"West Street","chineseName":"西街","description":"Découvrir la rue animée de Yangshuo.","category":"walk","coordinates":[24.773,110.491],"amapUrl":"https://uri.amap.com/search?keyword=%E9%98%B3%E6%9C%94%20%E8%A5%BF%E8%A1%97&callnative=1"}]},{"id":"yangshuo-2","title":"La vallée de Yulong","steps":[{"id":"ys-2-raft","title":"Radeau sur la rivière Yulong","chineseName":"遇龙河","description":"Descente en radeau. Embarcadère et portion de rivière à choisir.","category":"visi'... 122654 more characters
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.19.0
+Rapport : C:\Users\eliot\AppData\Local\Temp\detours-verify-qMFiKD\validation.json — ÉCHEC
+exit 1

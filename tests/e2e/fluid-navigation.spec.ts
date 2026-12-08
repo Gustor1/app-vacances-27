@@ -32,21 +32,29 @@ test('glass selection travels between mobile buttons and can reverse before sett
   await expect(indicator).toBeVisible();
   const initial = (await indicator.boundingBox())!;
   // Sample presentation frames in the page, independent of locator click latency.
-  const motion = await dock.evaluate(async el => {
-    const indicator = el.querySelector('.glass-selection')!;
-    const buttons = el.querySelectorAll<HTMLButtonElement>('button');
-    const initial = indicator.getBoundingClientRect().x;
-    buttons[2].click();
-    let moving = initial;
-    for (let frame = 0; frame < 60 && moving <= initial + .1; frame++) {
-      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
-      moving = indicator.getBoundingClientRect().x;
-    }
-    const destination = buttons[2].getBoundingClientRect().x;
-    buttons[0].click();
-    const reversed = indicator.getBoundingClientRect().x;
-    return { initial, moving, destination, reversed };
+  // The dock clicks change the route while Playwright awaits the result, which Chromium can report
+  // as "Resulting promise was garbage collected". So the sampling runs in the page on its own and
+  // leaves its measurements on `window`; the test only reads them once they are ready.
+  type Motion = { initial: number; moving: number; destination: number; reversed: number };
+  await dock.evaluate(el => {
+    void (async () => {
+      const indicator = el.querySelector('.glass-selection')!;
+      const buttons = el.querySelectorAll<HTMLButtonElement>('button');
+      const initial = indicator.getBoundingClientRect().x;
+      buttons[2].click();
+      let moving = initial;
+      for (let frame = 0; frame < 60 && moving <= initial + .1; frame++) {
+        await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+        moving = indicator.getBoundingClientRect().x;
+      }
+      const destination = buttons[2].getBoundingClientRect().x;
+      buttons[0].click();
+      const reversed = indicator.getBoundingClientRect().x;
+      (window as unknown as { motion: Motion }).motion = { initial, moving, destination, reversed };
+    })();
   });
+  await page.waitForFunction(() => !!(window as unknown as { motion?: unknown }).motion);
+  const motion = await page.evaluate(() => (window as unknown as { motion: Motion }).motion);
   expect(motion.moving).toBeGreaterThan(motion.initial);
   expect(motion.moving).toBeLessThan(motion.destination);
   expect(Math.abs(motion.reversed - motion.moving)).toBeLessThan(1);

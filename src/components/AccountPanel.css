@@ -31,7 +31,6 @@ html:root:root :is(.journeys-topbar-actions,.topbar-actions):has(.account-error)
 .account-panel .share-link{display:grid;align-items:start;gap:10px;margin:16px 0}
 .account-panel .share-link input{width:100%;height:auto;min-height:44px;min-width:0}
 .share-guide{display:grid;gap:10px;padding-left:22px;line-height:1.6}
-.share-members-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .invitation-banner{width:calc(100% - 40px);max-width:1100px;margin:20px auto;padding:24px;display:block;line-height:1.7}
 .invitation-banner button{margin:12px 12px 0 0}
 @media(max-width:760px){.journeys-topbar-actions{width:100%;justify-content:flex-end}.account-button{font-size:12px}}

@@ -1,0 +1,375 @@
+diff --git a/src/components/JourneysApp.tsx b/src/components/JourneysApp.tsx
+index 302123e..d202aa7 100644
+--- a/src/components/JourneysApp.tsx
++++ b/src/components/JourneysApp.tsx
+@@ -36,6 +36,7 @@ import BackupPanel from './BackupPanel';
+ import { formatCivilDate } from '../locale-core';
+ import { focusHeading, parseRoute, pushHome, replaceWithHome, requestHeadingFocus, seedHomeBeneath, takeInitialRoute } from '../route';
+ import { coverFor } from '../generated-cover';
++import { withFreshLock } from '../fresh-lock';
+ 
+ const WorldLineArt = lazy(() => import('./WorldLineArt'));
+ const App = lazy(() => import('../App'));
+@@ -143,7 +144,7 @@ export default function JourneysApp() {
+     open(id);
+   }
+   function edit(value: StoredState | 'new', country?: string) { setChosenCurrency(value === 'new' ? proposedCurrency(country ? [country] : []) : value.journey!.currency); setCurrencyTouched(value !== 'new'); setChosenTimezone(value === 'new' ? proposedTimezone(country ? [country] : []) || 'UTC' : value.journey!.timezone); setTimezoneTouched(value !== 'new'); setSelectedCountries(value === 'new' ? country ? [country] : [] : value.journey!.countries || []); setEditor(value); setEditorIssues([]); setError(''); }
+-  async function changeWorld(next: PersonalWorld) { try { const commit = () => writeWorld(localStorage, mergeChanges(world, next, readWorld(localStorage))); if (navigator.locks) await navigator.locks.request(localStorage.physicalKey(WORLD_KEY), commit); else commit(); setWorld(readWorld(localStorage)); setWorldError(''); } catch { setWorldError(t('Sauvegarde des souvenirs impossible. La source est conservée.')); throw new Error('Save failed'); } }
++  async function changeWorld(next: PersonalWorld) { try { const commit = () => writeWorld(localStorage, mergeChanges(world, next, readWorld(localStorage))); if (navigator.locks) await withFreshLock(localStorage.physicalKey(WORLD_KEY), commit, () => true); else commit(); setWorld(readWorld(localStorage)); setWorldError(''); } catch { setWorldError(t('Sauvegarde des souvenirs impossible. La source est conservée.')); throw new Error('Save failed'); } }
+   /** `fromHistory`: the back/forward buttons already moved the address; only the screen follows. */
+   function open(id: string | null, fromHistory = false) {
+     if (id !== activeId) requestHeadingFocus();
+@@ -230,7 +231,8 @@ export default function JourneysApp() {
+     if (editor === 'new') {if(persist(next,true)){setEditor(null);setMessage(t('Carnet enregistré.'));}return;}
+     try {
+       const commit=()=>{const latest=readTrip(localStorage,previous.journey!.id);writeTrip(localStorage,mergeChanges(previous,next,latest));};
+-      if(navigator.locks)await navigator.locks.request(tripKey(previous.journey!.id),commit);else commit();
++      // Lot ship 11: same lock as the open notebook, and it waits for that notebook's last write.
++      if(navigator.locks)await withFreshLock(tripKey(previous.journey!.id),commit,()=>true);else commit();
+       refresh();setError('');setEditor(null);setMessage(t('Carnet enregistré.'));
+     } catch(error) {setError(error instanceof Error ? error.message : t('Sauvegarde locale impossible.'));}
+   }
+diff --git a/src/fresh-lock.ts b/src/fresh-lock.ts
+new file mode 100644
+index 0000000..8487889
+--- /dev/null
++++ b/src/fresh-lock.ts
+@@ -0,0 +1,110 @@
++/**
++ * Lot ship 11: a Web Lock that also guarantees a fresh read of localStorage.
++ *
++ * localStorage reaches other tabs asynchronously in Chromium, while a lock is handed over at once.
++ * A tab could therefore get the lock before it sees the write the previous holder made just
++ * before releasing it, and overwrite that write with its stale copy.
++ *
++ * Each protected write leaves a fresh token in two places, inside the lock:
++ * - in IndexedDB, which every tab reads consistently;
++ * - in localStorage (freshKey), right after the data, so it reaches other tabs in the same order as the data.
++ * The next holder compares both: while its localStorage token lags behind IndexedDB, the data it
++ * would read is stale, so it waits for it. Writes made without this lock leave no token and are
++ * never waited for.
++ */
++
++export const FRESH_PREFIX = 'detours-fresh-v1:';
++/** Ends with ':token' so that no code matching a trip key by its end mistakes it for a notebook. */
++export const freshKey = (name: string) => FRESH_PREFIX + name + ':token';
++const DB_NAME = 'detours-fresh-locks', STORE = 'tokens';
++/** How long a holder waits for a write it knows about before giving up. */
++export const FRESH_TIMEOUT_MS = 3000;
++
++export class StaleStorageError extends Error {
++  constructor() { super('Le carnet ou les droits ont changé. Ferme cet aperçu et recommence.'); this.name = 'StaleStorageError'; }
++}
++
++/** The shared, consistent side of the token. Injected in tests. */
++export type TokenStore = { get(name: string): Promise<string | null>; put(name: string, token: string): Promise<void> };
++/** The local, asynchronously propagated side of the token. */
++export type TokenMirror = { getItem(key: string): string | null; setItem(key: string, value: string): void };
++
++let opened: Promise<IDBDatabase | null> | null = null;
++function database(): Promise<IDBDatabase | null> {
++  if (opened) return opened;
++  opened = new Promise(resolve => {
++    try {
++      if (typeof indexedDB === 'undefined') { resolve(null); return; }
++      const request = indexedDB.open(DB_NAME, 1);
++      request.onupgradeneeded = () => { if (!request.result.objectStoreNames.contains(STORE)) request.result.createObjectStore(STORE); };
++      request.onsuccess = () => resolve(request.result);
++      request.onerror = () => resolve(null);
++      request.onblocked = () => resolve(null);
++    } catch { resolve(null); }
++  });
++  return opened;
++}
++function transact<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T | null> {
++  return database().then(db => db && new Promise<T | null>(resolve => {
++    try {
++      const transaction = db.transaction(STORE, mode), request = run(transaction.objectStore(STORE));
++      let value: T | null = null;
++      request.onsuccess = () => { value = request.result ?? null; };
++      transaction.oncomplete = () => resolve(value);
++      transaction.onerror = transaction.onabort = () => resolve(null);
++    } catch { resolve(null); }
++  }));
++}
++/** IndexedDB token store. Without IndexedDB, it is inert and the lock behaves as before. */
++export const indexedTokens: TokenStore = {
++  get: name => transact<string>('readonly', store => store.get(name) as IDBRequest<string>).then(value => typeof value === 'string' ? value : null),
++  put: (name, token) => transact('readwrite', store => store.put(token, name)).then(() => undefined),
++};
++
++const newToken = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`);
++const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
++
++/** Resolves true once this tab's localStorage holds the last protected write under `name`. */
++export async function waitFresh(name: string, mirror: TokenMirror, store: TokenStore = indexedTokens, timeout = FRESH_TIMEOUT_MS): Promise<boolean> {
++  const expected = await store.get(name);
++  if (!expected) return true;
++  const deadline = Date.now() + timeout;
++  for (;;) {
++    let local: string | null;
++    try { local = mirror.getItem(freshKey(name)); } catch { return true; }
++    if (local === expected) return true;
++    if (Date.now() >= deadline) return false;
++    await pause(10);
++  }
++}
++/** Records that a protected write under `name` happened. Call it inside the lock, after the data. */
++export async function markWritten(name: string, mirror: TokenMirror, store: TokenStore = indexedTokens) {
++  const token = newToken();
++  try { mirror.setItem(freshKey(name), token); } catch { return; }
++  await store.put(name, token);
++}
++
++export type FreshLockOptions = {
++  mirror?: TokenMirror; store?: TokenStore; timeout?: number;
++  /** Strict callers (assistant, undo) refuse to act on a copy that may be stale. */
++  strict?: boolean;
++};
++/**
++ * Runs `work` under the Web Lock `name`, after this tab has caught up with the last protected
++ * write. `work` returns whether it wrote; when it did, the token is renewed before release.
++ */
++export async function withFreshLock<T>(name: string, work: () => T | Promise<T>, wrote: (result: T) => boolean, options: FreshLockOptions = {}): Promise<T> {
++  const mirror = options.mirror ?? window.localStorage, store = options.store ?? indexedTokens;
++  return navigator.locks.request(name, async () => {
++    const fresh = await waitFresh(name, mirror, store, options.timeout);
++    if (!fresh) {
++      // A tab closed between its two token writes leaves them apart for good: realign them so
++      // the next holder does not wait again. A strict caller still refuses this one action.
++      await markWritten(name, mirror, store);
++      if (options.strict) throw new StaleStorageError();
++    }
++    const result = await work();
++    if (wrote(result)) await markWritten(name, mirror, store);
++    return result;
++  });
++}
+diff --git a/src/hooks/useTravelState.ts b/src/hooks/useTravelState.ts
+index c862826..f22c885 100644
+--- a/src/hooks/useTravelState.ts
++++ b/src/hooks/useTravelState.ts
+@@ -10,6 +10,7 @@ import { useCloud } from '../cloud/CloudProvider';
+ import type { TripStorage } from '../cloud/storage';
+ import { commitAssistant, commitStepOrderUndo, writeWithRecovery, type StepOrderUndo } from '../travel-write';
+ import { assistantRevision, type AssistantProposal } from '../assistant';
++import { withFreshLock } from '../fresh-lock';
+ 
+ export function recoveryState(raw: string): StoredState { try { return parseTrip(raw).state; } catch { const old = parseBackup(raw); return old.journey ? old : chinaTrip(old); } }
+ 
+@@ -68,9 +69,10 @@ export function useTravelState(seed: StoredState, readOnly = false) {
+     if (blocked.current && !replace) return true;
+     const actionNumber=++sequence.current;
+     ++pending.current; setSaving(true);
+-    const write = async () => {
++    /** Resolves true only when the notebook was actually written (lot ship 11: renews the freshness token). */
++    const write = async (): Promise<boolean> => {
+       try {
+-        if (readOnlyRef.current) return;
++        if (readOnlyRef.current) return false;
+         const raw=localStorage.getItem(key);
+         if (!raw && !replace) throw new Error('La sauvegarde a été supprimée dans un autre onglet. Ton carnet actuel reste exportable.');
+         let merged=desired;
+@@ -87,7 +89,7 @@ export function useTravelState(seed: StoredState, readOnly = false) {
+             lastWritten.current=raw; committed.current=merged;
+             blocked.current=false; setStorageError(''); setCorruptRaw(null);
+             if (actionNumber===sequence.current) { current.current=merged; setReactState(merged); }
+-            return;
++            return false;
+           }
+         }
+         const nextRaw=JSON.stringify(archive(merged));
+@@ -97,10 +99,12 @@ export function useTravelState(seed: StoredState, readOnly = false) {
+         lastWritten.current=nextRaw; committed.current=merged;
+         blocked.current=false; setStorageError(''); setCorruptRaw(null);
+         if (actionNumber===sequence.current) { current.current=merged; setReactState(merged); }
+-      } catch (error) { unsavedBase.current ||= base; setStorageError(error instanceof Error && error.message.startsWith('La sauvegarde') ? error.message : 'Sauvegarde locale impossible. Exporte ton carnet pour conserver tes changements.'); }
++        return true;
++      } catch (error) { unsavedBase.current ||= base; setStorageError(error instanceof Error && error.message.startsWith('La sauvegarde') ? error.message : 'Sauvegarde locale impossible. Exporte ton carnet pour conserver tes changements.'); return false; }
+       finally { --pending.current; if (!pending.current) setSaving(false); }
+     };
+-    const locked = async ():Promise<void> => { if(navigator.locks) {try {await navigator.locks.request(key,async()=>{await write();});} catch {await write();}} else await write(); };
++    // Lot ship 11: the lock also waits until this tab sees the previous holder's write.
++    const locked = async ():Promise<void> => { if(navigator.locks) {try {await withFreshLock(key,write,wrote=>wrote);} catch {await write();}} else await write(); };
+     queue.current=queue.current.then(locked,locked).then(()=>undefined);
+     return true;
+   }, [id,key,backupKey,localStorage]);
+@@ -116,13 +120,14 @@ export function useTravelState(seed: StoredState, readOnly = false) {
+     const actionNumber=++sequence.current;
+     try {
+       // No fallback without a lock: rerunning a checked write could overwrite another tab.
+-      await navigator.locks.request(key,()=>{
++      // Strict: a copy that may lag behind another tab's write is refused, never merged.
++      await withFreshLock(key,()=>{
+         const active=live.current.active && live.current.scope===scope && live.current.storage===localStorage && !signal?.aborted && actionNumber===sequence.current;
+         const result=commitAssistant(localStorage,{scope,tripId:id,readOnly:readOnlyRef.current,allowedFields,active},proposal,undo);
+         current.current=result.state; committed.current=result.state; lastWritten.current=JSON.stringify(archive(result.state));
+         setReactState(result.state); if(result.recovery)setRecovery(result.recovery);
+         setStorageError(''); setCorruptRaw(null);
+-      });
++      },()=>true,{strict:true});
+     } catch(error) {
+       // Storage events are ignored while a write is pending. On a conflict,
+       // refresh the missed revision so closing/rebuilding the preview can recover.
+@@ -178,13 +183,13 @@ export function useTravelState(seed: StoredState, readOnly = false) {
+     strictBusy.current = true; ++pending.current; setSaving(true);
+     const actionNumber = ++sequence.current;
+     try {
+-      await navigator.locks.request(key, () => {
++      await withFreshLock(key, () => {
+         const active = live.current.active && live.current.scope === scope && live.current.storage === localStorage && actionNumber === sequence.current;
+         const result = commitStepOrderUndo(localStorage, { tripId: id, readOnly: readOnlyRef.current, active }, undo);
+         current.current = result.state; committed.current = result.state; lastWritten.current = JSON.stringify(archive(result.state));
+         setReactState(result.state); if (result.recovery) setRecovery(result.recovery);
+         setStorageError(''); setCorruptRaw(null);
+-      });
++      }, () => true, { strict: true });
+     } finally { strictBusy.current = false; --pending.current; if (live.current.active && !pending.current) setSaving(false); }
+   };
+   const replaceState=(next:StoredState)=> {update({...next,journey:state.journey},true);};
+diff --git a/tests/e2e/ship-lot11.spec.ts b/tests/e2e/ship-lot11.spec.ts
+new file mode 100644
+index 0000000..1945089
+--- /dev/null
++++ b/tests/e2e/ship-lot11.spec.ts
+@@ -0,0 +1,64 @@
++import { test, expect, type Page, type BrowserContext } from '@playwright/test';
++import { fixture } from '../../scripts/assistant-fixture.mjs';
++import { archive, tripKey } from '../../src/journeys';
++
++// Lot ship 11: a write made by another tab just before it releases the notebook lock must never
++// be overwritten. localStorage reaches other tabs asynchronously, so the lock alone is not enough.
++const trip = fixture(), key = tripKey(trip.journey!.id);
++const errors: string[] = [];
++test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', error => errors.push(error.message)); });
++test.afterEach(() => expect(errors).toEqual([]));
++
++async function open(page: Page) {
++  await page.goto('/');
++  await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), { key, raw: JSON.stringify(archive(trip)) });
++  await page.reload();
++  await page.getByRole('button', { name: 'Ouvrir ' + trip.journey!.title, exact: true }).click();
++}
++/** Another tab takes the notebook lock and keeps it until `release` runs there. */
++async function holdLock(context: BrowserContext) {
++  const other = await context.newPage(); await other.goto('/');
++  await other.evaluate(key => new Promise<void>(acquired => { void navigator.locks.request(key, () => { acquired(); return new Promise<void>(resolve => { (window as unknown as { release: () => void }).release = resolve; }); }); }), key);
++  return other;
++}
++/** The other tab writes a step note, then gives the lock back in the same task. */
++async function writeThenRelease(other: Page, note: string) {
++  await other.evaluate(({ key, note }) => {
++    const saved = JSON.parse(localStorage.getItem(key)!); saved.state.notes.a = note;
++    localStorage.setItem(key, JSON.stringify(saved));
++    (window as unknown as { release: () => void }).release();
++  }, { key, note });
++}
++const stored = (page: Page) => page.evaluate(key => JSON.parse(localStorage.getItem(key)!).state.notes as Record<string, string>, key);
++
++test('an ordinary edit waiting for the lock keeps the note the other tab wrote just before', async ({ page, context }) => {
++  await open(page);
++  await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('button', { name: 'Mon carnet pratique', exact: true }).click();
++  const other = await holdLock(context);
++  await page.locator('#general-notes').fill('Écrit dans cet onglet');
++  await writeThenRelease(other, 'Écrit dans l’autre onglet');
++  await expect.poll(async () => { const notes = await stored(page); return [notes.general, notes.a]; }, { timeout: 8000 }).toEqual(['Écrit dans cet onglet', 'Écrit dans l’autre onglet']);
++  // The page settles on the merged notebook, not on its own stale copy.
++  await expect(page.locator('#general-notes')).toHaveValue('Écrit dans cet onglet');
++  await page.waitForTimeout(500);
++  expect((await stored(page)).a).toBe('Écrit dans l’autre onglet');
++  await other.close();
++});
++
++test('the assistant refuses an action when the other tab wrote while it waited, and loses nothing', async ({ page, context }) => {
++  await open(page);
++  await page.locator('.page-intro .action-menu-trigger').click();
++  await page.locator('.page-intro .action-menu-panel').getByRole('button', { name: 'Assistant du carnet', exact: true }).click();
++  const dialog = page.getByRole('dialog');
++  await dialog.getByLabel('Activité concernée', { exact: true }).selectOption('b');
++  await dialog.getByLabel('Texte à ajouter', { exact: true }).fill('Note de l’assistant');
++  await dialog.getByRole('button', { name: 'Prévisualiser cette action', exact: true }).click();
++  const other = await holdLock(context);
++  await dialog.getByRole('button', { name: 'Confirmer cette action', exact: true }).click();
++  await writeThenRelease(other, 'Écrit pendant l’attente');
++  await expect(dialog.getByRole('alert')).toContainText('droits ont changé');
++  const notes = await stored(page);
++  expect(notes.a).toBe('Écrit pendant l’attente');
++  expect(notes.b).not.toBe('Note de l’assistant');
++  await other.close();
++});
+diff --git a/tests/fresh-lock.test.mjs b/tests/fresh-lock.test.mjs
+new file mode 100644
+index 0000000..4633703
+--- /dev/null
++++ b/tests/fresh-lock.test.mjs
+@@ -0,0 +1,70 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { freshKey, StaleStorageError, markWritten, waitFresh, withFreshLock } from '../src/fresh-lock.ts';
++
++// Lot ship 11: the shared token (IndexedDB) and the local token (localStorage) are faked here.
++const memoryStore = () => { const map = new Map(); return { map, get: async name => map.get(name) ?? null, put: async (name, token) => { map.set(name, token); } }; };
++const memoryMirror = () => { const map = new Map(); return { map, getItem: key => map.get(key) ?? null, setItem: (key, value) => { map.set(key, value); } }; };
++// One lock at a time per name, like navigator.locks.
++globalThis.navigator ??= {};
++if (!globalThis.navigator.locks) {
++  const queues = new Map();
++  globalThis.navigator.locks = { request: (name, run) => { const next = (queues.get(name) ?? Promise.resolve()).then(() => run()); queues.set(name, next.catch(() => undefined)); return next; } };
++}
++
++test('without any protected write, a holder reads at once', async () => {
++  assert.equal(await waitFresh('trip', memoryMirror(), memoryStore(), 50), true);
++});
++
++test('a holder waits until the previous write reaches its own storage', async () => {
++  const store = memoryStore(), writer = memoryMirror(), reader = memoryMirror();
++  await markWritten('trip', writer, store);
++  const token = writer.map.get(freshKey('trip'));
++  setTimeout(() => reader.setItem(freshKey('trip'), token), 40); // late propagation
++  const started = Date.now();
++  assert.equal(await waitFresh('trip', reader, store, 1000), true);
++  assert.ok(Date.now() - started >= 30, 'it waited for the token instead of reading the stale copy');
++});
++
++test('a write that never arrives makes the wait give up', async () => {
++  const store = memoryStore();
++  await markWritten('trip', memoryMirror(), store);
++  assert.equal(await waitFresh('trip', memoryMirror(), store, 60), false);
++});
++
++test('a strict holder refuses a copy it could not refresh, and realigns the tokens', async () => {
++  const store = memoryStore(), mirror = memoryMirror();
++  await store.put('trip', 'token-of-a-tab-that-closed');
++  let ran = false;
++  await assert.rejects(withFreshLock('trip', () => { ran = true; }, () => true, { store, mirror, timeout: 40, strict: true }), StaleStorageError);
++  assert.equal(ran, false);
++  assert.equal(mirror.map.get(freshKey('trip')), store.map.get('trip'), 'the next holder does not wait again');
++  await withFreshLock('trip', () => { ran = true; }, () => true, { store, mirror, timeout: 40, strict: true });
++  assert.equal(ran, true);
++});
++
++test('an ordinary holder still writes after a timeout, and renews the token after its write', async () => {
++  const store = memoryStore(), mirror = memoryMirror();
++  await store.put('trip', 'lost');
++  const result = await withFreshLock('trip', () => 'saved', () => true, { store, mirror, timeout: 30 });
++  assert.equal(result, 'saved');
++  assert.notEqual(store.map.get('trip'), 'lost');
++  assert.equal(mirror.map.get(freshKey('trip')), store.map.get('trip'));
++});
++
++test('a holder that wrote nothing leaves the token alone', async () => {
++  const store = memoryStore(), mirror = memoryMirror();
++  await withFreshLock('trip', () => 'unchanged', () => false, { store, mirror });
++  assert.equal(store.map.size, 0);
++});
++
++test('without IndexedDB, the lock behaves as before', async () => {
++  assert.equal(typeof indexedDB, 'undefined');
++  assert.equal(await waitFresh('trip', memoryMirror()), true);
++});
++
++test('the local token key never ends like a notebook key', () => {
++  const name = 'a-l-est-trip-v2:some-trip';
++  assert.ok(!freshKey(name).endsWith(name));
++  assert.ok(!freshKey(name).startsWith('a-l-est-trip-v2:'));
++});

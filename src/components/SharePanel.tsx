@@ -3,11 +3,11 @@ import { ArrowLeft, BookOpen, Copy, Download, LockKeyhole, MapPin, Users } from 
 import { Modal } from './Modal';
 import { useLocale } from '../i18n';
 import { useCloud } from '../cloud/CloudProvider';
-import { supabase } from '../cloud/client';
+import { loadedClient } from '../cloud/client';
 import { splitContent, joinContent } from '../cloud/projection';
 import { AccountStorage } from '../cloud/storage';
 import { archive, tripKey, readTrip, parseTrip } from '../journeys';
-import { downloadText } from '../lib';
+import { citySubtitle, downloadText } from '../lib';
 import type { StoredState } from '../types';
 import MapActions from './MapActions';
 import './SharedTrip.css';
@@ -61,7 +61,7 @@ export function ReadOnlyTrip({ state, onHome, onCopy, accountControl }: { state:
     </header>
     <section className="shared-trip-planning" aria-labelledby="shared-planning-title"><div className="shared-planning-heading"><h2 id="shared-planning-title">{t('Le planning partagé')}</h2><p>{t('Consulte les étapes préparées par le propriétaire du carnet.')}</p></div>
       {!shared.cities.length ? <div className="panel shared-trip-empty"><span aria-hidden="true"><BookOpen size={30}/></span><div><h3>{t('Le voyage prend forme')}</h3><p>{t('Aucune étape n’a encore été ajoutée. Le planning apparaîtra ici lorsque le propriétaire le complétera.')}</p><p className="muted">{t('Pour proposer tes idées directement dans ce carnet, demande au propriétaire un accès éditeur.')}</p></div></div> : <div className="shared-cities">{shared.cities.map((city, index) => <section className="panel shared-city" key={city.id}>
-        <header className="shared-city-heading"><span className="shared-city-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{city.name}</h3>{city.subtitle && <p>{city.subtitle}</p>}</div></header>
+        <header className="shared-city-heading"><span className="shared-city-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{city.name}</h3>{citySubtitle(city) && <p>{citySubtitle(city)}</p>}</div></header>
         {!city.days.length && <p className="shared-day-empty">{t('Les journées de cette étape restent à préparer.')}</p>}
         {city.days.map(day => <section className="shared-day" key={day.id}><header><h4>{day.title}</h4>{day.date && <span>{day.date}</span>}</header>{day.steps.length ? <ol className="shared-steps">{day.steps.map((step, i) => <li key={step.id}><div className="shared-step-title"><h5>{step.title}</h5>{step.period && <span>{step.period}</span>}</div>{step.description && <p>{step.description}</p>}<MapActions city={city} place={step} next={day.steps[i + 1]}/></li>)}</ol> : <p className="shared-day-empty">{t('Les activités de cette journée restent à préparer.')}</p>}</section>)}
       </section>)}</div>}
@@ -69,7 +69,7 @@ export function ReadOnlyTrip({ state, onHome, onCopy, accountControl }: { state:
   </main>;
 }
 export default function SharePanel({ state, onClose }: { state: StoredState; onClose: () => void }) {
-  const { t, dateLocale } = useLocale();
+  const { t, tp, dateLocale } = useLocale();
   const cloud = useCloud();
   const id = state.journey!.id;
   const [invitations, setInvitations] = useState<Invitation[]>([]);
@@ -94,6 +94,8 @@ export default function SharePanel({ state, onClose }: { state: StoredState; onC
   const writable = owner || (record?.role === 'editor' && collaborationEnabled);
   const synced = !!record?.revision && !record.pending && !record.conflict;
   async function refresh() {
+    // A session exists only once the cloud library is loaded (lot ship 09).
+    const supabase = loadedClient();
     if (!supabase || !record?.revision || !cloud.session) return;
     try {
       const [i, , v] = await Promise.all([
@@ -143,8 +145,8 @@ export default function SharePanel({ state, onClose }: { state: StoredState; onC
           <section className="share-card"><h3>{t('Invitations')}</h3>{!invitations.length && <p className="share-empty">{t('Aucune invitation.')}</p>}{invitations.map(i => <div className="share-invitation" key={i.id}><div><span className="share-role">{t(i.cancelled ? 'Annulée' : i.accepted ? 'Acceptée' : new Date(i.expires_at).getTime() < Date.now() ? 'Expirée' : 'En attente')}</span><p>{new Date(i.expires_at).toLocaleString(dateLocale)}</p></div>{!i.cancelled && !i.accepted && <button className="text-btn" disabled={busy} onClick={() => void run(async () => { await cloud.rpc('detours_manage_invite', { p_id: i.id }); setLink(''); })}>{t('Annuler')}</button>}</div>)}</section>
         </div>
       </>}
-      <section className="share-card"><h3>{t('Historique du planning')}</h3><p className="muted">{t('Les 30 dernières versions du planning sont conservées. Restaurer crée une nouvelle version sans modifier les droits ni les détails actuels du carnet.')}</p>{!versions.length && <p className="share-empty">{t('Aucune version pour le moment.')}</p>}{versions.map(v => <div className="share-version" key={v.revision}><div><strong>{t('Version {revision}', { revision: v.revision })} · {t(v.action === 'restore' ? 'Restauration' : v.action === 'delete' ? 'Suppression' : 'Modification')}</strong><p>{new Date(v.created_at).toLocaleString(dateLocale)} · {v.author_id === cloud.session?.user.id ? t('Moi') : t('Membre {id}', { id: v.author_id.slice(0, 8) })}</p></div><button className="btn btn-secondary" disabled={busy} onClick={() => void run(async () => { const { data, error } = await supabase!.from('detours_versions').select('content').setHeader('Authorization', 'Bearer ' + cloud.session!.access_token).eq('trip_id', id).eq('revision', v.revision).single(); if (error) throw error; setRestoringContent(data.content as StoredState); setRestore(v.revision); })}>{t('Voir cette version')}</button></div>)}</section>
-      {restore && restoringContent && <section className="share-card share-restore"><h3>{t('Version {revision}', { revision: restore })}</h3><p>{restoringContent.journey!.title} · {restoringContent.cities.length} {t('étapes')}</p><div className="share-row-actions"><button className="btn btn-secondary" onClick={() => downloadText(JSON.stringify(archive(restoringContent), null, 2), 'detours-version-' + restore + '.json')}><Download size={14}/>{t('Exporter cette version')}</button>{writable && <button className="btn btn-primary" disabled={busy || !synced} onClick={() => void run(async () => {
+      <section className="share-card"><h3>{t('Historique du planning')}</h3><p className="muted">{t('Les 30 dernières versions du planning sont conservées. Restaurer crée une nouvelle version sans modifier les droits ni les détails actuels du carnet.')}</p>{!versions.length && <p className="share-empty">{t('Aucune version pour le moment.')}</p>}{versions.map(v => <div className="share-version" key={v.revision}><div><strong>{t('Version {revision}', { revision: v.revision })} · {t(v.action === 'restore' ? 'Restauration' : v.action === 'delete' ? 'Suppression' : 'Modification')}</strong><p>{new Date(v.created_at).toLocaleString(dateLocale)} · {v.author_id === cloud.session?.user.id ? t('Moi') : t('Membre {id}', { id: v.author_id.slice(0, 8) })}</p></div><button className="btn btn-secondary" disabled={busy} onClick={() => void run(async () => { const { data, error } = await loadedClient()!.from('detours_versions').select('content').setHeader('Authorization', 'Bearer ' + cloud.session!.access_token).eq('trip_id', id).eq('revision', v.revision).single(); if (error) throw error; setRestoringContent(data.content as StoredState); setRestore(v.revision); })}>{t('Voir cette version')}</button></div>)}</section>
+      {restore && restoringContent && <section className="share-card share-restore"><h3>{t('Version {revision}', { revision: restore })}</h3><p>{restoringContent.journey!.title} · {tp(restoringContent.cities.length, '{count} étape', '{count} étapes')}</p><div className="share-row-actions"><button className="btn btn-secondary" onClick={() => downloadText(JSON.stringify(archive(restoringContent), null, 2), 'detours-version-' + restore + '.json')}><Download size={14}/>{t('Exporter cette version')}</button>{writable && <button className="btn btn-primary" disabled={busy || !synced} onClick={() => void run(async () => {
         const storage = cloud.storage as AccountStorage;
         const current = storage.record(tripKey(id))!;
         if (current.pending || current.conflict) throw new Error('Pending edits');

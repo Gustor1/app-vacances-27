@@ -1,0 +1,151 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<title>Détours · Live Activities</title>
+<!-- Vidéo bonus Détours (skill live-activity-widgets). Noms de personnes, hébergements et lieux précis fictifs.
+     Couleurs reprises de src/theme.css : vert #2d5947 / #b1d29d / #d1e4b8, abricot #efbe81, ocre #c88959, terracotta #c07a4e, fond #14231e / #1b2c25. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:900px;overflow:hidden;background:radial-gradient(90% 80% at 50% 45%,#1b2c25 0%,#14231e 70%)}
+body{white-space:nowrap;font-family:Inter,"Segoe UI",system-ui,"Yu Gothic UI","Microsoft YaHei UI",sans-serif;color:#fff;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum","cv11","ss01";letter-spacing:-.01em}
+#cam{position:absolute;left:600px;top:450px;width:0;height:0}
+.w{position:absolute;background:#060a08;overflow:hidden;box-shadow:inset 0 0 0 .6px rgba(209,228,184,.09),0 14px 34px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.3)}
+.in{position:absolute;inset:0}
+.row{display:flex;align-items:center}.sp{flex:1}
+.m{color:#acbaa9;font-size:10.5px;font-weight:500}
+.rl{display:inline-flex;vertical-align:top;overflow:hidden;height:1.2em;line-height:1.2em}
+.rc{display:inline-block;height:1.2em;overflow:hidden;position:relative}
+.rc b{display:block;height:1.2em;line-height:1.2em;font-weight:inherit;text-align:center}
+svg{display:block}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.42) 100%)}
+</style></head><body><div id="cam"></div><div id="vig"></div>
+<script src="core.js"></script>
+<script>
+// ---------- palette Détours (src/theme.css)
+const GR='#b1d29d',GR2='#d1e4b8',GRD='#2d5947',APR='#efbe81',OCH='#c88959',TER='#c07a4e',CRM='#f3ead7',MUT='#acbaa9',TRK='#18231e';
+const G=(d,c,s=16,sw=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const P_={
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+moon:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="currentColor" stroke="none"/>',
+pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0113 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
+plane:'<path d="M21 13.5L13 11V5.5a1.5 1.5 0 00-3 0V11l-8 2.5V15l8-1.5V18l-2.5 1.8V21l4-1 4 1v-1.2L13 18v-4.5l8 1.5z" fill="currentColor" stroke="none"/>',
+cloudOff:'<path d="M7 18h10a4 4 0 00.6-7.95A6 6 0 006.2 8.5 4.75 4.75 0 007 18z"/><path d="M4 4l16 16"/>',
+sync:'<path d="M20 11a8 8 0 00-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0014.5 4.5L20 16M20 20v-4h-4"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+camera:'<path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/>',
+users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0111 0"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.5 14.2A4.5 4.5 0 0121 18.5"/>',
+lang:'<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 6.5M11 6c-.5 3-2.5 5.5-5.5 6.5"/><path d="M13 20l3.5-9 3.5 9M14.3 17h4.4"/>',
+walk:'<circle cx="13" cy="4.5" r="1.8" fill="currentColor"/><path d="M9 21l2.5-6 2.5 2v4M8 12l2.5-4 3.5 1 1.5 3.5M11.5 15l1.5-6"/>'};
+const ico=(n,c,s=16,sw=2)=>`<span style="color:${c};display:inline-flex">${G(P_[n],c,s,sw)}</span>`;
+const chip=(n,c,s=30)=>`<div style="width:${s}px;height:${s}px;border-radius:${s*.32}px;background:${c}26;display:flex;align-items:center;justify-content:center;flex:none">${ico(n,c,s*.55)}</div>`;
+const rgba=(h,a)=>{const v=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return `rgba(${v.join(',')},${a})`};
+const morph=(T,P,a=1.2,b=4.4)=>{const {l}=st(T,P,0);return spring(clamp((l-a)/.9))-spring(clamp((l-b)/.9))};
+const hm=m=>{m=md(m,1440);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`};
+const km=v=>v.toFixed(1).replace('.',',');
+// word by word reveal (keeps normal wrapping)
+const typeWords=(s,l,wps=6,fade=.22)=>s.split(' ').map((wd,i)=>{const p=clamp((l-i/wps)/fade);return `<span style="display:inline-block;opacity:${p};transform:translateY(${((1-p)*3).toFixed(2)}px)">${wd}</span>`}).join(' ');
+const compass=(T,c,s=30)=>{const a=18*Math.sin(T*.9)+7*Math.sin(T*2.3);return `<div style="width:${s}px;height:${s}px;border-radius:${s*.32}px;background:${c}26;display:flex;align-items:center;justify-content:center;flex:none"><svg width="${s*.62}" height="${s*.62}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="${c}" stroke-width="1.8" fill="none"/><g transform="rotate(${a.toFixed(2)} 12 12)"><path d="M12 4.5l2.6 7.5h-5.2z" fill="${c}"/><path d="M12 19.5l2.6-7.5h-5.2z" fill="${rgba(c,.35)}"/></g></svg></div>`};
+const pico=(T,s=40)=>{const bob=Math.sin(T*2.1)*2.2,fl=Math.sin(T*7)*12;return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" style="overflow:visible;transform:translateY(${bob.toFixed(2)}px)">
+<path d="M11 21L1.5 30.5l5-8.5L1 19z" fill="${GRD}"/><ellipse cx="19" cy="21.5" rx="11" ry="7" fill="${CRM}"/>
+<g transform="rotate(${fl.toFixed(2)} 20 19)"><path d="M10 19.5c4-6.5 12-8.5 20-5.5-5 1-9 4.5-11 8.5z" fill="${GRD}"/></g>
+<circle cx="29" cy="16" r="5.6" fill="${GRD}"/><circle cx="31.2" cy="19.6" r="2.5" fill="${TER}"/><circle cx="30.6" cy="14.9" r="1.05" fill="#fff"/><path d="M34.3 15.4l3.6 1.1-3.6 1.1z" fill="${APR}"/></svg>`};
+
+const W={};
+// ---------- 1. Les fuseaux du carnet
+W.tz=(T,w)=>{const m=458+T*.5;const f=clamp((m-360)/720);const W2=w-32;const bz=u=>[(1-u)**2*4+2*(1-u)*u*(W2/2)+u*u*(W2-4),(1-u)**2*30+2*(1-u)*u*(-12)+u*u*30];const p=bz(f);const g=1+.25*Math.sin(T*2.4);
+return {h:132,html:`<div class="in" style="padding:14px 16px"><div class="row" style="gap:10px">${chip('sun',APR)}<div style="line-height:1.25"><div class="m">Étape 6 · Kanazawa</div><div style="font-size:13px;font-weight:600">Le jour se lève</div></div><span class="sp"></span><div style="font-size:22px;font-weight:600;color:${APR};letter-spacing:-.5px">${tickUp(m,hm)}</div></div>
+<svg width="${W2}" height="34" style="position:absolute;left:16px;top:56px;overflow:visible"><path d="M0 30H${W2}" stroke="#26332c" stroke-width="1.2"/><path d="M4 30Q${W2/2} -12 ${W2-4} 30" stroke="#2b3a32" stroke-width="2" stroke-dasharray="3 4" fill="none"/><path d="M4 30Q${W2/2} -12 ${W2-4} 30" pathLength="1" stroke="${APR}" stroke-width="2.2" fill="none" stroke-dasharray="${f.toFixed(4)} 1" stroke-linecap="round"/>
+<circle cx="${p[0].toFixed(3)}" cy="${p[1].toFixed(3)}" r="${(9*g).toFixed(2)}" fill="${rgba(APR,.16)}"/><circle cx="${p[0].toFixed(3)}" cy="${p[1].toFixed(3)}" r="5" fill="${APR}"/></svg>
+<div class="row m" style="position:absolute;left:16px;right:16px;top:104px;gap:5px">${ico('moon',GR2,11)}<span>Lyon</span><b style="color:#fff;font-weight:600">${tickUp(m-480,hm)}</b><span>· le carnet dort</span></div></div>`}};
+
+W.next=(T,w)=>{const e=morph(T,9.2,2.4,6.4);const h=mix(108,164,e);const S=st2(T,3.4,.8);const lab=['Demain','Aujourd’hui','Maintenant'];const a=md(S.k-1,3),b=md(S.k,3),p=soft(clamp(S.l/.7));const pr=clamp(.25+T*.026);
+const tag=(i,o,y)=>`<span style="position:absolute;left:0;top:0;opacity:${o};transform:translateY(${y.toFixed(2)}px);font-size:9.5px;font-weight:700;color:${i==2?'#0b140f':GR};background:${i==2?GR:rgba(GR,.14)};border-radius:6px;padding:2px 7px">${lab[i]}</span>`;
+return {h,html:`<div class="in" style="padding:14px 16px"><div class="row" style="gap:10px">${chip('pin',GR)}<div style="line-height:1.25"><div class="m">Prochaine étape</div><div style="font-size:13px;font-weight:600">Marché de nuit</div></div><span class="sp"></span><div style="font-size:20px;font-weight:600;color:${GR};letter-spacing:-.5px">${rollL(T,3.4,.8,[14,13,12,11],String)}<span style="font-size:11px;font-weight:500;margin-left:2px">min</span></div></div>
+<div class="row" style="position:absolute;left:16px;right:16px;top:58px;gap:8px"><div style="position:relative;width:82px;height:18px">${a===b?tag(b,1,0):tag(a,1-p,-6*p)+tag(b,p,6*(1-p))}</div><span class="sp"></span><span class="m">${ico('walk',MUT,11)}</span><span class="m">à pied</span></div>
+<div style="position:absolute;left:16px;right:16px;top:86px;height:5px;border-radius:3px;background:${TRK}"><div style="position:absolute;inset:0;border-radius:3px;overflow:hidden"><div style="position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,${rgba(GR,.3)},${GR});transform:translateX(${((pr-1)*(w-32)).toFixed(3)}px)"></div></div></div>
+<div class="row" style="position:absolute;left:16px;right:16px;top:110px;gap:10px;opacity:${clamp(e*1.7-.5)};transform:translateY(${((1-e)*10).toFixed(2)}px)"><div style="width:4px;height:34px;border-radius:2px;background:${rgba(GR,.35)}"></div><div style="line-height:1.3"><div class="m">Ensuite</div><div style="font-size:12px;font-weight:600">Jardin des Neuf Ponts</div></div><span class="sp"></span><span class="m" style="color:#fff">9 min</span></div></div>`}};
+
+W.night=(T,w)=>{const A=APR;const f=.12+.8*clamp(T/30);const W2=w-32;const P0=[40,40],P1=[W2/2,-2],P2=[W2-40,40];const bz=u=>[(1-u)**2*P0[0]+2*(1-u)*u*P1[0]+u*u*P2[0],(1-u)**2*P0[1]+2*(1-u)*u*P1[1]+u*u*P2[1]];const p=bz(f),q=bz(f+.01);const ang=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;const d=`M${P0[0]} ${P0[1]}Q${P1[0]} ${P1[1]} ${P2[0]} ${P2[1]}`;
+return {h:128,html:`<div class="in" style="padding:14px 16px"><div class="row"><span class="m">Vol de nuit · carnet en route</span><span class="sp"></span><span style="font-size:9.5px;font-weight:600;color:${A};background:${rgba(A,.14)};border-radius:6px;padding:2px 7px">Jour 3 → 4</span></div>
+<div style="position:relative;height:56px;margin-top:6px"><svg width="${W2}" height="56" style="position:absolute;inset:0;overflow:visible"><path d="${d}" stroke="#26332c" stroke-width="2" stroke-dasharray="3 4" fill="none"/><path d="${d}" pathLength="1" stroke="${A}" stroke-width="2.2" fill="none" stroke-dasharray="${f.toFixed(4)} 1" stroke-linecap="round"/><circle cx="${P0[0]}" cy="${P0[1]}" r="3" fill="${A}"/><circle cx="${P2[0]}" cy="${P2[1]}" r="3" fill="#2b3a32"/></svg>
+<div style="position:absolute;left:0;top:0;transform:translate(${p[0].toFixed(3)}px,${p[1].toFixed(3)}px) translate(-50%,-50%) rotate(${(ang+90).toFixed(2)}deg)">${ico('plane',CRM,16)}</div>
+<div style="position:absolute;left:0;top:28px;font-size:16px;font-weight:650">Lyon</div><div style="position:absolute;right:0;top:28px;font-size:16px;font-weight:650">Kanazawa</div></div>
+<div class="row m" style="margin-top:10px;font-size:9.5px"><span>Fuseau du carnet</span><span class="sp"></span><b style="color:#fff;font-weight:600">${cnt(f*8,1,.8*8/30,v=>'+'+Math.max(0,Math.round(v))+' h')}</b></div></div>`}};
+
+// ---------- 2. À montrer au chauffeur
+const SHOW={
+ ja:{name:'Ryokan Hanabusa',fr:'12 rue Higashi-yama, Kanazawa',loc:'金沢市 東山 3-12 花房旅館',badge:'日本語'},
+ zh:{name:'Auberge du Jade',fr:'18 rue Jinli, Chengdu',loc:'成都市 锦里路18号 玉桥客栈',badge:'中文'},
+ es:{name:'Casa Albahaca',fr:'214 rue Almendro, Valparaíso',loc:'Almendro 214, Cerro Alegre',badge:'ES'}};
+const showCard=key=>(T,w)=>{const D=SHOW[key];const A=APR;const e=morph(T,10,4.2,7.6);const h=mix(108,170,e);const c=(1-Math.cos(T*Math.PI*2/6))/2;const p=io(clamp((c-.35)/.3));const ck=soft(clamp((T%6)/1.2));
+return {h,html:`<div class="in" style="padding:14px 16px"><div class="row" style="gap:10px">${chip('home',A)}<div style="line-height:1.25"><div class="m">À montrer · hébergement</div><div style="font-size:13px;font-weight:600">${D.name}</div></div><span class="sp"></span>
+<div style="position:relative;width:46px;height:18px"><span style="position:absolute;right:0;top:0;opacity:${1-p};font-size:9.5px;font-weight:700;color:${MUT};background:#18201b;border-radius:6px;padding:2px 7px">FR</span><span style="position:absolute;right:0;top:0;opacity:${p};font-size:9.5px;font-weight:700;color:#1a1006;background:${A};border-radius:6px;padding:2px 7px">${D.badge}</span></div></div>
+<div style="position:absolute;left:16px;right:16px;top:56px;height:20px"><div style="position:absolute;left:0;top:2px;font-size:12px;color:#dfe6dc;opacity:${1-p};transform:translateY(${(-6*p).toFixed(2)}px)">${D.fr}</div><div style="position:absolute;left:0;top:0;font-size:13.5px;font-weight:600;color:${CRM};opacity:${p};transform:translateY(${(6*(1-p)).toFixed(2)}px)">${D.loc}</div></div>
+<div class="row m" style="position:absolute;left:16px;right:16px;top:84px;gap:5px;font-size:9.5px">${chkPath(ck,GR,11,3)}<span>Recopiée du carnet · hors ligne</span></div>
+<div class="row" style="position:absolute;left:16px;right:16px;top:116px;height:38px;border-radius:19px;background:${A};justify-content:center;gap:7px;color:#1a1006;font-size:12px;font-weight:650;opacity:${clamp(e*1.7-.5)};transform:translateY(${((1-e)*10).toFixed(2)}px) scale(${(1+.025*Math.sin(T*3)*e).toFixed(4)})">${ico('lang','#1a1006',14)}Agrandir pour le chauffeur</div></div>`}};
+W.show_ja=showCard('ja');W.show_zh=showCard('zh');W.show_es=showCard('es');
+
+// ---------- 3. Le détour du jour
+const DU=[.3,.54,.8];
+W.detour=(T,w)=>{const W2=w-32;const f=clamp(.2+T*.028);const yA=u=>22+13*Math.sin(u*Math.PI*2.4)*Math.sin(u*Math.PI);let d='';for(let i=0;i<=48;i++){const u=i/48;d+=(i?'L':'M')+(u*W2).toFixed(2)+' '+yA(u).toFixed(2)}
+const pass=DU.map(u=>T-(u-.2)/.028);const n=pass.filter(l=>l>=0).length;const lp=n?pass[n-1]:99;
+const mk=DU.map((u,i)=>{const s=spring(clamp(pass[i]/.8));return `<g transform="translate(${(u*W2).toFixed(2)} ${yA(u).toFixed(2)}) scale(${s.toFixed(4)})"><circle r="7" fill="${rgba(OCH,.25)}"/><circle r="4" fill="${OCH}"/></g>`}).join('');
+const hx=f*W2,hy=yA(f);
+return {h:150,html:`<div class="in" style="padding:14px 16px"><div class="row" style="gap:10px">${compass(T,GR)}<div style="line-height:1.25"><div class="m">Le détour du jour</div><div style="font-size:13px;font-weight:600">Hors itinéraire</div></div><span class="sp"></span><div style="text-align:right;line-height:1.1"><div style="font-size:22px;font-weight:600;color:${GR};letter-spacing:-.5px">+${cnt(2.1+T*.03,.1,.03,km)}</div><div class="m" style="font-size:9.5px">km</div></div></div>
+<svg width="${W2}" height="46" style="position:absolute;left:16px;top:56px;overflow:visible"><path d="M0 22H${W2}" stroke="#34443a" stroke-width="1.6" stroke-dasharray="3 4"/><path d="${d}" pathLength="1" stroke="${GR}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${f.toFixed(4)} 1"/>${mk}
+<circle cx="${hx.toFixed(3)}" cy="${hy.toFixed(3)}" r="${(8+2.5*Math.sin(T*3.2)).toFixed(2)}" fill="${rgba(GR,.2)}"/><circle cx="${hx.toFixed(3)}" cy="${hy.toFixed(3)}" r="4.5" fill="${CRM}"/></svg>
+<div class="row m" style="position:absolute;left:16px;right:16px;top:118px;gap:6px;font-size:9.5px"><b style="color:${OCH};font-weight:600;font-size:11px">${roll2(String(Math.max(n-1,0)),String(n),lp)}</b><span>trouvailles</span><span class="sp"></span><i style="width:12px;border-top:1.6px dashed #4a5a4f"></i><span>prévu</span><i style="width:12px;height:2.4px;border-radius:2px;background:${GR}"></i><span>vécu</span></div></div>`}};
+
+W.offline=(T,w)=>{const x=tw(T,3,.4,[0,1,2],.85,spring);const S=['Hors ligne','Resynchronisation','Carnet synchronisé'];const fr=clamp(x/2);
+const ic=`<div style="position:relative;width:30px;height:30px;border-radius:10px;background:${rgba(GR,.15)};flex:none">${[['cloudOff',clamp(1-x)],['sync',clamp(1-Math.abs(x-1))],['check',clamp(x-1)]].map(([n,o],i)=>`<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:${o};transform:${i==1?`rotate(${(T*140)%360}deg)`:`scale(${.8+.2*o})`}">${ico(n,GR,16)}</div>`).join('')}</div>`;
+const bars=[0,1,2,3].map(i=>{const on=clamp((x-.4)*2.2-i*.45);return `<i style="display:block;width:3px;height:${4+i*3}px;border-radius:1.5px;background:${hexmix('#26332c',GR,on)}"></i>`}).join('');
+return {h:116,html:`<div class="in" style="padding:14px 16px"><div class="row" style="gap:10px">${ic}<div style="position:relative;flex:1;height:34px">${S.map((s,i)=>{const o=clamp(1-Math.abs(x-i)*2.2);return `<div style="position:absolute;left:0;top:0;line-height:1.3;opacity:${o};transform:translateY(${((x-i)*-8).toFixed(2)}px)"><div class="m">Carnet · Kanazawa</div><div style="font-size:13px;font-weight:600">${s}</div></div>`}).join('')}</div><div class="row" style="gap:2px;align-items:flex-end;height:13px">${bars}</div></div>
+<div style="position:absolute;left:16px;right:16px;top:64px;height:5px;border-radius:3px;background:${TRK}"><div style="position:absolute;inset:0;border-radius:3px;overflow:hidden"><div style="position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,${rgba(GR,.35)},${GR});transform:translateX(${((fr-1)*(w-32)).toFixed(3)}px)"></div></div></div>
+<div class="row m" style="position:absolute;left:16px;right:16px;top:82px;font-size:9.5px"><b style="color:#fff;font-weight:600">47&nbsp;</b>étapes ·&nbsp;<b style="color:#fff;font-weight:600">12&nbsp;</b>adresses en poche</div></div>`}};
+
+const SCN=[{s1:'#efbe81',s2:'#f6e2c0',sun:'#fff4de',h1:'#c88959',h2:'#2d5947'},{s1:'#9fc3b0',s2:'#e4eee0',sun:'#fffaf0',h1:'#5f8f75',h2:'#244c40'},{s1:'#c07a4e',s2:'#efbe81',sun:'#ffe4bd',h1:'#7a4a33',h2:'#1b2c25'}];
+const CAP=['Le café derrière la gare','L’escalier qu’on n’avait pas prévu','Coucher de soleil hors réseau'];
+W.souvenir=(T,w)=>{const W2=w-32;const S=st(T,6,0);const k=S.pre?0:S.k,l=S.pre?0:S.l;const p=soft(clamp(l/.9));const c=SCN[md(k,3)],pv=SCN[md(k-1,3)];const dx=Math.sin(T*.35)*8;
+const sc=(s,o)=>`<div style="position:absolute;inset:0;opacity:${o};background:linear-gradient(180deg,${s.s1},${s.s2})"><div style="position:absolute;left:0;top:0;transform:translate(${(132-dx*.4).toFixed(2)}px,${(22+Math.sin(T*.5)*2).toFixed(2)}px);width:22px;height:22px;border-radius:50%;background:${s.sun};box-shadow:0 0 18px ${s.sun}"></div>
+<svg width="${W2+40}" height="88" style="position:absolute;left:-20px;top:0;transform:translateX(${(dx*.5).toFixed(3)}px)"><path d="M0 62C40 44 70 50 110 58S190 40 ${W2+40} 52V88H0z" fill="${s.h1}"/></svg><svg width="${W2+40}" height="88" style="position:absolute;left:-20px;top:0;transform:translateX(${dx.toFixed(3)}px)"><path d="M0 74C50 62 90 80 140 70S210 64 ${W2+40} 72V88H0z" fill="${s.h2}"/></svg></div>`;
+const o=1-soft(seg(l,5.35,5.95));
+return {h:174,html:`<div class="in" style="padding:14px 16px"><div style="position:relative;height:88px;border-radius:14px;overflow:hidden">${sc(pv,1-p)}${sc(c,p)}<div class="row" style="position:absolute;left:8px;top:8px;gap:4px;background:rgba(6,10,8,.55);border-radius:8px;padding:3px 7px;font-size:9.5px;font-weight:600">${ico('camera','#fff',11)}Jour ${roll2(String(4+md(k-1,3)),String(4+md(k,3)),l)}</div></div>
+<div class="m" style="margin-top:10px">Photo du jour · privée</div><div style="font-size:12px;font-weight:600;margin-top:3px;opacity:${o}">${typeWords(CAP[md(k,3)],l-.5)}</div></div>`}};
+
+const PICO=['Ce détour valait vraiment le coup.','Il est 7 h à Kanazawa. Lyon dort encore.','Montre l’adresse en japonais au chauffeur.','47 étapes en poche, zéro réseau : tout va bien.'];
+W.pico=(T,w)=>{const S=st(T,5.5,0);const k=S.pre?0:S.k,l=S.pre?0:S.l;const o=1-soft(seg(l,4.9,5.45));
+return {h:92,html:`<div class="in row" style="padding:0 16px;gap:12px;align-items:center"><div style="width:44px;height:44px;border-radius:14px;background:${rgba(APR,.12)};display:flex;align-items:center;justify-content:center;flex:none">${pico(T,38)}</div>
+<div style="flex:1;line-height:1.3;white-space:normal"><div class="m" style="white-space:nowrap">Pico · ton compagnon</div><div style="font-size:12px;font-weight:600;margin-top:2px;opacity:${o}">${typeWords(PICO[md(k,4)],l-.3,5)}</div></div></div>`}};
+
+W.shared=(T,w)=>{const A=OCH;const S=st2(T,4.2,1.4);const n=2+md(S.k,3);const av=[['I','#efbe81','#c07a4e'],['T','#b1d29d','#2d5947'],['M','#f3ead7','#c88959']];const sl=soft(clamp(S.l/.8));
+return {h:100,html:`<div class="in" style="padding:14px 16px"><div class="row" style="gap:10px">${chip('users',A)}<div style="line-height:1.25"><div class="m">Carnet commun · Japon</div><div style="font-size:13px;font-weight:600">Inès a ajouté ${roll2(String(2+md(S.k-1,3)),String(n),S.l)} lieux</div></div><span class="sp"></span><i style="width:7px;height:7px;border-radius:50%;background:${GR};box-shadow:0 0 0 ${(3*Math.abs(Math.sin(T*2))).toFixed(2)}px ${rgba(GR,.25)}"></i></div>
+<div class="row" style="margin-top:14px">${av.map((a,i)=>`<div style="width:24px;height:24px;border-radius:50%;margin-left:${i?-7:0}px;box-shadow:0 0 0 2px #060a08;background:linear-gradient(135deg,${a[1]},${a[2]});display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#14231e;transform:translateY(${i==0?(-2*Math.sin(sl*Math.PI)).toFixed(2):0}px)">${a[0]}</div>`).join('')}<span class="m" style="margin-left:9px">3 membres · à jour</span><span class="sp"></span><span class="m" style="color:${A}">${ico('check',A,12,2.6)}</span></div></div>`}};
+
+// ---------- narrow pills (150)
+const pill=(icon,c,val,extra='')=>`<div class="in row" style="padding:0 15px;gap:8px">${icon}<span class="sp"></span>${extra}<span style="font-size:15px;font-weight:600;color:${c}">${val}</span></div>`;
+W.p_sun=T=>({h:50,html:pill(ico('sun',APR,17),APR,tickUp(462+T*.5,hm))});
+W.p_moon=T=>({h:50,html:pill(ico('moon',GR2,15),'#fff',tickUp(T*.5-18,hm),'<span class="m">Lyon</span>')});
+W.p_lang=T=>{const S=st2(T,2.2,.5);const L=['Bonjour','Hello','你好','Hola'];const p=soft(clamp(S.l/.6));const a=md(S.k-1,4),b=md(S.k,4);
+ return {h:50,html:pill(ico('lang',APR,17),APR,`<span style="position:relative;display:inline-block;width:70px;height:20px">${[[a,1-p,-8*p],[b,p,8*(1-p)]].map(([i,o,y])=>`<span style="position:absolute;right:0;top:0;opacity:${o};transform:translateY(${y.toFixed(2)}px)">${L[i]}</span>`).join('')}</span>`)}};
+W.p_km=T=>({h:50,html:pill(compass(T,GR,24),GR,'+'+cnt(1.6+T*.03,.1,.03,km)+'<span style="font-size:10.5px;margin-left:2px">km</span>')});
+W.p_off=T=>({h:50,html:pill(ico('cloudOff',GR,17),GR,rollL(T,2.8,1,[44,45,46,47],String),'<span class="m">étapes</span>')});
+W.p_photo=T=>({h:50,html:pill(ico('camera',OCH,17),OCH,'J'+rollL(T,3.6,1.2,[4,5,6],String),'<span class="m">souvenir</span>')});
+W.p_sync=T=>({h:50,html:pill(`<span style="display:inline-flex;transform:rotate(${((T*120)%360).toFixed(2)}deg)">${ico('sync',GR,16)}</span>`,GR,'à jour')});
+W.p_pico=T=>({h:50,html:`<div class="in row" style="padding:0 13px;gap:8px">${pico(T,30)}<span class="sp"></span><span style="font-size:13px;font-weight:600;color:${APR}">Pico</span></div>`});
+
+// ---------- layout (inchangé par rapport au modèle)
+const WIDE=['tz','show_ja','detour','next','souvenir','offline','show_zh','pico','night','shared','show_es'];
+const NARR=['p_sun','p_lang','p_km','p_moon','p_off','p_photo','p_sync','p_pico'];
+const CW=[236,150,236,236,236,150,236],GAP=18,VG=16;const TOT=CW.reduce((a,b)=>a+b,0)+GAP*(CW.length-1);
+function rng(seed){let x=seed;return ()=>{x=(x*1103515245+12345)%2147483648;return x/2147483648}}
+const COLS=CW.map((w,c)=>{const arr=w>200?WIDE:NARR;const R=rng(77+c*131);const list=[];while(list.length<40){const sh=arr.slice();for(let i=sh.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[sh[i],sh[j]]=[sh[j],sh[i]]}if(list.length&&sh[0]===list[list.length-1])sh.push(sh.shift());list.push(...sh)}return list});
+const ZOOM=t=>mix(1.14,.8,ease3(t/16.5));
+function draw(t){const z=ZOOM(t);let h='';let x=-TOT/2;
+ CW.forEach((w,c)=>{const dir=c%2?1:-1;let y=-1150+dir*t*12+(c%2?40:0)+[0,-30,-80,-20,-60,10,-40][c];
+  COLS[c].forEach((k,i)=>{const T=t+md(c*1.9+i*2.7,12);const r=W[k](T,w);const cy=y+r.h/2;
+   const sx=(x+w/2)*z,sy=cy*z;if(Math.abs(sy)<450+r.h*z&&Math.abs(sx)<600+w*z){
+    const dist=Math.hypot(sx,sy*1.15)/700;const d=.1+dist*1.1;const op=soft(clamp((t-d)/.55));const sc=.9+.1*spring(clamp((t-d)/.9));const bl=9*(1-soft(clamp((t-d)/.7)));
+    const S=z*sc;h+=`<div class="w" style="left:0;top:0;width:${w}px;height:${r.h}px;border-radius:${Math.min(30,r.h/2)}px;opacity:${op};will-change:transform;transform-origin:0 0;transform:translate3d(${(sx-w*S/2).toFixed(3)}px,${(sy-r.h*S/2).toFixed(3)}px,0) rotate(0.0002deg) scale(${S.toFixed(5)});${bl>.05?`filter:blur(${bl.toFixed(2)}px);`:''}">${r.html}</div>`}
+   y+=r.h+VG});x+=w+GAP});
+ document.getElementById('cam').innerHTML=h}
+window.draw=draw;draw(+(location.hash.slice(1)||6));
+</script></body></html>

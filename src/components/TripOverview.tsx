@@ -4,11 +4,11 @@ import { PeekCard, ScrollProgressNav, StoryRail } from './TravelInteractions';
 import { activeSteps } from '../day-preparation';
 import { EditInput, EditButton } from './EditControls';
 import { useLocale, translate } from '../i18n';
-import { localeFor } from '../locale-utils';
+import { localeFor } from '../locale-core';
 import type { Language } from '../i18n';
 import { CalendarDays, Download, MapPin, Printer } from 'lucide-react';
 import { createTripCalendar, datedDayCount, validCalendarDate } from '../calendar';
-import { amapLink, safeExternalUrl } from '../lib';
+import { amapLink, citySubtitle, safeExternalUrl } from '../lib';
 import type { StoredState } from '../types';
 import './TripOverview.css';
 import { useMapPreferences } from '../MapPreferences';
@@ -54,7 +54,7 @@ export function printWholeTrip(state: StoredState, language: Language = 'fr', pr
     const city = provider ? preferredMapCity(sourceCity,provider) : sourceCity;
     const section = add(doc.body, 'section', '', 'city');
     add(section, 'h2', `${city.name} · ${city.chineseName}`);
-    add(section, 'p', city.subtitle);
+    add(section, 'p', citySubtitle(city));
     for (const note of city.notes) add(section, 'p', note);
     if (state.notes[city.id]) add(section, 'p', t("Mes notes : {notes}", { notes: state.notes[city.id] }));
     const stay = state.stays?.find(item => item.cityId === city.id);
@@ -104,7 +104,7 @@ export function printWholeTrip(state: StoredState, language: Language = 'fr', pr
 }
 
 export default function TripOverview({ state, onChange, onNavigate, notify }: Props) {
-  const { t, language } = useLocale();
+  const { t, tp, language } = useLocale();
   const { provider } = useMapPreferences();
   const days = state.cities.flatMap(city => city.days);
   const steps = days.flatMap(day => activeSteps(day));
@@ -120,10 +120,10 @@ export default function TripOverview({ state, onChange, onNavigate, notify }: Pr
   };
   return <section className="trip-overview" aria-labelledby="overview-title">
     <header className="section-header">
-      <div><p className="eyebrow">{t("Tout le voyage en un regard")}</p><h2 id="overview-title">{t("Vue d’ensemble")}</h2><p className="muted">{t("Retrouve chaque journée, sa date et ton avancement.")}</p></div>
+      <div><h2 id="overview-title">{t("Tout le voyage en un regard")}</h2><p className="muted">{t("Retrouve chaque journée, sa date et ton avancement.")}</p></div>
       <div className="overview-actions"><button type="button" disabled={!dated} onClick={exportCalendar}><Download size={18} aria-hidden="true" /> {t("Exporter le calendrier ({count})", { count: dated })}</button><button type="button" onClick={() => { try { printWholeTrip(state, language, provider); } catch (error) { notify(error instanceof Error ? error.message : t("Impression indisponible.")); } }}><Printer size={18} aria-hidden="true" />{t("Imprimer tout le voyage")}</button></div>
     </header>
-    <div className="overview-summary"><span><MapPin size={18} aria-hidden="true" /> {t("{count} villes", { count: state.cities.length })}</span><span><CalendarDays size={18} aria-hidden="true" /> {t("{count} journées · {dated} datées", { count: days.length, dated })}</span><span>{t("{done} / {total} activités faites", { done: completed, total: steps.length })}</span><progress max={steps.length || 1} value={completed} aria-label={t("Avancement des activités du voyage")} /></div>
+    <div className="overview-summary"><span><MapPin size={18} aria-hidden="true" /> {tp(state.cities.length, '{count} ville', '{count} villes')}</span><span><CalendarDays size={18} aria-hidden="true" /> {tp(days.length, '{count} journée', '{count} journées')} · {tp(dated, '{count} datée', '{count} datées')}</span><span>{tp(steps.length, '{done} / {count} activité faite', '{done} / {count} activités faites', { done: completed })}</span><progress max={steps.length || 1} value={completed} aria-label={t("Avancement des activités du voyage")} /></div>
     <TravelMemories key={state.journey!.id} state={state} onNavigate={(city, day) => { onNavigate(city, day); requestAnimationFrame(() => { const panel = document.querySelector<HTMLDetailsElement>('.souvenirs'); if (panel) { panel.open = true; panel.scrollIntoView({ block: 'center' }); } }); }}/>
     <StoryRail cities={state.cities} onNavigate={onNavigate}/>
     <ScrollProgressNav items={state.cities.map(city => ({ id: `overview-section-${city.id}`, title: city.name }))}/>
@@ -133,7 +133,7 @@ export default function TripOverview({ state, onChange, onNavigate, notify }: Pr
       {city.days.length ? city.days.map(day => {
         const done = activeSteps(day).filter(step => state.done.includes(step.id)).length;
         return <article className="overview-day" key={day.id}>
-          <div><div className="overview-day-main"><button type="button" className="overview-day-link" onClick={() => onNavigate(city.id, day.id)} aria-label={t("Ouvrir {day} à {city}", { day: day.title, city: city.name })}>{day.title}</button><PeekCard title={day.title}><p>{city.name}</p>{activeSteps(day).length ? <ul>{activeSteps(day).slice(0, 5).map(step => <li key={step.id}>{step.title}{step.period ? ` · ${step.period}` : ''}</li>)}</ul> : <p>{t('Journée à compléter')}</p>}<button type="button" className="text-btn" onClick={() => onNavigate(city.id, day.id)}>{t('Ouvrir cette journée')}</button></PeekCard></div><p>{activeSteps(day).length ? t("{done} / {total} activités faites", { done, total: activeSteps(day).length }) : t("Journée à compléter")}{day.steps.some(step => step.booking && !state.bookings.includes(step.id)) ? t(" · Réservations à prévoir") : ''}</p></div>
+          <div><div className="overview-day-main"><button type="button" className="overview-day-link" onClick={() => onNavigate(city.id, day.id)} aria-label={t("Ouvrir {day} à {city}", { day: day.title, city: city.name })}>{day.title}</button><PeekCard title={day.title}><p>{city.name}</p>{activeSteps(day).length ? <ul>{activeSteps(day).slice(0, 5).map(step => <li key={step.id}>{step.title}{step.period ? ` · ${step.period}` : ''}</li>)}</ul> : <p>{t('Journée à compléter')}</p>}<button type="button" className="text-btn" onClick={() => onNavigate(city.id, day.id)}>{t('Ouvrir cette journée')}</button></PeekCard></div><p>{activeSteps(day).length ? tp(activeSteps(day).length, '{done} / {count} activité faite', '{done} / {count} activités faites', { done }) : t("Journée à compléter")}{day.steps.some(step => step.booking && !state.bookings.includes(step.id)) ? t(" · Réservations à prévoir") : ''}</p></div>
           <label className="overview-date">{t("Date de {day}", { day: day.title })}<EditInput type="date" min="0001-01-01" max="9999-12-30" value={day.date || ''} onChange={event => {
             const date = event.target.value;
             if (date && (!validCalendarDate(date) || date > '9999-12-30')) { notify(t("Choisis une date valide.")); return; }

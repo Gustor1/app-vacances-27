@@ -8,12 +8,14 @@ import { assistantCategory, assistantFields, assistantRevision, lightKeep, prepa
 import { ReadOnlyContext, SharedFieldsContext } from './EditControls';
 import './GuidedAssistant.css';
 
-type Props = { state: StoredState; saving: boolean; onCommit: (proposal: AssistantProposal, undo: boolean, signal: AbortSignal, fields?: string[]) => Promise<void>; onNavigate: (cityId: string, dayId: string) => void };
+type Props = { open?: boolean; onOpenChange?: (open: boolean) => void; state: StoredState; saving: boolean; onCommit: (proposal: AssistantProposal, undo: boolean, signal: AbortSignal, fields?: string[]) => Promise<void>; onNavigate: (cityId: string, dayId: string) => void };
 const fieldLabels: Record<AssistantField,string> = {title:'Lieu ou activité',description:'Description',address:'Adresse précise',chineseName:'Nom local (facultatif)',period:'Moment de la journée'};
 export default function GuidedAssistant(props: Props) {
   const { t }=useLocale(), { scope }=useCloud();
-  const [open,setOpen]=useState(false);
-  return <><button className="btn btn-secondary" onClick={()=>setOpen(true)}>{t('Assistant du carnet')}</button>{open&&<Modal title={t('Assistant du carnet')} onClose={()=>setOpen(false)} wide><AssistantSession key={scope+':'+props.state.journey!.id} {...props} scope={scope} onClose={()=>setOpen(false)}/></Modal>}</>;
+  // Lot ship 07: the notebook menu opens it; without a controller it keeps its own button.
+  const [own,setOwn]=useState(false);const controlled=props.open!==undefined;
+  const open=controlled?props.open!:own;const setOpen=(next:boolean)=>{if(controlled)props.onOpenChange?.(next);else setOwn(next);};
+  return <>{!controlled&&<button className="btn btn-secondary" onClick={()=>setOpen(true)}>{t('Assistant du carnet')}</button>}{open&&<Modal title={t('Assistant du carnet')} onClose={()=>setOpen(false)} wide><AssistantSession key={scope+':'+props.state.journey!.id} {...props} scope={scope} onClose={()=>setOpen(false)}/></Modal>}</>;
 }
 function AssistantSession({state,saving,onCommit,onNavigate,scope,onClose}: Props & {scope:string;onClose:()=>void}) {
   const { t }=useLocale(), readOnly=useContext(ReadOnlyContext), fields=useContext(SharedFieldsContext);

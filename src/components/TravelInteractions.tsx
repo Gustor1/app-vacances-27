@@ -4,7 +4,7 @@ import { useLocale } from '../i18n';
 import type { City } from '../types';
 
 export function StoryRail({ cities, onNavigate }: { cities: City[]; onNavigate: (city: string, day: string) => void }) {
-  const { t } = useLocale();
+  const { t, tp } = useLocale();
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   if (!cities.length) return null;
@@ -13,7 +13,7 @@ export function StoryRail({ cities, onNavigate }: { cities: City[]; onNavigate: 
     <div className="travel-section-heading"><h2 id={id}>{t('Les étapes à découvrir')}</h2>{cities.length > 1 && <div className="inline-actions"><button type="button" className="icon-btn" onClick={() => scroll(-1)} aria-label={t('Étapes précédentes')}><ArrowLeft size={18}/></button><button type="button" className="icon-btn" onClick={() => scroll(1)} aria-label={t('Étapes suivantes')}><ArrowRight size={18}/></button></div>}</div>
     <div ref={ref} className="travel-story-rail">{cities.map(city => <button type="button" className="travel-story" key={city.id} disabled={!city.days.length} onClick={() => onNavigate(city.id, city.days[0].id)} aria-label={t('Ouvrir les journées de {city}', { city: city.name })}>
       <img src={city.image} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.onerror = null; if (!event.currentTarget.src.endsWith('/travel-landscape.svg')) event.currentTarget.src = '/travel-landscape.svg'; }}/><span className="story-glass" aria-hidden="true"/>
-      <span className="travel-story-copy"><strong>{city.name}</strong><span>{t('{count} journées', { count: city.days.length })}<ArrowRight size={17}/></span></span>
+      <span className="travel-story-copy"><strong>{city.name}</strong><span>{tp(city.days.length, '{count} journée', '{count} journées')}<ArrowRight size={17}/></span></span>
     </button>)}</div>
   </section>;
 }

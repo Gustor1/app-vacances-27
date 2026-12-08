@@ -1,6 +1,6 @@
 import { ArrowRight, Bird, CalendarDays } from 'lucide-react';
 import { useLocale } from '../i18n';
-import { formatCivilDate } from '../locale-utils';
+import { formatCivilDate } from '../locale-core';
 import { tripTiming, type TripTiming, type TimingInput } from '../trip-timing';
 import type { StoredState } from '../types';
 import './TripTiming.css';

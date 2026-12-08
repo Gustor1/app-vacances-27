@@ -1,0 +1,2 @@
+{"type":"receive","time":1793560945008.423,"opcode":1,"data":"{\"type\":\"connected\"}"}
+{"type":"receive","time":1793560945011.7712,"opcode":1,"data":"{\"type\":\"full-reload\",\"path\":\"/docs/development/audit-impeccable-2026-11-02/preuves/e2e-results/.playwright-artifacts-6/traces/resources/ca92032d09cc76e6cd2b3c9dfb5f6b94a0f6b5ab.html\"}"}

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { notebookMenu } from './menus';
 import { readFile, mkdir } from 'node:fs/promises';
 import { archive, blankTrip, tripKey, parseTrip } from '../../src/journeys';
 import { translate, type Language } from '../../src/locale-utils';
@@ -31,8 +32,8 @@ test('explicit candidate/field confirmation, original correction, remote credits
  let state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).state,key);expect(state.cities[0].days[0].steps[0].title).toBe('My Eiffel title');expect(state.cities[0].days[0].steps[0].chineseName).toBe('Personal correction');expect(state.cities[0].days[0].steps[0].coordinates).toEqual([1,2]);
  await expect(page.locator('#step-s1 .place-summary')).toContainText('Test Author');await expect(page.locator('#step-s1 .place-summary a').filter({hasText:'CC BY-SA 4.0'})).toHaveAttribute('href','https://creativecommons.org/licenses/by-sa/4.0/');
  // Personal form edits preserve the overlay, and clearing coordinates still works.
- await page.getByRole('button',{name:'Modifier My Eiffel title',exact:true}).click();await page.getByLabel('Lieu ou activité',{exact:true}).fill('My edited title');await page.getByRole('button',{name:'Enregistrer l’étape',exact:true}).click();await page.reload();await expect(page.locator('#step-s1 .place-summary')).toContainText('Q243');
- const promise=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const exported=await readFile((await (await promise).path())!,'utf8');const restored=parseTrip(exported);expect(restored.state.cities[0].days[0].steps[0].place?.values.photo?.author).toBe('Test Author');
+ await page.getByRole('button',{name:'Modifier My Eiffel title',exact:true}).click();await page.getByLabel('Lieu ou activité',{exact:true}).fill('My edited title');await page.getByRole('button',{name:'Enregistrer l’activité',exact:true}).click();await page.reload();await expect(page.locator('#step-s1 .place-summary')).toContainText('Q243');
+ const promise=page.waitForEvent('download');await (await notebookMenu(page)).getByRole('button',{name:'Exporter le carnet',exact:true}).click();const exported=await readFile((await (await promise).path())!,'utf8');const restored=parseTrip(exported);expect(restored.state.cities[0].days[0].steps[0].place?.values.photo?.author).toBe('Test Author');
  await context.setOffline(true);await expect(page.locator('#step-s1')).toContainText('My edited title');await page.locator('#step-s1').getByRole('button',{name:'Retirer l’association',exact:true}).click();await expect(page.locator('#step-s1 .place-summary')).toHaveCount(0);state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).state,key);expect(state.cities[0].days[0].steps[0].coordinates).toEqual([1,2]);
  expect(requests.join(' ')).not.toContain('PRIVATE_SENTINEL');expect(requests.join(' ')).not.toContain('Personal');
 });

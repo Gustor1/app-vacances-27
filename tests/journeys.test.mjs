@@ -98,3 +98,10 @@ test('devises : aucune conversion implicite, conversion explicite et overflow si
   assert.equal(journeyExpenseSummary(expenses,'EUR',{JPY:.006}).total,56);
   assert.equal(journeyExpenseSummary([{amount:Number.MAX_VALUE,currency:'JPY'}],'EUR',{JPY:2}).total,undefined);
 });
+
+test('lot ship 06: a single-zone country proposes its time zone, a multi-zone one proposes nothing', async () => {
+  const { countryTimezone } = await import('../src/form-validation.ts');
+  assert.equal(countryTimezone('JP'),'Asia/Tokyo');
+  assert.equal(countryTimezone('FR'),'Europe/Paris');
+  for (const code of ['US','CN','PT','ZZ']) assert.equal(countryTimezone(code),'');
+});

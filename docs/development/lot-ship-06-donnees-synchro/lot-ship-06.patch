@@ -1,0 +1,533 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index a633440..021f318 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -12,7 +12,7 @@ import { ReadOnlyContext, SharedFieldsContext } from './components/EditControls'
+ import { FormIssues } from './components/FormIssues';
+ import { checkForm, clearFieldIssue, timezoneChoices, type FieldIssue } from './form-validation';
+ import { focusHeading, parseRoute, requestHeadingFocus, syncTripRoute } from './route';
+-import { lazy, Suspense, useEffect, useState } from 'react';
++import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+ import type { ComponentProps, FormEvent, ReactNode } from 'react';
+ import { ArrowDown, ArrowRight, ArrowUp, BookOpen, CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, ClipboardList, Compass, Copy, Download, ExternalLink, Heart, Map as MapIcon, MapPin, Menu, Pencil, Plus, Search, Sparkles, TrainFront, Trash2, Utensils, X, Hotel, ShoppingBag, Footprints, Camera, Bookmark, Navigation } from 'lucide-react';
+ import { useLocale } from './i18n';
+@@ -202,7 +202,16 @@ export default function App({ seed, onHome, onImport, externalError, accountCont
+   }
+   function notSaved() { setFormIssues({ modal, issues: [{ name: 'save', label: '', message: t('Cette modification n’a pas pu être enregistrée. Vérifie les champs puis réessaie.') }] }); }
+   const coordinatePair = (lat: string, lng: string) => Boolean(lat) === Boolean(lng) ? [] : [{ name: lat ? 'lng' : 'lat', message: t('Renseigne les deux coordonnées ou laisse-les vides.') }];
+-  const fieldEdited = (event: FormEvent<HTMLFormElement>) => clearFieldIssue(event.target, t);
++  // Lot ship 06: typing in an open form arms a warning before the page is left or reloaded.
++  const formDirty = useRef(false);
++  const fieldEdited = (event: FormEvent<HTMLFormElement>) => { formDirty.current = true; clearFieldIssue(event.target, t); };
++  useEffect(() => {
++    formDirty.current = false;
++    if (!modal) return;
++    const warn = (event: BeforeUnloadEvent) => { if (!formDirty.current) return; event.preventDefault(); event.returnValue = ''; };
++    window.addEventListener('beforeunload', warn);
++    return () => window.removeEventListener('beforeunload', warn);
++  }, [modal]);
+ 
+   function cityForm(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault(); const form = new FormData(event.currentTarget); const existing = modal?.type === 'city' ? modal.city : undefined;
+diff --git a/src/cloud/CloudProvider.tsx b/src/cloud/CloudProvider.tsx
+index 862e263..19e4c00 100644
+--- a/src/cloud/CloudProvider.tsx
++++ b/src/cloud/CloudProvider.tsx
+@@ -9,7 +9,7 @@ import type { Journey } from '../types';
+ import { ACCOUNT_HINT_KEY, readAccountHint, type AccountHint } from './session-cache';
+ 
+ export type TripSummary = { id: string; journey: Journey; departureDate: string; revision: number; privateRevision: number; deleted: boolean; role: Role; cityCount: number; fullSharing?: boolean };
+-type CloudContext = { session: Session | null; ready: boolean; configured: boolean; storage: TripStorage; summaries: TripSummary[]; error: string; sync: () => Promise<void>; download: (id: string) => Promise<void>; leave: (id: string) => Promise<void>; scope: string; signIn: () => Promise<void>; signOut: () => Promise<void>; pending: number; status: string; online: boolean; working: boolean; revision: number; rpc: <T>(name: string, args?: Record<string, unknown>) => Promise<T> };
++type CloudContext = { session: Session | null; ready: boolean; configured: boolean; storage: TripStorage; summaries: TripSummary[]; error: string; sync: () => Promise<void>; download: (id: string) => Promise<void>; leave: (id: string) => Promise<void>; scope: string; signIn: () => Promise<boolean>; signOut: () => Promise<void>; pending: number; status: string; online: boolean; working: boolean; revision: number; rpc: <T>(name: string, args?: Record<string, unknown>) => Promise<T> };
+ const Context = createContext<CloudContext | null>(null);
+ async function cloudRpc<T>(name: string, args: Record<string, unknown>, token: string): Promise<T> {
+   if (!supabase) throw new Error('La synchronisation n’est pas configurée.');
+@@ -17,6 +17,10 @@ async function cloudRpc<T>(name: string, args: Record<string, unknown>, token: s
+   if (error) throw error;
+   return data as T;
+ }
++/** Any HTTP answer from the sign-in host, even an error, means it can be reached. */
++async function reachable(url: string): Promise<boolean> {
++  try { await fetch(new URL('/auth/v1/health', url).href, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(6000) }); return true; } catch { return false; }
++}
+ export function CloudProvider({ children }: { children: ReactNode }) {
+   const [session, setSession] = useState<Session | null>(null);
+   const [hint, setHint] = useState<AccountHint | null>(() => supabase ? readAccountHint(localStorage) : null);
+@@ -164,14 +168,20 @@ export function CloudProvider({ children }: { children: ReactNode }) {
+   const status = !accountId ? 'Enregistré sur cet appareil' : conflict ? 'Conflit à résoudre' : pending ? working && online && session ? 'Synchronisation en cours…' : 'En attente d’envoi' : !session || error.startsWith('Connexion nécessaire') ? 'Connexion nécessaire' : working ? 'Synchronisation en cours…' : error || !syncedOnce ? 'Synchronisation à vérifier' : 'Synchronisé';
+   return <Context.Provider value={{ session, ready, configured: !!supabase, storage, summaries, error, sync, download, leave, scope, pending, status, online, working, revision, rpc,
+     signIn: async () => {
+-      if (!supabase) return;
+-      if (!navigator.onLine) { setError('Connexion nécessaire. Tes changements locaux sont conservés.'); return; }
++      if (!supabase) return false;
++      if (!navigator.onLine) { setError('Connexion impossible hors ligne. Tes changements locaux sont conservés.'); return false; }
+       const previous = readAccountHint(localStorage);
+       // An OAuth return can represent another person: do not briefly expose the
+       // old cache while the new session is being exchanged.
+-      try { localStorage.removeItem(ACCOUNT_HINT_KEY); } catch { setError('Connexion Google impossible. Réessaie.'); return; }
+-      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
+-      if (error) { if (previous) localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify(previous)); setError('Connexion Google impossible. Réessaie.'); }
++      try { localStorage.removeItem(ACCOUNT_HINT_KEY); } catch { setError('Connexion Google impossible. Réessaie.'); return false; }
++      const restoreHint = () => { if (previous) localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify(previous)); };
++      // Lot ship 06: get the address first and check that the sign-in service answers, so an
++      // unreachable server leaves a message here instead of a browser error page.
++      const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL, skipBrowserRedirect: true } });
++      if (error || !data?.url) { restoreHint(); setError('Connexion Google impossible. Réessaie.'); return false; }
++      if (!await reachable(data.url)) { restoreHint(); setError('Le service de connexion ne répond pas. Réessaie plus tard ; tes carnets restent sur cet appareil.'); return false; }
++      window.location.assign(data.url);
++      return true;
+     },
+     signOut: async () => {
+       // Clear the hint before Auth emits SIGNED_OUT, including in other tabs.
+diff --git a/src/components/AccountPanel.tsx b/src/components/AccountPanel.tsx
+index 60de557..2e2c40e 100644
+--- a/src/components/AccountPanel.tsx
++++ b/src/components/AccountPanel.tsx
+@@ -47,7 +47,7 @@ export default function AccountPanel() {
+   function connect() {
+     setMenuOpen(false);
+     if (!navigator.onLine) setOpened(true);
+-    void cloud.signIn().catch(() => { setMessage(t('Connexion Google impossible. Réessaie.')); setOpened(true); });
++    void cloud.signIn().then(left => { if (!left) setOpened(true); }, () => { setMessage(t('Connexion Google impossible. Réessaie.')); setOpened(true); });
+   }
+   function attach() {
+     if (!(cloud.storage instanceof AccountStorage)) return;
+diff --git a/src/components/JourneysApp.tsx b/src/components/JourneysApp.tsx
+index 4a144c1..782a68a 100644
+--- a/src/components/JourneysApp.tsx
++++ b/src/components/JourneysApp.tsx
+@@ -23,7 +23,7 @@ import { countries, countryName, statuses } from '../countries';
+ import CountryPicker from './CountryPicker';
+ import { deviceCurrency, freezeLegacyConversions, suggestedCurrency } from '../money';
+ import { FormIssues } from './FormIssues';
+-import { checkForm, clearFieldIssue, timezoneChoices, type FieldIssue } from '../form-validation';
++import { checkForm, clearFieldIssue, countryTimezone, timezoneChoices, type FieldIssue } from '../form-validation';
+ import AccountPanel from './AccountPanel';
+ import { useCloud } from '../cloud/CloudProvider';
+ import { AccountStorage, type TripStorage } from '../cloud/storage';
+@@ -109,9 +109,13 @@ export default function JourneysApp() {
+   });
+   const [chosenCurrency, setChosenCurrency] = useState('');
+   const [currencyTouched, setCurrencyTouched] = useState(false);
++  const [chosenTimezone, setChosenTimezone] = useState('UTC');
++  const [timezoneTouched, setTimezoneTouched] = useState(false);
++  const [deleted, setDeleted] = useState<StoredState | null>(null);
+   const [editor, setEditor] = useState<StoredState | 'new' | null>(null);
+   const [editorIssues, setEditorIssues] = useState<FieldIssue[]>([]);
+   /** No country: the device's currency. One country: its currency. Several: an explicit choice. */
++  const proposedTimezone = (countries: string[]) => (countries.length === 1 && countryTimezone(countries[0])) || '';
+   const proposedCurrency = (countries: string[]) => suggestedCurrency(countries) || (countries.length ? '' : deviceCurrency());
+   const [planningImport, setPlanningImport] = useState(false);
+   const [terrainAnimated, setTerrainAnimated] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+@@ -142,7 +146,7 @@ export default function JourneysApp() {
+     try { sessionStorage.setItem(`a-l-est-navigation-v2:${id}`, JSON.stringify({ view, cityId: '', dayId: '' })); } catch { /* Ordinary opening still works. */ }
+     open(id);
+   }
+-  function edit(value: StoredState | 'new', country?: string) { setChosenCurrency(value === 'new' ? proposedCurrency(country ? [country] : []) : value.journey!.currency); setCurrencyTouched(value !== 'new'); setSelectedCountries(value === 'new' ? country ? [country] : [] : value.journey!.countries || []); setEditor(value); setEditorIssues([]); setError(''); }
++  function edit(value: StoredState | 'new', country?: string) { setChosenCurrency(value === 'new' ? proposedCurrency(country ? [country] : []) : value.journey!.currency); setCurrencyTouched(value !== 'new'); setChosenTimezone(value === 'new' ? proposedTimezone(country ? [country] : []) || 'UTC' : value.journey!.timezone); setTimezoneTouched(value !== 'new'); setSelectedCountries(value === 'new' ? country ? [country] : [] : value.journey!.countries || []); setEditor(value); setEditorIssues([]); setError(''); }
+   async function changeWorld(next: PersonalWorld) { try { const commit = () => writeWorld(localStorage, mergeChanges(world, next, readWorld(localStorage))); if (navigator.locks) await navigator.locks.request(localStorage.physicalKey(WORLD_KEY), commit); else commit(); setWorld(readWorld(localStorage)); setWorldError(''); } catch { setWorldError(t('Sauvegarde des souvenirs impossible. La source est conservée.')); throw new Error('Save failed'); } }
+   /** `fromHistory`: the back/forward buttons already moved the address; only the screen follows. */
+   function open(id: string | null, fromHistory = false) {
+@@ -150,7 +154,7 @@ export default function JourneysApp() {
+     if (!id && !fromHistory) pushHome();
+     // Read storage now: a freshly created or accepted trip may not yet be in the rendered collection.
+     if (id && !localStorage.getItem(tripKey(id))) { void cloud.download(id).then(() => { refresh(); setActiveId(id); setError(''); try { sessionStorage.setItem(openKey, id); } catch { /* A session hint failure must not discard the downloaded trip. */ } }).catch(() => setError(t('Carnet non téléchargé. Connecte-toi pour l’ouvrir sur cet appareil.'))); return; }
+-    setActiveId(id); setMessage('');
++    setActiveId(id); setMessage(''); setDeleted(null);
+     try { sessionStorage.setItem(openKey, id || ''); } catch { /* Navigation remains usable. */ }
+     window.scrollTo({ top: 0 });
+   }
+@@ -182,6 +186,16 @@ export default function JourneysApp() {
+     return () => window.removeEventListener('popstate', receive);
+   });
+   useEffect(() => { if (!active) focusHeading('#journeys-main'); }, [active?.journey?.id]);
++  /** Without an account, the deletion is simply undone. With one, it may already be synced:
++   * the deleted notebook comes back as an independent copy, like a recovery import. */
++  function undoDelete(trip: StoredState) {
++    const title = trip.journey!.title;
++    try {
++      if (localStorage.accountId) { if (!persist(duplicateTrip(trip, title))) return; setMessage(t('Une copie de « {title} » a été restaurée.', { title })); }
++      else { writeTrip(localStorage, trip); localStorage.removeItem(recoveryKey(trip.journey!.id)); refresh(); setError(''); setMessage(t('« {title} » est de retour.', { title })); }
++      setDeleted(null);
++    } catch { setError(t('Restauration impossible. La copie de récupération reste disponible.')); }
++  }
+   function persist(state: StoredState, shouldOpen = false) {
+     try { writeTrip(localStorage, state); refresh(); setError(''); if (shouldOpen) open(state.journey!.id); return true; }
+     catch (error) { setError(error instanceof Error ? error.message : t('Sauvegarde locale impossible.')); return false; }
+@@ -243,6 +257,7 @@ export default function JourneysApp() {
+       <div className="collection-toolbar"><div className="journeys-tabs glass-selection-group" role="tablist" aria-label={t('Accueil')} onKeyDown={navigateTabs}><GlassSelection selection={tab}/><button id={`${tabsId}-trips-tab`} role="tab" aria-controls={`${tabsId}-trips-panel`} tabIndex={tab === 'trips' ? 0 : -1} aria-selected={tab === 'trips'} onClick={() => setTab('trips')}><BookOpen size={17}/>{t('Mes voyages')}</button><button id={`${tabsId}-world-tab`} role="tab" aria-controls={`${tabsId}-world-panel`} tabIndex={tab === 'world' ? 0 : -1} aria-selected={tab === 'world'} onClick={() => setTab('world')}><Globe2 size={17}/>{t('Mon monde')}</button></div>{displayTrips.length > 0 && <div className="collection-summary"><span><BookOpen size={15}/><strong>{displayTrips.length}</strong> {tp(displayTrips.length, 'carnet', 'carnets')}</span><span><MapPin size={15}/>{tp(displayTrips.reduce((sum, trip) => sum + trip.cities.length, 0), '{count} étape', '{count} étapes')}</span><span><CalendarDays size={15}/>{tp(displayTrips.reduce((sum, trip) => sum + trip.cities.reduce((total, city) => total + city.days.length, 0), 0), '{count} journée', '{count} journées')}</span></div>}</div><HomeSyncStatus onResolve={setSyncTripId}/>{worldError && <div className="notice warning-notice" role="alert">{worldError}<button className="text-btn" onClick={() => downloadText(safeRaw(WORLD_KEY, localStorage) || '', 'detours-souvenirs-a-recuperer.json')}>{t('Télécharger le fichier original')}</button></div>}
+       {error && <div className="notice warning-notice" role="alert">{error}</div>}
+       {message && <div className="notice" role="status">{message}</div>}
++      {deleted && <div className="notice deleted-notice" role="status">{t('Carnet « {title} » supprimé.', { title: deleted.journey!.title })} <button type="button" className="text-btn" onClick={() => undoDelete(deleted)}>{t(localStorage.accountId ? 'Restaurer une copie' : 'Annuler')}</button></div>}
+       {collection.problems.map(problem => <div key={problem.key} className="notice warning-notice" role="alert"><p>{problem.message} {t('La source est conservée. Aucun carnet existant n’a été remplacé.')}</p>{problem.raw && <button className="btn btn-secondary" onClick={() => downloadText(problem.raw!, 'a-l-est-source-a-recuperer.json')}><Download size={16}/>{t('Télécharger le fichier original')}</button>}</div>)}
+       {collection.divergence && <section className="panel"><h2>{t('Changements d’une ancienne version')}</h2><p>{t('Un ancien onglet a modifié le carnet Chine. Tes carnets actuels sont conservés ; importe la source comme un carnet supplémentaire pour comparer les versions.')}</p><button className="btn btn-secondary" onClick={() => downloadText(localStorage.getItem(STORAGE_KEY) || '', 'a-l-est-ancien-carnet.json')}>{t('Télécharger le fichier original')}</button></section>}
+       <section id={`${tabsId}-world-panel`} role="tabpanel" aria-labelledby={`${tabsId}-world-tab`} tabIndex={0} hidden={tab !== 'world'}>{tab === 'world' && <Suspense fallback={<p role="status">{t('Chargement…')}</p>}><WorldView world={world} trips={displayTrips.filter(tr => role(tr.journey!.id) === 'owner' || world.participation?.includes(tr.journey!.id) || world.visits.some(v => v.journeyId === tr.journey!.id))} onChange={next => void changeWorld(next).catch(() => {})} onPrepare={code => edit('new', code)} onOpen={open}/></Suspense>}</section><section id={`${tabsId}-trips-panel`} role="tabpanel" aria-labelledby={`${tabsId}-trips-tab`} tabIndex={0} hidden={tab !== 'trips'}>{tab === 'trips' && <>
+@@ -260,12 +275,12 @@ export default function JourneysApp() {
+     {planningImport && <Suspense fallback={<p role="status">{t('Chargement du planning…')}</p>}><PlanningImport key={cloud.scope} storage={localStorage} scope={cloud.scope} token={cloud.session?.access_token} onClose={() => setPlanningImport(false)} onCreated={state => { setPlanningImport(false); refresh(); open(state.journey!.id); }}/></Suspense>}
+     {sharing && <SharePanel state={sharing} onClose={() => setSharing(null)}/>}
+     {closing && <Modal title={t('Confirmer mes visites')} onClose={() => setClosing(null)}><p>{t('Sélectionne uniquement les pays réellement visités, sans compter les escales. Retirer un pays déjà confirmé supprime explicitement cette visite.')}</p>{(closing.journey!.countries || []).map(code => <label className="field" key={code}><span><input type="checkbox" checked={confirmed.includes(code)} onChange={e => setConfirmed(e.target.checked ? [...confirmed, code] : confirmed.filter(c => c !== code))}/>{countryName(code, language)}</span></label>)}{!closing.journey!.countries?.length && <p>{t('Ajoute d’abord les pays du voyage dans Modifier le voyage.')}</p>}<button className="btn btn-primary" disabled={!closing.journey!.countries?.length} onClick={async () => { try { await changeWorld(confirmVisits(world, closing, confirmed)); setClosing(null); } catch { setError(t('Confirmation impossible. Tes souvenirs sont conservés.')); } }}>{t('Confirmer les pays visités')}</button></Modal>}
+-    {deleting && <Modal title={t('Supprimer ce carnet ?')} onClose={() => setDeleting(null)}><p>{t('Les visites confirmées sont conservées. Une copie de récupération reste sur cet appareil.')}</p><div className="form-actions"><button className="btn btn-secondary" onClick={() => downloadText(JSON.stringify(archive(deleting), null, 2), 'detours-avant-suppression.json')}>{t('Exporter ma version')}</button><button className="btn btn-primary" onClick={() => { try { localStorage.setItem(recoveryKey(deleting.journey!.id), JSON.stringify({ savedAt: new Date().toISOString(), raw: JSON.stringify(archive(deleting)) })); localStorage.removeItem(tripKey(deleting.journey!.id)); setDeleting(null); refresh(); } catch { setError(t('Suppression impossible. Rien n’a été effacé.')); } }}>{t('Supprimer')}</button><button type="button" className="btn btn-secondary" onClick={() => setDeleting(null)}>{t('Annuler')}</button></div></Modal>}
++    {deleting && <Modal title={t('Supprimer « {title} » ?', { title: deleting.journey!.title })} onClose={() => setDeleting(null)}><p>{t('Les visites confirmées sont conservées. Une copie de récupération reste sur cet appareil.')}</p><div className="form-actions"><button className="btn btn-secondary" onClick={() => downloadText(JSON.stringify(archive(deleting), null, 2), 'detours-avant-suppression.json')}>{t('Exporter ma version')}</button><button className="btn btn-primary" onClick={() => { try { localStorage.setItem(recoveryKey(deleting.journey!.id), JSON.stringify({ savedAt: new Date().toISOString(), raw: JSON.stringify(archive(deleting)) })); localStorage.removeItem(tripKey(deleting.journey!.id)); setMessage(''); setDeleted(deleting); setDeleting(null); refresh(); } catch { setError(t('Suppression impossible. Rien n’a été effacé.')); } }}>{t('Supprimer le carnet')}</button><button type="button" className="btn btn-secondary" onClick={() => setDeleting(null)}>{t('Annuler')}</button></div></Modal>}
+     {editor && <Modal title={t(editor === 'new' ? 'Un nouveau carnet' : 'Modifier le voyage')} onClose={() => { setEditor(null); setError(''); }}><form className="editor-form" onSubmit={save} onInput={event => clearFieldIssue(event.target, t)} noValidate>
+       <label className="field">{t('Titre du voyage')}<input name="title" required autoFocus maxLength={140} defaultValue={editor === 'new' ? '' : editor.journey!.title} placeholder={t('Ex. Un printemps au Japon')}/></label>
+       <label className="field">{t('Destinations')}<input name="destinations" maxLength={300} defaultValue={editor === 'new' ? '' : editor.journey!.destinations} placeholder={t('Pays, régions ou villes')}/></label>
+       <label className="field">{t('En quelques mots')}<textarea name="description" rows={2} defaultValue={editor === 'new' ? '' : editor.journey!.description}/></label>
+-      <CountryPicker selected={selectedCountries} onChange={next=>{setSelectedCountries(next);if(!currencyTouched)setChosenCurrency(proposedCurrency(next));}}/><label className="field">{t('Statut')}<select name="status" defaultValue={editor === 'new' ? 'planning' : editor.journey!.status || 'idea'}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</select></label><p className="muted small">{t('Les dates ne changent jamais le statut automatiquement.')}</p><div className="form-row"><label className="field">{t('Devise de référence')}<input aria-label={t('Devise de référence')} name="currency" required list="currencies" maxLength={3} value={chosenCurrency} onChange={event=>{setChosenCurrency(event.target.value.toUpperCase());setCurrencyTouched(true);}} placeholder={t('Choisir une devise')}/><datalist id="currencies">{Intl.supportedValuesOf('currency').map(code => <option key={code} value={code}/>)}</datalist><span className="muted small">{t(editor !== 'new' ? 'Devise proposée selon le pays, toujours modifiable.' : selectedCountries.length > 1 ? 'Choisis explicitement la devise du voyage, notamment pour plusieurs pays.' : selectedCountries.length ? 'Devise proposée selon le pays, toujours modifiable.' : 'Devise proposée selon ton appareil, toujours modifiable.')}</span></label><label className="field">{t('Fuseau du voyage')}<input name="timezone" required data-validate="timezone" list="timezones" autoComplete="off" spellCheck={false} defaultValue={editor === 'new' ? 'UTC' : editor.journey!.timezone}/><datalist id="timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label></div>
++      <CountryPicker selected={selectedCountries} onChange={next=>{setSelectedCountries(next);if(!currencyTouched)setChosenCurrency(proposedCurrency(next));if(!timezoneTouched)setChosenTimezone(proposedTimezone(next)||'UTC');}}/><label className="field">{t('Statut')}<select name="status" defaultValue={editor === 'new' ? 'planning' : editor.journey!.status || 'idea'}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</select></label><p className="muted small">{t('Les dates ne changent jamais le statut automatiquement.')}</p><div className="form-row"><label className="field">{t('Devise de référence')}<input aria-label={t('Devise de référence')} name="currency" required list="currencies" maxLength={3} value={chosenCurrency} onChange={event=>{setChosenCurrency(event.target.value.toUpperCase());setCurrencyTouched(true);}} placeholder={t('Choisir une devise')}/><datalist id="currencies">{Intl.supportedValuesOf('currency').map(code => <option key={code} value={code}/>)}</datalist><span className="muted small">{t(editor !== 'new' ? 'Devise proposée selon le pays, toujours modifiable.' : selectedCountries.length > 1 ? 'Choisis explicitement la devise du voyage, notamment pour plusieurs pays.' : selectedCountries.length ? 'Devise proposée selon le pays, toujours modifiable.' : 'Devise proposée selon ton appareil, toujours modifiable.')}</span></label><label className="field">{t('Fuseau du voyage')}<input name="timezone" required data-validate="timezone" list="timezones" autoComplete="off" spellCheck={false} value={chosenTimezone} onChange={event=>{setChosenTimezone(event.target.value);setTimezoneTouched(true);}}/><datalist id="timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label></div>
+       <label className="field">{t('Date de départ')}<input name="departureDate" type="date" defaultValue={editor === 'new' ? '' : editor.departureDate}/></label>
+       <label className="field">{t('Date de retour (facultative)')}<input type="date" name="endDate" defaultValue={editor === 'new' ? '' : editor.journey!.endDate}/></label><label className="field">{t('Mes coups de cœur')}<textarea name="highlights" rows={2} defaultValue={editor === 'new' ? '' : editor.journey!.highlights}/></label><details><summary>{t('Personnaliser la couverture')}</summary><label className="field">{t('Adresse de l’image')}<input name="cover" defaultValue={editor === 'new' ? '' : editor.journey!.cover} placeholder="https://…"/></label><p className="muted small">{t('Une image distante nécessite Internet. Le visuel par défaut reste disponible hors ligne.')}</p></details>
+       {editor !== 'new' && <p className="muted small">{t('Changer la devise conserve les montants originaux et le budget dans sa devise. Les taux doivent être renseignés à nouveau.')}</p>}
+diff --git a/src/components/OfflineStatus.tsx b/src/components/OfflineStatus.tsx
+index 21e1d61..9f4a222 100644
+--- a/src/components/OfflineStatus.tsx
++++ b/src/components/OfflineStatus.tsx
+@@ -66,7 +66,7 @@ export default function OfflineStatus({ state, saving, storageError }: { state:
+     <div className="offline-status-body">
+       <h2 id="offline-heading">{t(ready ? 'Ton carnet est prêt pour le hors-ligne' : status === 'checking' ? 'Vérification du carnet hors ligne…' : status === 'dev' ? 'Préparer le carnet pour le départ' : 'Le carnet hors ligne n’est pas encore prêt')}</h2>
+       {ready && <Mascot state="ready"/>}
+-      <p className="muted">{t(cloud.online ? 'Internet disponible. Cela ne confirme ni un envoi ni une sauvegarde externe.' : 'Internet indisponible. Les changements peuvent rester enregistrés ici en attendant l’envoi.')}</p>
++      <p className="muted">{t(cloud.storage.accountId ? cloud.online ? 'Internet disponible. Cela ne confirme ni un envoi ni une sauvegarde externe.' : 'Internet indisponible. Les changements peuvent rester enregistrés ici en attendant l’envoi.' : cloud.online ? 'Internet disponible. Sans compte, tes carnets restent sur cet appareil.' : 'Internet indisponible. Sans compte, rien n’est envoyé : tes changements restent sur cet appareil.')}</p>
+       <ul className="offline-checklist">
+         <li><span>{t('Planning, adresses, réservations et notes')}</span><strong>{available(current && !!result?.saved)}</strong></li>
+         <li><span>{t('Documents joints : {count}', { count: state.documents?.length || 0 })}</span><strong>{available(current && !!result?.saved)}</strong></li>
+diff --git a/src/components/PlanningImport.tsx b/src/components/PlanningImport.tsx
+index 8394479..0ef0332 100644
+--- a/src/components/PlanningImport.tsx
++++ b/src/components/PlanningImport.tsx
+@@ -4,6 +4,7 @@ import { Modal } from './Modal';
+ import { useLocale } from '../i18n';
+ import { categoryLabels, downloadText } from '../lib';
+ import { localeFor } from '../locale-utils';
++import CountryPicker from './CountryPicker';
+ import type { TripStorage } from '../cloud/storage';
+ import type { StoredState } from '../types';
+ import { applyDepartureDate, correctField, draftSummary, unstructuredNotes, validateDraft } from '../planning-import/draft';
+@@ -38,6 +39,7 @@ const extractionErrors: Record<string, string> = { unavailable: 'Analyse IA indi
+ export default function PlanningImport({ storage, scope, token, onCreated, onClose }: { storage: TripStorage; scope: string; token?: string; onCreated: (state: StoredState) => void; onClose: () => void }) {
+   const { t, tp, language } = useLocale();
+   const [error, setError] = useState('');
++  const [countriesOpen, setCountriesOpen] = useState(false);
+   const [initial] = useState(() => {
+     try { return { session: withDefaults(loadSession(storage, scope) || createSession(scope)), failed: false }; }
+     catch { return { session: withDefaults(createSession(scope)), failed: true }; }
+@@ -244,6 +246,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+       <label className="field">{t('Titre du voyage')}<input id="planning-title" required maxLength={140} value={draft.title} onChange={e => changeDraft(d => correctField(d, 'title', e.target.value))}/></label>
+       {provenance(draft.evidence)}
+       <div className="form-row"><label className="field">{t('Devise de référence')}<input name="currency" required maxLength={3} list="planning-currencies" autoComplete="off" spellCheck={false} value={session.currency} onChange={e => update({ ...current.current, currency: e.target.value.toUpperCase() })}/><datalist id="planning-currencies">{Intl.supportedValuesOf('currency').map(code => <option key={code} value={code}/>)}</datalist></label><label className="field">{t('Fuseau du voyage')}<input name="timezone" required data-validate="timezone" list="planning-timezones" autoComplete="off" spellCheck={false} value={session.timezone} onChange={e => update({ ...current.current, timezone: e.target.value })}/><datalist id="planning-timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label></div>
++      <details className="planning-countries" onToggle={event => setCountriesOpen(event.currentTarget.open)}><summary>{t('Pays du voyage (facultatif)')}{session.countries?.length ? ' · ' + session.countries.length : ''}</summary>{countriesOpen && <CountryPicker selected={session.countries || []} onChange={countries => update({ ...current.current, countries })}/>}</details>
+       <div className="planning-actions"><label className="field">{t('Date de départ (facultative)')}<input type="date" value={session.departureDate} onChange={e => update({ ...current.current, departureDate: e.target.value })}/></label><button type="button" className="btn btn-secondary" disabled={!session.departureDate} onClick={() => { try { changeDraft(d => applyDepartureDate(d, session.departureDate)); } catch { setError(t('Date de départ invalide.')); } }}>{t('Dater les journées sans date')}</button></div>
+       {draft.cities.map((city, ci) => <section className="planning-city" key={ci}>
+         <label className="field">{t('Ville, région ou lieu de séjour')}<input id={`planning-city-${ci}`} required maxLength={100} value={city.name} onChange={e => changeDraft(d => { d.cities[ci] = correctField(d.cities[ci], 'name', e.target.value); return d; })}/></label>
+diff --git a/src/form-validation.ts b/src/form-validation.ts
+index 5902023..8350d23 100644
+--- a/src/form-validation.ts
++++ b/src/form-validation.ts
+@@ -57,5 +57,15 @@ export function deviceTimezone(): string {
+   return 'UTC';
+ }
+ 
++/** The time zone of a country that has only one (Japan → Asia/Tokyo), read from the browser's
++ * own data. Empty for a country with several zones, or when the browser cannot say. */
++export function countryTimezone(code: string): string {
++  try {
++    const locale = new Intl.Locale(`und-${code}`) as Intl.Locale & { getTimeZones?: () => string[]; timeZones?: string[] };
++    const zones = locale.getTimeZones?.() ?? locale.timeZones ?? [];
++    return zones.length === 1 && validTimezone(zones[0]) ? zones[0] : '';
++  } catch { return ''; }
++}
++
+ /** Time zones offered as suggestions; any valid IANA name is accepted. */
+ export const timezoneChoices = (() => { try { const zones = Intl.supportedValuesOf('timeZone'); return zones.includes('UTC') ? zones : ['UTC', ...zones]; } catch { return ['UTC', 'Europe/Paris', 'Asia/Tokyo']; } })();
+diff --git a/src/hooks/useTravelState.ts b/src/hooks/useTravelState.ts
+index 037f507..c862826 100644
+--- a/src/hooks/useTravelState.ts
++++ b/src/hooks/useTravelState.ts
+@@ -139,15 +139,21 @@ export function useTravelState(seed: StoredState, readOnly = false) {
+     // Initialize the snapshot once; subsequent changes use the transactional setter.
+   }, [initial.blocked,update]);
+   useEffect(()=> {
+-    const receive=(event: StorageEvent)=> {
++    // `fromAccount`: the account sync rewrote the record in this tab (lot ship 06). It is not
++    // another tab, and a rewrite that leaves the notebook unchanged deserves no message at all.
++    const receive=(event: StorageEvent, fromAccount=false)=> {
+       if(event.key!==localStorage.physicalKey(key) || pending.current) return;
+       const nextRaw = localStorage.getItem(key);
+       if(nextRaw===lastWritten.current) return;
+-      if(!event.newValue) { blocked.current=true; setStorageError('Le carnet a été supprimé dans un autre onglet. Ton exemplaire reste exportable.'); return; }
+-      try { const next=readTrip(localStorage,id); current.current=next; committed.current=next; setReactState(next); blocked.current=false; setStorageError(''); setSyncMessage('Carnet actualisé depuis un autre onglet.'); }
+-      catch { blocked.current=true;setCorruptRaw(event.newValue);setStorageError('La sauvegarde d’un autre onglet est illisible. Ton exemplaire reste exportable.'); }
++      if(!event.newValue) { blocked.current=true; setStorageError(fromAccount ? 'Le carnet a été supprimé depuis ton compte. Ton exemplaire reste exportable.' : 'Le carnet a été supprimé dans un autre onglet. Ton exemplaire reste exportable.'); return; }
++      try {
++        const next=readTrip(localStorage,id), changed=JSON.stringify(archive(next))!==JSON.stringify(archive(current.current));
++        current.current=next; committed.current=next; setReactState(next); blocked.current=false; setStorageError('');
++        if (changed) setSyncMessage(fromAccount ? 'Carnet mis à jour depuis ton compte.' : 'Carnet actualisé depuis un autre onglet.');
++      }
++      catch { blocked.current=true;setCorruptRaw(event.newValue);setStorageError(fromAccount ? 'La version de ton compte est illisible. Ton exemplaire reste exportable.' : 'La sauvegarde d’un autre onglet est illisible. Ton exemplaire reste exportable.'); }
+     };
+-    const cloudReceive = () => receive({ key: localStorage.physicalKey(key), newValue: localStorage.getItem(key) } as StorageEvent);
++    const cloudReceive = () => receive({ key: localStorage.physicalKey(key), newValue: localStorage.getItem(key) } as StorageEvent, true);
+     window.addEventListener('storage',receive); window.addEventListener('detours-storage',cloudReceive);
+     return ()=>{window.removeEventListener('storage',receive);window.removeEventListener('detours-storage',cloudReceive);};
+   },[id,key,localStorage]);
+diff --git a/src/locales/audit-corrections.ts b/src/locales/audit-corrections.ts
+index 59020b0..0e5dab7 100644
+--- a/src/locales/audit-corrections.ts
++++ b/src/locales/audit-corrections.ts
+@@ -157,6 +157,21 @@ const rows = [
+ ["Seuls les carnets présents sur cet appareil sont sauvegardés.", "Only the notebooks on this device are backed up.", "仅备份此设备上的手册。", "Solo se guardan los cuadernos presentes en este dispositivo."],
+ ["Le fichier ne contient ni ton compte, ni les accès partagés, ni les cartes et images chargées depuis Internet.", "The file doesn’t include your account, shared access, or maps and images loaded from the internet.", "该文件不包含你的账户、共享权限，也不包含从网络加载的地图和图片。", "El archivo no incluye tu cuenta, los accesos compartidos ni los mapas e imágenes cargados desde Internet."],
+ ["{countries} pays · {visits} visite confirmée", "{countries} country · {visits} confirmed visit", "{countries}个国家或地区 · {visits}次已确认旅行", "{countries} país · {visits} visita confirmada"],
+-["Ouvrir mon carnet pratique", "Open the travel notebook", "打开旅行手册", "Abrir el cuaderno práctico"]
++["Ouvrir mon carnet pratique", "Open the travel notebook", "打开旅行手册", "Abrir el cuaderno práctico"],
++["Carnet mis à jour depuis ton compte.", "Journal updated from your account.", "手册已根据你的账户更新。", "Cuaderno actualizado desde tu cuenta."],
++["Le carnet a été supprimé depuis ton compte. Ton exemplaire reste exportable.", "This journal was deleted from your account. Your copy can still be exported.", "这本手册已从你的账户中删除。你的副本仍可导出。", "El cuaderno se eliminó desde tu cuenta. Tu copia sigue pudiendo exportarse."],
++["La version de ton compte est illisible. Ton exemplaire reste exportable.", "The version in your account can’t be read. Your copy can still be exported.", "你账户中的版本无法读取。你的副本仍可导出。", "La versión de tu cuenta no se puede leer. Tu copia sigue pudiendo exportarse."],
++["Supprimer « {title} » ?", "Delete “{title}”?", "删除“{title}”？", "¿Eliminar «{title}»?"],
++["Supprimer le carnet", "Delete journal", "删除手册", "Eliminar el cuaderno"],
++["Carnet « {title} » supprimé.", "Journal “{title}” deleted.", "手册“{title}”已删除。", "Cuaderno «{title}» eliminado."],
++["Restaurer une copie", "Restore a copy", "恢复副本", "Restaurar una copia"],
++["Une copie de « {title} » a été restaurée.", "A copy of “{title}” was restored.", "已恢复“{title}”的副本。", "Se restauró una copia de «{title}»."],
++["« {title} » est de retour.", "“{title}” is back.", "“{title}”已恢复。", "«{title}» ha vuelto."],
++["Restauration impossible. La copie de récupération reste disponible.", "Couldn’t restore it. The recovery copy is still available.", "无法恢复。恢复副本仍然可用。", "No se pudo restaurar. La copia de recuperación sigue disponible."],
++["Connexion impossible hors ligne. Tes changements locaux sont conservés.", "You can’t sign in while offline. Your local changes are kept.", "离线时无法登录。你在本设备上的更改会保留。", "No puedes iniciar sesión sin conexión. Tus cambios locales se conservan."],
++["Le service de connexion ne répond pas. Réessaie plus tard ; tes carnets restent sur cet appareil.", "The sign-in service isn’t responding. Try again later; your journals stay on this device.", "登录服务没有响应。请稍后再试；你的手册仍保存在此设备上。", "El servicio de inicio de sesión no responde. Inténtalo más tarde; tus cuadernos siguen en este dispositivo."],
++["Internet disponible. Sans compte, tes carnets restent sur cet appareil.", "Internet available. Without an account, your journals stay on this device.", "网络可用。未登录账户时，你的手册保存在此设备上。", "Internet disponible. Sin cuenta, tus cuadernos se quedan en este dispositivo."],
++["Internet indisponible. Sans compte, rien n’est envoyé : tes changements restent sur cet appareil.", "No Internet. Without an account, nothing is sent: your changes stay on this device.", "没有网络连接。未登录账户时不会发送任何内容：你的更改保存在此设备上。", "Sin conexión. Sin cuenta, no se envía nada: tus cambios se quedan en este dispositivo."],
++["Pays du voyage (facultatif)", "Trip countries (optional)", "旅行国家或地区（可选）", "Países del viaje (opcional)"]
+ ];
+ export const auditCorrectionsDictionary = (index: number): Record<string,string> => Object.fromEntries(rows.map(row => [row[0],row[index+1]]));
+diff --git a/src/planning-import/draft.ts b/src/planning-import/draft.ts
+index 0f90315..5d6d80e 100644
+--- a/src/planning-import/draft.ts
++++ b/src/planning-import/draft.ts
+@@ -139,11 +139,11 @@ export function draftSummary(draft: PlanningDraft, source?: string) {
+ }
+ 
+ /** Keep unmappable material in readable documents, never in money or booking fields. */
+-export function draftToTrip(draft: PlanningDraft, options: { id?: string; source: string; keepSource: boolean; departureDate: string; currency: string; timezone: string; structuredSource?: import('./structured.ts').StructuredSource }): StoredState {
++export function draftToTrip(draft: PlanningDraft, options: { id?: string; source: string; keepSource: boolean; departureDate: string; currency: string; timezone: string; countries?: string[]; structuredSource?: import('./structured.ts').StructuredSource }): StoredState {
+   draft = validateDraft(draft, options.source, true, false, !!options.structuredSource);
+   if (draftSummary(draft).conflicts) throw new Error('Corrige ou écarte les conflits avant de créer le carnet.');
+   if (!validCurrency(options.currency) || !validTimezone(options.timezone) || (options.departureDate && !isValidDate(options.departureDate))) error();
+-  const state = blankTrip({ title:draft.title, ...(options.id ? { id:options.id } : {}), currency:options.currency, timezone:options.timezone, status:'planning', destinations:draft.cities.map(c => c.name).join(', ') });
++  const state = blankTrip({ title:draft.title, ...(options.id ? { id:options.id } : {}), currency:options.currency, timezone:options.timezone, status:'planning', destinations:draft.cities.map(c => c.name).join(', '), ...(options.countries?.length ? { countries:[...options.countries] } : {}) });
+   state.departureDate = options.departureDate;
+   state.cities = draft.cities.map(c => ({ id:uid('city'), name:c.name, chineseName:'', subtitle:'', color:'#367967', image:'/travel-landscape.svg', notes:[], days:c.days.map(d => ({ id:uid('day'), title:d.title, ...(d.date ? { date:d.date } : {}), steps:[] })) }));
+   state.stays = []; state.transfers = []; state.customBonus = [];
+diff --git a/src/planning-import/persistence.ts b/src/planning-import/persistence.ts
+index 91d056e..d5b0b2d 100644
+--- a/src/planning-import/persistence.ts
++++ b/src/planning-import/persistence.ts
+@@ -5,6 +5,7 @@ import { draftToTrip, validateDraft } from './draft.ts';
+ import { MAX_SOURCE_LENGTH } from './types.ts';
+ import type { ImportSession } from './types.ts';
+ import { readStructuredPlanning } from './public-contract.ts';
++import { countryCodes } from '../countries.ts';
+ export const DRAFT_KEY = 'detours-planning-draft-v1';
+ type ScopedStorage = Storage & { accountId?: string | null };
+ function checkScope(storage: Pick<ScopedStorage,'accountId'>, scope: string) {
+@@ -13,6 +14,7 @@ function checkScope(storage: Pick<ScopedStorage,'accountId'>, scope: string) {
+ export function createSession(scope: string, source = ''): ImportSession { return { version:1, id:uid('trip'),scope,source,draft:null,keepSource:false,departureDate:'',currency:'',timezone:'',committedId:null }; }
+ function validateSession(value: unknown, scope: string): ImportSession {
+   if (!isObj(value) || value.version !== 1 || value.scope !== scope || typeof value.id !== 'string' || !/^trip-[0-9a-f-]{36}$/.test(value.id) || typeof value.source !== 'string' || value.source.length > MAX_SOURCE_LENGTH || typeof value.keepSource !== 'boolean' || typeof value.currency !== 'string' || typeof value.timezone !== 'string' || typeof value.departureDate !== 'string' || (value.departureDate && !isValidDate(value.departureDate)) || (value.committedId !== null && value.committedId !== value.id)) throw new Error('Brouillon illisible. La source est conservée.');
++  if (value.countries !== undefined && (!Array.isArray(value.countries) || value.countries.length > 50 || value.countries.some(code => typeof code !== 'string' || !countryCodes.has(code)))) throw new Error('Brouillon illisible. La source est conservée.');
+   if (value.reviewedQuotes !== undefined && (!Array.isArray(value.reviewedQuotes) || value.reviewedQuotes.length > 1000 || value.reviewedQuotes.some(q => typeof q !== 'string' || !q || !(value.source as string).includes(q)))) throw new Error('Brouillon illisible. La source est conservée.');
+   if (value.sourceOrigin !== undefined) {
+     const origin = value.sourceOrigin;
+diff --git a/src/planning-import/types.ts b/src/planning-import/types.ts
+index 859a012..9d0f9a6 100644
+--- a/src/planning-import/types.ts
++++ b/src/planning-import/types.ts
+@@ -21,6 +21,8 @@ export type PlanningDraft = {
+ export type ImportSession = {
+   version: 1; id: string; scope: string; source: string; draft: PlanningDraft | null;
+   keepSource: boolean; departureDate: string; currency: string; timezone: string;
++  /** Lot ship 06: countries chosen at review, so the notebook appears in Mon monde. */
++  countries?: string[];
+   committedId: string | null;
+   reviewedQuotes?: string[];
+   sourceOrigin?: import('./document-contract.ts').DocumentOrigin;
+diff --git a/tests/e2e/beta.spec.ts b/tests/e2e/beta.spec.ts
+index 18f3128..f8ce1bf 100644
+--- a/tests/e2e/beta.spec.ts
++++ b/tests/e2e/beta.spec.ts
+@@ -32,7 +32,7 @@ test('voyage multi-pays terminé, confirmation explicite, copie et suppression s
+   await expect(page.locator('.journey-card')).toHaveCount(2);
+   const original = page.locator('.journey-card').filter({ has: page.getByRole('heading', { name: 'Été France Japon', exact: true }) });
+   await original.getByRole('button', { name: 'Supprimer', exact: true }).click();
+-  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer', exact: true }).click();
++  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer le carnet', exact: true }).click();
+   await expect(page.locator('.journey-card')).toHaveCount(1);
+   await expect(page.getByRole('button', { name: 'Télécharger la copie de récupération', exact: true })).toBeVisible();
+   await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
+diff --git a/tests/e2e/ship-lot06.spec.ts b/tests/e2e/ship-lot06.spec.ts
+new file mode 100644
+index 0000000..dc1533c
+--- /dev/null
++++ b/tests/e2e/ship-lot06.spec.ts
+@@ -0,0 +1,135 @@
++import { test, expect, type Page } from '@playwright/test';
++import { archive, blankTrip } from '../../src/journeys';
++
++// Lot ship 06: messages only when something really changed, a named deletion that can be undone,
++// a sign-in that never leaves the app, a draft protected on reload, a proposed time zone,
++// countries kept from an import, and an offline text that matches the absence of an account.
++const errors: string[] = [];
++test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', error => errors.push(error.message)); });
++test.afterEach(() => expect(errors).toEqual([]));
++
++const trip = blankTrip({ title: 'Carnet du lot six', currency: 'EUR', timezone: 'Europe/Paris' });
++trip.cities = [{ id: 'lyon', name: 'Lyon', chineseName: '', subtitle: '', color: '#547764', image: '', mapProvider: 'google', notes: [], days: [] }];
++const id = trip.journey!.id, key = 'a-l-est-trip-v2:' + id;
++async function seed(page: Page) {
++  await page.addInitScript(({ key, raw }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, raw); }, { key, raw: JSON.stringify(archive(trip)) });
++}
++const view = (name: string) => `/#/carnet/${encodeURIComponent(id)}/${name}`;
++
++test('une réécriture identique ne montre aucun message ; un vrai changement d’un autre onglet, si', async ({ page, context }) => {
++  await seed(page); await page.goto(view('planning'));
++  await expect(page.getByRole('heading', { name: 'Lyon' }).first()).toBeVisible();
++  // Same content written back (the account sync does this): nothing to announce.
++  await page.evaluate(key => { localStorage.setItem(key, localStorage.getItem(key)!); window.dispatchEvent(new Event('detours-storage')); }, key);
++  await page.waitForTimeout(400);
++  await expect(page.getByText('Carnet actualisé depuis un autre onglet.')).toHaveCount(0);
++  await expect(page.getByText('Carnet mis à jour depuis ton compte.')).toHaveCount(0);
++  // A real change from a second tab is still announced.
++  const other = await context.newPage();
++  await other.goto(view('planning'));
++  await other.evaluate(key => { const saved = JSON.parse(localStorage.getItem(key)!); saved.state.cities[0].name = 'Lyon modifiée'; localStorage.setItem(key, JSON.stringify(saved)); }, key);
++  await expect(page.getByText('Carnet actualisé depuis un autre onglet.')).toBeVisible();
++  await other.close();
++});
++
++test('la suppression nomme le carnet et peut être annulée sans compte', async ({ page }) => {
++  await seed(page); await page.goto('/#/');
++  const card = page.locator('.journey-card').filter({ hasText: 'Carnet du lot six' });
++  await card.getByRole('button', { name: 'Supprimer', exact: true }).click();
++  const dialog = page.getByRole('dialog', { name: 'Supprimer « Carnet du lot six » ?' });
++  await expect(dialog).toBeVisible();
++  await dialog.getByRole('button', { name: 'Supprimer le carnet', exact: true }).click();
++  await expect(page.locator('.journey-card')).toHaveCount(0);
++  const notice = page.locator('.deleted-notice');
++  await expect(notice).toContainText('Carnet « Carnet du lot six » supprimé.');
++  await notice.getByRole('button', { name: 'Annuler', exact: true }).click();
++  await expect(page.getByText('« Carnet du lot six » est de retour.', { exact: true })).toBeVisible();
++  await expect(notice).toHaveCount(0);
++  await expect(page.locator('.journey-card')).toHaveCount(1);
++  // The trip is really back, and its recovery copy is gone, so nothing stale remains after a reload.
++  await page.reload();
++  await expect(page.locator('.journey-card').filter({ hasText: 'Carnet du lot six' })).toHaveCount(1);
++  await expect(page.getByText('Carnets supprimés : copies de récupération')).toHaveCount(0);
++  await expect(page.getByText('« Carnet du lot six » est de retour.')).toHaveCount(0);
++});
++
++test('un service de connexion injoignable laisse dans l’appli avec un message', async ({ page, context }) => {
++  // Nothing reaches the real service: every request to it fails like an unreachable server.
++  await context.route(/supabase\.co/, route => route.abort('connectionrefused'));
++  await page.goto('/#/');
++  await page.getByRole('button', { name: 'Connexion', exact: true }).click();
++  await page.getByRole('button', { name: 'Mon compte et mes sauvegardes', exact: true }).click();
++  const login = page.getByRole('button', { name: 'Se connecter avec Google', exact: true });
++  test.skip(!await login.count(), 'Comptes non configurés dans cet environnement');
++  await login.click();
++  await expect(page.getByText('Le service de connexion ne répond pas. Réessaie plus tard ; tes carnets restent sur cet appareil.').first()).toBeVisible({ timeout: 10000 });
++  expect(page.url()).toContain('127.0.0.1');
++});
++
++test('un formulaire modifié prévient avant de quitter la page ; un formulaire intact non', async ({ page }) => {
++  await seed(page); await page.goto(view('planning'));
++  await page.getByRole('button', { name: 'Ajouter une ville' }).first().click();
++  await page.getByRole('dialog').locator('input[name="name"]').fill('Kyoto');
++  const prompts: string[] = [];
++  page.on('dialog', dialog => { prompts.push(dialog.type()); void dialog.accept(); });
++  await page.close({ runBeforeUnload: true });
++  await expect.poll(() => prompts).toEqual(['beforeunload']);
++});
++
++test('aucune alerte de départ sans modification', async ({ page }) => {
++  await seed(page); await page.goto(view('planning'));
++  await page.getByRole('button', { name: 'Ajouter une ville' }).first().click();
++  await expect(page.getByRole('dialog')).toBeVisible();
++  const prompts: string[] = [];
++  page.on('dialog', dialog => { prompts.push(dialog.type()); void dialog.accept(); });
++  await page.close({ runBeforeUnload: true });
++  expect(prompts).toEqual([]);
++});
++
++test('un pays à fuseau unique propose son fuseau ; un fuseau choisi reste choisi', async ({ page }) => {
++  await page.goto('/#/');
++  await page.getByRole('button', { name: /Créer mon premier carnet|Nouveau carnet/ }).first().click();
++  const dialog = page.getByRole('dialog');
++  const zone = dialog.locator('input[name="timezone"]');
++  await expect(zone).toHaveValue('UTC');
++  await dialog.getByRole('textbox', { name: 'Rechercher un pays' }).fill('Japon');
++  await dialog.getByRole('checkbox', { name: 'Japon', exact: true }).check();
++  await expect(zone).toHaveValue('Asia/Tokyo');
++  // A country with several zones proposes nothing: the traveller chooses.
++  await dialog.getByRole('textbox', { name: 'Rechercher un pays' }).fill('Chine');
++  await dialog.getByRole('checkbox', { name: 'Chine', exact: true }).check();
++  await expect(zone).toHaveValue('UTC');
++  await zone.fill('Asia/Shanghai');
++  await dialog.getByRole('checkbox', { name: 'Chine', exact: true }).uncheck();
++  await expect(zone).toHaveValue('Asia/Shanghai');
++});
++
++test('les pays choisis à l’import sont gardés dans le carnet créé', async ({ page }) => {
++  await page.goto('/', { waitUntil: 'domcontentloaded' });
++  await page.getByRole('button', { name: 'Créer depuis un planning', exact: true }).click();
++  const dialog = page.getByRole('dialog');
++  await dialog.getByLabel('Ton programme', { exact: true }).fill('Kyoto\nJour 1\nMatin : Temple');
++  await dialog.getByRole('button', { name: 'Saisir mon aperçu manuellement', exact: true }).click();
++  await dialog.getByLabel('Titre du voyage', { exact: true }).fill('Import avec pays');
++  await dialog.getByLabel('Devise de référence', { exact: true }).fill('JPY');
++  await dialog.getByLabel('Fuseau du voyage', { exact: true }).fill('Asia/Tokyo');
++  await dialog.getByLabel('Ville, région ou lieu de séjour', { exact: true }).fill('Kyoto');
++  await dialog.getByLabel('Titre de la journée', { exact: true }).fill('Jour 1');
++  await dialog.getByText('Pays du voyage (facultatif)', { exact: true }).click();
++  await dialog.getByRole('textbox', { name: 'Rechercher un pays' }).fill('Japon');
++  await dialog.getByRole('checkbox', { name: 'Japon', exact: true }).check();
++  await dialog.getByRole('button', { name: 'Créer et ouvrir le carnet', exact: true }).click();
++  await expect(dialog).not.toBeVisible();
++  const countries = await page.evaluate(() => JSON.parse(localStorage.getItem('a-l-est-trip-v2:' + sessionStorage.getItem('a-l-est-open-trip-v2'))!).state.journey.countries);
++  expect(countries).toEqual(['JP']);
++});
++
++test('hors ligne et sans compte, le texte ne parle pas d’envoi', async ({ page, context }) => {
++  await seed(page); await page.goto(view('notebook')); await page.reload();
++  const offline = page.locator('.offline-status');
++  await expect(offline).toContainText('Internet disponible. Sans compte, tes carnets restent sur cet appareil.');
++  await context.setOffline(true);
++  await expect(offline).toContainText('Internet indisponible. Sans compte, rien n’est envoyé : tes changements restent sur cet appareil.');
++  await expect(offline).not.toContainText('l’envoi');
++  await context.setOffline(false);
++});
+diff --git a/tests/journeys.test.mjs b/tests/journeys.test.mjs
+index 15e5f87..b2d860e 100644
+--- a/tests/journeys.test.mjs
++++ b/tests/journeys.test.mjs
+@@ -98,3 +98,10 @@ test('devises : aucune conversion implicite, conversion explicite et overflow si
+   assert.equal(journeyExpenseSummary(expenses,'EUR',{JPY:.006}).total,56);
+   assert.equal(journeyExpenseSummary([{amount:Number.MAX_VALUE,currency:'JPY'}],'EUR',{JPY:2}).total,undefined);
+ });
++
++test('lot ship 06: a single-zone country proposes its time zone, a multi-zone one proposes nothing', async () => {
++  const { countryTimezone } = await import('../src/form-validation.ts');
++  assert.equal(countryTimezone('JP'),'Asia/Tokyo');
++  assert.equal(countryTimezone('FR'),'Europe/Paris');
++  for (const code of ['US','CN','PT','ZZ']) assert.equal(countryTimezone(code),'');
++});
+diff --git a/tests/planning-import.test.mjs b/tests/planning-import.test.mjs
+index 111f836..a7430fc 100644
+--- a/tests/planning-import.test.mjs
++++ b/tests/planning-import.test.mjs
+@@ -156,3 +156,10 @@ test('old draft sessions and additive review decisions round-trip without changi
+  assert.throws(()=>saveSession(storage,{...old,reviewedQuotes:['invented quote']}));
+  assert.deepEqual(loadSession(storage,'local'),updated);
+ });
++
++test('lot ship 06: countries chosen at review reach the trip; unknown codes are refused', () => {
++  const storage=new MemoryStorage(),s={ ...prepared(), countries:['JP'] };saveSession(storage,s);
++  assert.deepEqual(commitImport(storage,loadSession(storage,'local')).journey.countries,['JP']);
++  const bad=new MemoryStorage();assert.throws(()=>saveSession(bad,{ ...prepared(), countries:['XX'] }),/Brouillon illisible/);
++  bad.setItem(DRAFT_KEY,JSON.stringify({ ...prepared(), countries:['XX'] }));assert.throws(()=>loadSession(bad,'local'),/Brouillon illisible/);
++});

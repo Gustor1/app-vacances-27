@@ -21,6 +21,8 @@ export type PlanningDraft = {
 export type ImportSession = {
   version: 1; id: string; scope: string; source: string; draft: PlanningDraft | null;
   keepSource: boolean; departureDate: string; currency: string; timezone: string;
+  /** Lot ship 06: countries chosen at review, so the notebook appears in Mon monde. */
+  countries?: string[];
   committedId: string | null;
   reviewedQuotes?: string[];
   sourceOrigin?: import('./document-contract.ts').DocumentOrigin;

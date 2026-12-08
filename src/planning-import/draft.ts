@@ -139,11 +139,11 @@ export function draftSummary(draft: PlanningDraft, source?: string) {
 }
 
 /** Keep unmappable material in readable documents, never in money or booking fields. */
-export function draftToTrip(draft: PlanningDraft, options: { id?: string; source: string; keepSource: boolean; departureDate: string; currency: string; timezone: string; structuredSource?: import('./structured.ts').StructuredSource }): StoredState {
+export function draftToTrip(draft: PlanningDraft, options: { id?: string; source: string; keepSource: boolean; departureDate: string; currency: string; timezone: string; countries?: string[]; structuredSource?: import('./structured.ts').StructuredSource }): StoredState {
   draft = validateDraft(draft, options.source, true, false, !!options.structuredSource);
   if (draftSummary(draft).conflicts) throw new Error('Corrige ou écarte les conflits avant de créer le carnet.');
   if (!validCurrency(options.currency) || !validTimezone(options.timezone) || (options.departureDate && !isValidDate(options.departureDate))) error();
-  const state = blankTrip({ title:draft.title, ...(options.id ? { id:options.id } : {}), currency:options.currency, timezone:options.timezone, status:'planning', destinations:draft.cities.map(c => c.name).join(', ') });
+  const state = blankTrip({ title:draft.title, ...(options.id ? { id:options.id } : {}), currency:options.currency, timezone:options.timezone, status:'planning', destinations:draft.cities.map(c => c.name).join(', '), ...(options.countries?.length ? { countries:[...options.countries] } : {}) });
   state.departureDate = options.departureDate;
   state.cities = draft.cities.map(c => ({ id:uid('city'), name:c.name, chineseName:'', subtitle:'', color:'#367967', image:'/travel-landscape.svg', notes:[], days:c.days.map(d => ({ id:uid('day'), title:d.title, ...(d.date ? { date:d.date } : {}), steps:[] })) }));
   state.stays = []; state.transfers = []; state.customBonus = [];

@@ -1,0 +1,171 @@
+diff --git a/src/components/FloatingMascot.css b/src/components/FloatingMascot.css
+index 38936dd..60009de 100644
+--- a/src/components/FloatingMascot.css
++++ b/src/components/FloatingMascot.css
+@@ -2,8 +2,12 @@
+ .mascot-safe-area { position: fixed; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+ .floating-mascot .pet-button, .floating-mascot .pet-button:hover, .floating-mascot .pet-button:active { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+ .floating-mascot .pet-button:active { cursor: grabbing; }
+-.floating-mascot .pet-button:focus-visible { outline: none; }
+-.floating-mascot .pet-button:focus-visible canvas { filter: drop-shadow(0 0 2px var(--action)); }
++/* Lot ship 03 (WCAG 2.4.7): sprites.js clips the button to the drawn character so empty
++ * corners stay clickable, and that clip-path also erased any outline drawn on the button.
++ * The project's focus ring is therefore drawn on the unclipped wrapper. */
++html:root:root .floating-mascot .pet-button:focus-visible { outline: none; }
++.floating-mascot:has(> .pet-button:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 16px; }
++@media (forced-colors: active) { .floating-mascot:has(> .pet-button:focus-visible) { outline-color: Highlight; } }
+ .mascot-sprite { display: block; width: 100%; height: 100%; }
+ .mascot-shortcuts { position: fixed; pointer-events: auto; display: grid; gap: 6px; width: 260px; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text); box-shadow: 0 8px 28px #0003; overflow-y: auto; }
+ .mascot-shortcuts button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 10px; color: var(--text); background: var(--surface-alt); text-align: start; }
+@@ -14,6 +18,9 @@
+ html:root:root .floating-mascot .pet-button { touch-action: none; }
+ /* Focused panels own the screen; their controls must never be under the pet. */
+ body:has([role="dialog"], dialog[open]) .floating-mascot { visibility: hidden; }
+-@media (max-width: 760px) {
+-  body:has(.floating-mascot[data-docked="true"]) :is(.topbar, .journeys-topbar) { padding-inline-end: 88px; min-height: 88px; }
++/* Lot ship 03: docked, the pet rests in a reserved corner of the sticky header at every
++ * width, so it never covers the content scrolling underneath. Phones: apple-design.css
++ * reserves it beside the breadcrumb; wider screens keep one header row and reserve its end. */
++@media (min-width: 761px) {
++  html:root:root body:has(.floating-mascot[data-docked="true"]) :is(.topbar, .journeys-topbar) { padding-inline-end: 88px; }
+ }
+diff --git a/src/components/FloatingMascot.tsx b/src/components/FloatingMascot.tsx
+index 109c9d2..f89dcbc 100644
+--- a/src/components/FloatingMascot.tsx
++++ b/src/components/FloatingMascot.tsx
+@@ -59,12 +59,15 @@ function Companion({ actions }: { actions: Action[] }) {
+     const area = availableArea(root.current);
+     const width = area.right - area.left, height = area.bottom - area.top;
+     const mobile = (window.visualViewport?.width || innerWidth) <= 760;
+-    root.current.dataset.docked = String(mobile && docked.current);
+-    const size = Math.min(mobile ? 64 : 96, width, height);
+-    root.current.style.width = `${size}px`; root.current.style.height = `${size}px`;
+-    const x = area.left + clamp(position.current.x) * Math.max(0, width - size);
++    // Lot ship 03: until moved by hand, the pet rests in the sticky header's reserved
++    // corner at every width (CSS pads the header), never over the content below.
+     const header = document.querySelector('.topbar, .journeys-topbar')?.getBoundingClientRect();
+-    const y = mobile && docked.current && header ? header.top + 12 : area.top + clamp(position.current.y) * Math.max(0, height - size);
++    const inHeader = docked.current && !!header && header.height > 0;
++    root.current.dataset.docked = String(inHeader);
++    const size = Math.min(mobile || inHeader ? 64 : 96, width, height);
++    root.current.style.width = `${size}px`; root.current.style.height = `${size}px`;
++    const x = inHeader && header ? bound(header.right - 12 - size, area.left, area.right - size) : area.left + clamp(position.current.x) * Math.max(0, width - size);
++    const y = inHeader && header ? header.top + 12 :area.top + clamp(position.current.y) * Math.max(0, height - size);
+     root.current.style.left = `${x}px`; root.current.style.top = `${y}px`;
+     if (menu.current) {
+       // Apply constraints BEFORE measuring: wrapping and scrollbars affect height.
+diff --git a/src/theme.css b/src/theme.css
+index 7eaae47..ba64fd8 100644
+--- a/src/theme.css
++++ b/src/theme.css
+@@ -110,4 +110,6 @@
+ /* One notch above apple-design.css control borders (incl. its :is(.practical-view .field input) rule), so the error cue wins focused or not. */
+ html:root:root[data-theme] form [aria-invalid=true][aria-invalid=true][aria-invalid=true],html:root:root[data-theme] form [aria-invalid=true][aria-invalid=true][aria-invalid=true]:focus{border-color:#b3261e;box-shadow:0 0 0 1px #b3261e}
+ html:root:root[data-theme=dark] form [aria-invalid=true][aria-invalid=true][aria-invalid=true],html:root:root[data-theme=dark] form [aria-invalid=true][aria-invalid=true][aria-invalid=true]:focus{border-color:#f8bcb2;box-shadow:0 0 0 1px #f8bcb2}
+-@media (forced-colors:active){form [aria-invalid=true][aria-invalid=true][aria-invalid=true]{outline:2px solid Mark}}
+\ No newline at end of file
++@media (forced-colors:active){form [aria-invalid=true][aria-invalid=true][aria-invalid=true]{outline:2px solid Mark}}
++/* Lot ship 03: these hard-coded greens (#63734f, #66764f, #64746b) had no dark variant and stayed under 4.5:1. The per-theme --muted token is checked for every palette. */
++html:root:root[data-theme] :is(.day-date, .day-heading .eyebrow span, .overview-city h2 small){color:var(--muted)}
+diff --git a/tests/e2e/mascot-placement-contrast.spec.ts b/tests/e2e/mascot-placement-contrast.spec.ts
+new file mode 100644
+index 0000000..4c089ac
+--- /dev/null
++++ b/tests/e2e/mascot-placement-contrast.spec.ts
+@@ -0,0 +1,96 @@
++import { test, expect, type Page } from '@playwright/test';
++import { archive, blankTrip } from '../../src/journeys';
++
++// Lot ship 03: the docked companion never covers a control or visible text, its focus is
++// visible, and quiet day details keep 4.5:1 in both themes.
++const errors: string[] = [];
++test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', error => errors.push(error.message)); });
++test.afterEach(() => expect(errors).toEqual([]));
++
++const trip = blankTrip({ title: 'Carnet mascotte', currency: 'EUR', timezone: 'Europe/Paris' });
++trip.departureDate = '2027-05-01';
++trip.cities = [{ id: 'lyon', name: 'Lyon', chineseName: '里昂', subtitle: 'Traboules', color: '#547764', image: '', mapProvider: 'google', notes: [],
++  days: Array.from({ length: 3 }, (_, i) => ({ id: `d${i}`, title: `Jour à Lyon ${i + 1}`, date: `2027-05-0${i + 1}`, steps: [
++    { id: `s${i}a`, title: 'Traboules du Vieux-Lyon', description: 'Entrer discrètement.', address: 'Rue Saint-Jean, Lyon', category: 'walk' as const, period: 'Matin' },
++    { id: `s${i}b`, title: 'Bouchon lyonnais', description: 'Réserver la veille.', address: 'Rue Mercière, Lyon', category: 'food' as const, period: 'Soir' } ] })) }];
++const id = trip.journey!.id;
++async function seed(page: Page, theme: 'light' | 'dark') {
++  const key = 'a-l-est-trip-v2:' + id, raw = JSON.stringify(archive(trip));
++  await page.addInitScript(({ key, raw, theme }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, raw); localStorage.setItem('a-l-est-preferences-v1', JSON.stringify({ language: 'fr', theme })); }, { key, raw, theme });
++}
++
++/** Controls and text that are visible (topmost) under the companion. */
++const covered = (page: Page) => page.evaluate(() => {
++  const pet = document.querySelector<HTMLElement>('.floating-mascot')!, r = pet.getBoundingClientRect(), hits: string[] = [];
++  pet.style.visibility = 'hidden';
++  const under = (b: DOMRect, el: Element) => {
++    if (!(b.width && b.height && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top)) return false;
++    const top = document.elementFromPoint((Math.max(b.left, r.left) + Math.min(b.right, r.right)) / 2, (Math.max(b.top, r.top) + Math.min(b.bottom, r.bottom)) / 2);
++    return !!top && (top === el || el.contains(top) || top.contains(el));
++  };
++  for (const el of document.querySelectorAll('a[href],button,input,select,textarea,summary,[role=button]')) if (!pet.contains(el) && under(el.getBoundingClientRect(), el)) hits.push('control: ' + (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 30));
++  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
++  for (let n: Node | null; (n = walker.nextNode());) {
++    const parent = n.parentElement; if (!n.textContent?.trim() || !parent || pet.contains(n) || parent.closest('[aria-hidden=true],.sr-only')) continue;
++    const range = document.createRange(); range.selectNodeContents(n);
++    if ([...range.getClientRects()].some(b => under(b, parent))) hits.push('text: ' + n.textContent.trim().slice(0, 30));
++  }
++  pet.style.visibility = '';
++  return hits;
++});
++
++for (const viewport of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
++  test(`la mascotte ancrée ne couvre ni contrôle ni texte (${viewport.width} px)`, async ({ page }) => {
++    await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' });
++    await seed(page, 'light');
++    for (const target of ['/#/', `/#/carnet/${encodeURIComponent(id)}/planning`, `/#/carnet/${encodeURIComponent(id)}/overview`]) {
++      await page.goto(target); await page.reload();
++      await expect(page.locator('.mascot-sprite')).toHaveAttribute('data-ready', 'true');
++      await expect(page.locator('.floating-mascot')).toHaveAttribute('data-docked', 'true');
++      for (const ratio of [0, .5, 1]) {
++        await page.evaluate(r => scrollTo(0, document.documentElement.scrollHeight * r), ratio);
++        await expect.poll(() => covered(page), { message: `${target} @ ${ratio}` }).toEqual([]);
++      }
++    }
++  });
++}
++
++test('le focus clavier de la mascotte est visible', async ({ page }) => {
++  await seed(page, 'dark');
++  await page.goto('/#/');
++  const button = page.locator('.floating-mascot .pet-button');
++  await expect(page.locator('.mascot-sprite')).toHaveAttribute('data-ready', 'true');
++  await button.focus(); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab');
++  await expect(button).toBeFocused();
++  // The button is clipped to the drawn character (clip-path), which hides any outline on
++  // it: the ring must be on the unclipped wrapper.
++  const ring = await button.evaluate(el => { const wrap = getComputedStyle(el.parentElement!); return { visible: el.matches(':focus-visible'), style: wrap.outlineStyle, width: parseFloat(wrap.outlineWidth), wrapClip: wrap.clipPath }; });
++  expect(ring).toEqual({ visible: true, style: 'solid', width: 3, wrapClip: 'none' });
++  // Paint check: pixels just outside the companion change when the ring appears.
++  const box = (await page.locator('.floating-mascot').boundingBox())!;
++  const clip = { x: box.x - 8, y: box.y - 8, width: box.width + 16, height: box.height + 16 };
++  const focused = await page.screenshot({ clip });
++  await button.evaluate(el => el.blur());
++  expect(Buffer.compare(focused, await page.screenshot({ clip }))).not.toBe(0);
++});
++
++for (const theme of ['light', 'dark'] as const) test(`date et compteurs de la journée à 4,5:1 au moins (${theme})`, async ({ page }) => {
++  await seed(page, theme);
++  await page.goto(`/#/carnet/${encodeURIComponent(id)}/planning`);
++  await expect(page.locator('.day-date')).toBeVisible();
++  const ratio = (selector: string) => page.locator(selector).first().evaluate(el => {
++    const rgb = (c: string) => c.match(/[\d.]+/g)!.map(Number);
++    const lum = (c: number[]) => { const f = (v: number) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
++    let bg = [255, 255, 255];
++    const layers: number[][] = [];
++    for (let e: Element | null = el; e; e = e.parentElement) { const c = rgb(getComputedStyle(e).backgroundColor); if ((c[3] ?? 1) > 0) { layers.push(c); if ((c[3] ?? 1) >= 1) break; } }
++    for (const l of layers.reverse()) { const a = l[3] ?? 1; bg = [0, 1, 2].map(i => l[i] * a + bg[i] * (1 - a)); }
++    const fg = rgb(getComputedStyle(el).color), x = lum(fg), y = lum(bg);
++    return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
++  });
++  expect(await ratio('.day-date')).toBeGreaterThanOrEqual(4.5);
++  expect(await ratio('.day-heading .eyebrow span')).toBeGreaterThanOrEqual(4.5);
++  await page.goto(`/#/carnet/${encodeURIComponent(id)}/overview`); await page.reload();
++  await expect(page.locator('.overview-city h2 small').first()).toBeVisible();
++  expect(await ratio('.overview-city h2 small')).toBeGreaterThanOrEqual(4.5);
++});

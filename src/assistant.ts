@@ -1,5 +1,5 @@
 import type { Day, Step, StoredState } from './types.ts';
-import { isObj, normalizeSearch, validateState } from './lib.ts';
+import { citySubtitle, isObj, normalizeSearch, validateState } from './lib.ts';
 import { activeSteps } from './day-preparation.ts';
 import { dateInTimezone } from './time.ts';
 
@@ -87,7 +87,7 @@ export function searchNotebook(state: StoredState, query: string): SearchHit[] {
   };
   add(state.journey?.title || '',[state.journey?.destinations,state.journey?.description,state.journey?.highlights,state.notes.general].filter(Boolean).join('\n'));
   for (const c of state.cities) {
-    add(c.name,[c.subtitle,c.chineseName,...c.notes,state.notes[c.id]].filter(Boolean).join('\n'),c.id);
+    add(c.name,[citySubtitle(c),c.chineseName,...c.notes,state.notes[c.id]].filter(Boolean).join('\n'),c.id);
     for (const d of c.days) {
       add(dayLocation(c.name,d),state.notes[d.id] || '',c.id,d.id);
       for (const s of d.steps) add(dayLocation(c.name,d)+' · '+s.title,[s.description,s.chineseName,s.address,s.period,state.notes[s.id],s.place?.values.title,s.place?.values.localName].filter(Boolean).join('\n'),c.id,d.id);

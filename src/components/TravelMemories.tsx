@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Camera, Images, LockKeyhole, Plus } from 'lucide
 import { Modal } from './Modal';
 import { useCloud } from '../cloud/CloudProvider';
 import { useLocale } from '../i18n';
-import { formatCivilDate } from '../locale-utils';
+import { formatCivilDate } from '../locale-core';
 import { readSouvenirs, type Souvenir } from '../souvenirs';
 import type { StoredState } from '../types';
 
@@ -17,7 +17,7 @@ function MemoryImage({ src, title }: { src?: string; title: string }) {
 /** Read-only projection of the existing private media store; no new persistence or network. */
 export default function TravelMemories({ state, onNavigate }: { state: StoredState; onNavigate?: (city: string, day: string) => void }) {
   const { storage } = useCloud();
-  const { t, language } = useLocale();
+  const { t, tp, language } = useLocale();
   const titleId = useId();
   const scope = storage.accountId ? `account:${storage.accountId}` : 'local';
   const trip = state.journey!.id;
@@ -63,7 +63,7 @@ export default function TravelMemories({ state, onNavigate }: { state: StoredSta
     <div className="memory-box-scene" data-open={opened}>
       <div className="memory-box-prints" aria-hidden="true">{photos.slice(0, 3).map((row, index) => <span key={row.day} style={{ '--print-index': index } as CSSProperties}><MemoryImage key={media.urls[row.day]} src={media.urls[row.day]} title=""/><span>{row.title}</span></span>)}{!photos.length && <span className="memory-empty-print"><Camera size={32}/></span>}</div>
       <button type="button" className="memory-box-lid" aria-expanded={opened} aria-label={t(opened ? 'Refermer la boîte à photos' : 'Ouvrir la boîte à photos')} onClick={() => setOpened(!opened)}>
-        <span className="memory-box-seal"><Camera size={21}/></span><strong>{t('Les beaux souvenirs')}</strong><span>{state.journey!.title}</span><small>{t('{count} photos', { count: photos.length })}</small>
+        <span className="memory-box-seal"><Camera size={21}/></span><strong>{t('Les beaux souvenirs')}</strong><span>{state.journey!.title}</span><small>{tp(photos.length, '{count} photo', '{count} photos')}</small>
       </button>
     </div>
     <div className="memory-story">

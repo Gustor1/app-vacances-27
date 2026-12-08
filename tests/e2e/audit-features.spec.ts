@@ -173,11 +173,11 @@ test('mobile Escape ferme le menu et les favoris ne volent pas le focus du dialo
 
 
 test('une nouvelle activité peut être ajoutée directement dans une autre journée', async ({ page }) => {
-  await page.getByRole('button', { name: 'Ajouter une étape à cette journée', exact: true }).click();
+  await page.getByRole('button', { name: 'Ajouter une activité à cette journée', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Lieu ou activité', { exact: true }).fill('Activité du deuxième jour');
-  await dialog.getByRole('combobox', { name: /Journée de cette étape/ }).selectOption({ index: 1 });
-  await dialog.getByRole('button', { name: 'Enregistrer l’étape', exact: true }).click();
+  await dialog.getByRole('combobox', { name: /Journée de cette activité/ }).selectOption({ index: 1 });
+  await dialog.getByRole('button', { name: 'Enregistrer l’activité', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Activité du deuxième jour', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Jour 1', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Activité du deuxième jour', exact: true })).toHaveCount(0);

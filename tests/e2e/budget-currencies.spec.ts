@@ -22,7 +22,8 @@ async function add(page: Page,label: string,amount='10',currency='USD') {
 test('devise suggérée reste modifiable, choix explicite pour plusieurs pays',async({page})=>{
   await page.goto('/');await page.getByRole('button',{name:'Créer un voyage',exact:true}).click();
   const dialog=page.getByRole('dialog'),currency=dialog.getByRole('combobox',{name:'Devise de référence',exact:true});
-  await expect(currency).toHaveValue('');await dialog.getByRole('checkbox',{name:'Japon',exact:true}).check();await expect(currency).toHaveValue('JPY');
+  // Without a country the device's currency is proposed, so creation is never blocked.
+  await expect(currency).toHaveValue(/^[A-Z]{3}$/);await dialog.getByRole('checkbox',{name:'Japon',exact:true}).check();await expect(currency).toHaveValue('JPY');
   await dialog.getByRole('checkbox',{name:'Chine',exact:true}).check();await expect(currency).toHaveValue('');
   await dialog.getByRole('checkbox',{name:'Chine',exact:true}).uncheck();await expect(currency).toHaveValue('JPY');
   await currency.fill('EUR');await dialog.getByRole('checkbox',{name:'Chine',exact:true}).check();await expect(currency).toHaveValue('EUR');

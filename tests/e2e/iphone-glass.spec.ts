@@ -22,7 +22,8 @@ test('header fills the viewport and has no seam in both themes, before and after
       expect(header.image).toBe('none');
       expect(header.shadow).toBe('none');
       expect(header.border).toBe('0px');
-      await expect.poll(() => page.locator('.topbar').evaluate(el => getComputedStyle(el).backgroundColor.replace(/, [\d.]+\)$/, ')').replace('rgba(', 'rgb('))).toBe(header.body);
+      // Same colour as the page (lot ship 08: opaque rgb instead of a translucent rgba).
+      await expect.poll(() => page.locator('.topbar').evaluate(el => getComputedStyle(el).backgroundColor.match(/[\d.]+/g)!.slice(0, 3).join(','))).toBe(header.body.match(/[\d.]+/g)!.slice(0, 3).join(','));
     }
   }
   expect(await page.locator('meta[name=viewport]').getAttribute('content')).toContain('viewport-fit=cover');
@@ -50,7 +51,9 @@ test('a real touch opens and closes the glass bridge', async ({ page }) => {
   expect(Math.max(...samples.map(sample => sample.width))).toBeGreaterThan(initial.width * 1.4);
   expect(samples.some(sample => sample.phase === 'opening')).toBe(true);
   expect(samples.some(sample => sample.phase === 'closing')).toBe(true);
-  const final = (await dock.locator('.glass-selection').boundingBox())!;
+  // The 70 sampled frames can end while the trailing edge is still closing: measure once the bubble rests.
+  await expect(dock.locator('.glass-selection')).toHaveAttribute('data-phase', 'rest');
+  const final =(await dock.locator('.glass-selection').boundingBox())!;
   const target = (await dock.getByRole('button', { name: 'Bonus', exact: true }).boundingBox())!;
   expect(Math.abs(final.x - target.x)).toBeLessThan(1);
   expect(Math.abs(final.width - target.width)).toBeLessThan(1);

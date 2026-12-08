@@ -165,7 +165,7 @@ try {
   await page.keyboard.press('Escape');
   await page.reload();
   await page.getByRole('tab', { name: 'Mi mundo', exact: true }).click();
-  await page.getByText('1 países · 1 visitas confirmadas', { exact: true }).waitFor();
+  await page.getByText('1 país · 1 visita confirmada', { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.screenshot({ path: 'docs/transition/screenshots/production-world-mobile-dark-es.png', fullPage: true });
   await page.setViewportSize({ width: 1440, height: 1000 });

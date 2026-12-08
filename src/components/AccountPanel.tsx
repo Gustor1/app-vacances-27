@@ -47,7 +47,7 @@ export default function AccountPanel() {
   function connect() {
     setMenuOpen(false);
     if (!navigator.onLine) setOpened(true);
-    void cloud.signIn().catch(() => { setMessage(t('Connexion Google impossible. Réessaie.')); setOpened(true); });
+    void cloud.signIn().then(left => { if (!left) setOpened(true); }, () => { setMessage(t('Connexion Google impossible. Réessaie.')); setOpened(true); });
   }
   function attach() {
     if (!(cloud.storage instanceof AccountStorage)) return;

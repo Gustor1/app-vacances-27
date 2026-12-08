@@ -35,7 +35,7 @@ test('modifier une étape, la marquer visitée et retrouver les changements apr�
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: 'Lieu ou activité', exact: true }).fill('Arrivée à Shenzhen à 16 h');
   await dialog.getByRole('textbox', { name: 'Détails et informations', exact: true }).fill('Prendre le métro avec les bagages.');
-  await dialog.getByRole('button', { name: 'Enregistrer l’étape', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Enregistrer l’activité', exact: true }).click();
   await page.getByRole('button', { name: 'Marquer comme visité : Arrivée à Shenzhen à 16 h', exact: true }).click();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Arrivée à Shenzhen à 16 h', exact: true })).toBeVisible();
@@ -55,7 +55,7 @@ test('ajouter une ville, une journée et une étape avec son repère', async ({ 
   dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: 'Le thème de cette journée', exact: true }).fill('Palais et jardins');
   await dialog.getByRole('button', { name: 'Enregistrer la journée', exact: true }).click();
-  await page.getByRole('button', { name: 'Ajouter une étape à cette journée', exact: true }).click();
+  await page.getByRole('button', { name: 'Ajouter une activité à cette journée', exact: true }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: 'Lieu ou activité', exact: true }).fill('Cité interdite');
   await dialog.getByRole('textbox', { name: 'Nom local (facultatif)', exact: true }).fill('故宫博物院');
@@ -63,7 +63,7 @@ test('ajouter une ville, une journée et une étape avec son repère', async ({ 
   await dialog.getByText('Placer un repère sur la carte (facultatif)', { exact: true }).click();
   await dialog.getByRole('spinbutton', { name: 'Latitude', exact: true }).fill('39.9163');
   await dialog.getByRole('spinbutton', { name: 'Longitude', exact: true }).fill('116.3972');
-  await dialog.getByRole('button', { name: 'Enregistrer l’étape', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Enregistrer l’activité', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Cité interdite', exact: true })).toBeVisible();
   await expect(page.locator('.leaflet-marker-icon[title="1. Cité interdite"]')).toBeVisible();
   await page.reload();

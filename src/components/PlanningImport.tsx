@@ -3,6 +3,8 @@ import { ArrowDown, ArrowUp, Check, Download, ListChecks, Plus, Sparkles, Square
 import { Modal } from './Modal';
 import { useLocale } from '../i18n';
 import { categoryLabels, downloadText } from '../lib';
+import { localeFor } from '../locale-core';
+import CountryPicker from './CountryPicker';
 import type { TripStorage } from '../cloud/storage';
 import type { StoredState } from '../types';
 import { applyDepartureDate, correctField, draftSummary, unstructuredNotes, validateDraft } from '../planning-import/draft';
@@ -21,19 +23,26 @@ import { MAX_SOURCE_LENGTH, type DraftDay, type DraftItem, type ImportSession, t
 import './PlanningImport.css';
 import Mascot from './Mascot';
 import { ImportStepper } from './TravelInteractions';
+import { FormIssues } from './FormIssues';
+import { checkForm, clearFieldIssue, deviceTimezone, timezoneChoices, type FieldIssue } from '../form-validation';
+import { deviceCurrency } from '../money';
+import { validCurrency } from '../lib';
 
 const userEvidence = (): Provenance => ({ title: { origin: 'user', quote: '' } });
 const emptyDay = (): DraftDay => ({ title: '', date: '', items: [], evidence: userEvidence() });
 const emptyItem = (): DraftItem => ({ title: '', category: 'visit', description: '', address: '', period: '', time: '', optional: false, booked: false, kind: 'activity', coordinates: null, checkIn: '', checkOut: '', departure: '', arrival: '', toCity: '', mode: 'other', reference: '', excluded: false, evidence: userEvidence() });
+/** Real starting values (never placeholders that look filled in): the device's currency and time zone. */
+const withDefaults = (session: ImportSession): ImportSession => ({ ...session, currency: session.currency || deviceCurrency(), timezone: session.timezone || deviceTimezone() });
 const evidenceLabels: Record<string, string> = { title: 'Titre', name: 'Ville, région ou lieu de séjour', date: 'Date (facultative)', category: 'Catégorie', description: 'Détails et informations', address: 'Adresse précise', period: 'Période', time: 'Heure explicite (facultative)', optional: 'Facultatif', booked: 'Réservation confirmée', kind: 'Type', coordinates: 'Coordonnées', checkIn: 'Arrivée à l’hébergement', checkOut: 'Départ de l’hébergement', departure: 'Départ du transport', arrival: 'Arrivée du transport', toCity: 'Ville d’arrivée', mode: 'Mode de transport', reference: 'Référence de réservation', excluded: 'Exclure', source: 'Extrait source', missing: 'Information absente', conflict: 'Conflit', suggestion: 'Suggestion', user: 'Correction personnelle', external: 'Fichier IA externe — original personnel non vérifié' };
 const extractionErrors: Record<string, string> = { unavailable: 'Analyse IA indisponible : service non activé ou compte non connecté. La saisie manuelle reste disponible.', authentication: 'Connecte-toi pour analyser ce programme.', input: 'Le texte dépasse 50 000 caractères. Réduis-le avant analyse ; rien n’a été tronqué.', quota: 'Limite d’analyse atteinte. Réessaie plus tard ; ton texte est conservé.', timeout: 'L’analyse a dépassé le délai. Ton texte est conservé.', cancelled: 'Analyse annulée. Ton texte est conservé.', provider: 'Analyse impossible. Le texte est conservé.', invalid: 'Réponse IA invalide. Le texte est conservé.' };
 
 export default function PlanningImport({ storage, scope, token, onCreated, onClose }: { storage: TripStorage; scope: string; token?: string; onCreated: (state: StoredState) => void; onClose: () => void }) {
-  const { t, language } = useLocale();
+  const { t, tp, language } = useLocale();
   const [error, setError] = useState('');
+  const [countriesOpen, setCountriesOpen] = useState(false);
   const [initial] = useState(() => {
-    try { return { session: loadSession(storage, scope) || createSession(scope), failed: false }; }
-    catch { return { session: createSession(scope), failed: true }; }
+    try { return { session: withDefaults(loadSession(storage, scope) || createSession(scope)), failed: false }; }
+    catch { return { session: withDefaults(createSession(scope)), failed: true }; }
   });
   const [session, setSession] = useState(initial.session);
   const [blocked, setBlocked] = useState(initial.failed);
@@ -49,6 +58,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
   const [noteTarget, setNoteTarget] = useState('0:0');
   const [saving, setSaving] = useState(false);
   const [resetRequested, setResetRequested] = useState(false);
+  const [issues, setIssues] = useState<FieldIssue[]>([]);
   const request = useRef<{ controller: AbortController; sequence: number } | null>(null);
   const sequence = useRef(0);
   useEffect(() => () => { sequence.current++; request.current?.controller.abort(); }, []);
@@ -120,7 +130,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
     stop(); update({ ...current.current, draft: { version: 1, title: '', cities: [{ name: '', days: [emptyDay()], evidence: { name: { origin: 'user', quote: '' } } }], notes: current.current.source ? [current.current.source] : [], evidence: userEvidence() } });
   }
   function reset() {
-    stop(); setStructuredError(null); setJsonPaste(''); setShowJsonPaste(false); try { clearSession(storage, scope); update(createSession(scope)); setResetRequested(false); setBlocked(false); }
+    stop(); setStructuredError(null); setJsonPaste(''); setShowJsonPaste(false); try { clearSession(storage, scope); update(withDefaults(createSession(scope))); setResetRequested(false); setBlocked(false); }
     catch { setError(t('Effacement impossible. Le brouillon est conservé.')); }
   }
   function move(ci: number, di: number, ii: number, target: string) {
@@ -141,7 +151,10 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
     return <details><summary>{t('Provenance et points à vérifier')}</summary><dl className="planning-evidence">{Object.entries(evidence).map(([field, entry]) => <div key={field}><dt>{t(evidenceLabels[field] || 'Information')} · {t(evidenceLabels[entry.origin])}</dt><dd>{entry.path && <code>{entry.path} · </code>}{entry.quote || t('Aucun extrait source')}</dd></div>)}</dl></details>;
   }
   async function create(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); if (saving) return; setSaving(true); setError('');
+    event.preventDefault(); if (saving) return;
+    const found = checkForm(event.currentTarget, t, current.current.currency && !validCurrency(current.current.currency) ? [{ name: 'currency', message: t('Code de devise inconnu. Exemple : EUR, JPY ou USD.') }] : []);
+    setIssues(found); if (found.length) return;
+    setSaving(true); setError('');
     try { const state = await commitImport(storage, current.current); onCreated(state); }
     catch (failure) {
       try { const saved = loadSession(storage, scope); if (saved?.id === current.current.id && saved.preparedTrip) { current.current = saved; setSession(saved); } } catch { /* Keep the current text available for download. */ }
@@ -179,7 +192,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
     </details>}
     {!draft ? <>
       <label className="field">{t('Ton programme')}<textarea rows={10} autoFocus value={session.source} disabled={blocked} onChange={event => { stop(); update({ ...current.current, source: event.target.value }); }} aria-describedby="planning-source-limit"/></label>
-      <p id="planning-source-limit" className="muted small">{session.source.length.toLocaleString()} / {MAX_SOURCE_LENGTH.toLocaleString()} {t('caractères')}</p>
+      <p id="planning-source-limit" className="muted small">{session.source.length.toLocaleString(localeFor(language))} / {MAX_SOURCE_LENGTH.toLocaleString(localeFor(language))} {t('caractères')}</p>
       <label className="field">{t('Ouvrir un fichier texte ou Markdown')} · PDF / DOCX<input ref={fileInput} type="file" aria-label={t('Ouvrir un fichier texte ou Markdown')} accept={PLANNING_FILE_ACCEPT + ',.json,application/json'} disabled={blocked || busy} aria-describedby="planning-file-help" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; if (file) void openFile(file); }}/></label>
       <p id="planning-file-help" className="muted small">{t('TXT/Markdown UTF-8 : 200 Ko. PDF texte/DOCX : 10 Mo, 50 pages PDF, 50 000 caractères. Aucun OCR. Extraction locale, sans envoi du document.')}</p>
       <p className="muted small">{t('Hors ligne : ouvre Détours en ligne et attends sa préparation complète avant de partir. Les modules de lecture sont ensuite disponibles sans réseau.')}</p>
@@ -210,14 +223,14 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
         {busy && <p role="status">{t('Analyse en cours… Ton texte reste disponible sur cet appareil.')}</p>}
       </section>
       <div className="planning-examples"><span className="muted small">{t('Exemples fictifs de démonstration, sans analyse IA')}</span>{SYNTHETIC_EXAMPLES.map((example, index) => <button className="text-btn" key={index} disabled={busy || reading || blocked} onClick={() => { stop(); proposeSource(example.source, structuredClone(example.draft)); }}>{t('Charger l’exemple {count}', { count: index + 1 })}</button>)}</div>
-    </> : <form onInvalidCapture={event => { let parent=(event.target as HTMLElement).parentElement; while(parent) { if(parent instanceof HTMLDetailsElement) parent.open=true; parent=parent.parentElement; } }} onSubmit={event => void create(event)}>
+    </> : <form noValidate onInput={event => clearFieldIssue(event.target, t)} onSubmit={event => void create(event)}>
       {session.preparedTrip && <p className="notice">{t('Création préparée. Réessayer termine le même carnet sauvegardé ; les corrections sont verrouillées.')}</p>}
       <fieldset className="planning-review-fields" disabled={!!session.preparedTrip}>
-      <div className="planning-summary" role="status">{[t(summary!.days === 1 ? '{count} journée' : '{count} journées', {count:summary!.days}), t(summary!.activities + summary!.suggestions === 1 ? '{count} proposition' : '{count} propositions', {count:summary!.activities + summary!.suggestions}), t(passages.length === 1 ? '{count} passage à vérifier' : '{count} passages à vérifier', {count:passages.length})].join(' · ')}</div>
+      <div className="planning-summary" role="status">{[tp(summary!.days, '{count} journée', '{count} journées'), tp(summary!.activities + summary!.suggestions, '{count} proposition', '{count} propositions'), tp(passages.length, '{count} passage à vérifier', '{count} passages à vérifier')].join(' · ')}</div>
       {summary!.activities + summary!.suggestions === 0 && <p className="notice warning-notice">{t('Aucune activité proposée. Le texte est conservé ; ajoute les éléments manquants avant la création.')}</p>}
       {passages.length > 0 && <section className="planning-passages" aria-label={t('Passages à vérifier')}>
         <Mascot state="attention"/>
-        <p className="muted small">{t('Blocs non traités, conflits, rattachements incomplets ou champs ambigus. Les notes explicites restent accessibles plus bas.')}</p>
+        <p className="muted small">{t('Ces passages n’ont pas pu être rangés avec certitude. Vérifie-les avant de créer le carnet.')}</p>
         {passages.map((passage,index) => <details key={`${passage.kind}:${passage.target}:${index}`}>
           <summary>{t('Passage à vérifier {count}', {count:index+1})} · {t(passage.kind === 'conflict' ? 'Conflit' : passage.kind === 'assignment' ? 'Affectation ville / journée' : passage.kind === 'compact' ? 'Programme compact à vérifier' : passage.kind === 'ambiguous' ? 'Champ ambigu' : 'Bloc non traité')}</summary>
           <pre className="planning-source">{passage.quote}</pre>{passage.kind === 'compact' && <><p>{t('Plusieurs moments ou lieux semblent réunis dans un titre. Vérifie les activités : cette ligne n’a pas été découpée automatiquement.')}</p><button type="button" className="text-btn" onClick={()=>keepNote(passage.quote)}>{t('J’ai vérifié ce regroupement')}</button></>}
@@ -228,10 +241,12 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
           </div>}
         </details>)}
       </section>}
+      {passages.length > 0 && <details className="planning-more"><summary>{t('En savoir plus')}</summary><p className="muted small">{t('Par exemple : un bloc de texte non reconnu, deux informations qui se contredisent, une activité sans ville ni journée, ou un champ qui peut se lire de deux façons. Tes notes restent visibles plus bas.')}</p></details>}
       {(!draft.title.trim() || draft.cities.some(city => !city.name.trim())) && <p className="notice">{t('Le titre du voyage ou une ville n’a pas pu être identifié avec certitude. Complète les champs vides avant de créer le carnet ; aucune destination n’a été inventée.')}</p>}
       <label className="field">{t('Titre du voyage')}<input id="planning-title" required maxLength={140} value={draft.title} onChange={e => changeDraft(d => correctField(d, 'title', e.target.value))}/></label>
       {provenance(draft.evidence)}
-      <div className="form-row"><label className="field">{t('Devise de référence')}<input required maxLength={3} placeholder="EUR" value={session.currency} onChange={e => update({ ...current.current, currency: e.target.value.toUpperCase() })}/></label><label className="field">{t('Fuseau du voyage')}<input required placeholder="Europe/Paris" value={session.timezone} onChange={e => update({ ...current.current, timezone: e.target.value })}/></label></div>
+      <div className="form-row"><label className="field">{t('Devise de référence')}<input name="currency" required maxLength={3} list="planning-currencies" autoComplete="off" spellCheck={false} value={session.currency} onChange={e => update({ ...current.current, currency: e.target.value.toUpperCase() })}/><datalist id="planning-currencies">{Intl.supportedValuesOf('currency').map(code => <option key={code} value={code}/>)}</datalist></label><label className="field">{t('Fuseau du voyage')}<input name="timezone" required data-validate="timezone" list="planning-timezones" autoComplete="off" spellCheck={false} value={session.timezone} onChange={e => update({ ...current.current, timezone: e.target.value })}/><datalist id="planning-timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label></div>
+      <details className="planning-countries" onToggle={event => setCountriesOpen(event.currentTarget.open)}><summary>{t('Pays du voyage (facultatif)')}{session.countries?.length ? ' · ' + session.countries.length : ''}</summary>{countriesOpen && <CountryPicker selected={session.countries || []} onChange={countries => update({ ...current.current, countries })}/>}</details>
       <div className="planning-actions"><label className="field">{t('Date de départ (facultative)')}<input type="date" value={session.departureDate} onChange={e => update({ ...current.current, departureDate: e.target.value })}/></label><button type="button" className="btn btn-secondary" disabled={!session.departureDate} onClick={() => { try { changeDraft(d => applyDepartureDate(d, session.departureDate)); } catch { setError(t('Date de départ invalide.')); } }}>{t('Dater les journées sans date')}</button></div>
       {draft.cities.map((city, ci) => <section className="planning-city" key={ci}>
         <label className="field">{t('Ville, région ou lieu de séjour')}<input id={`planning-city-${ci}`} required maxLength={100} value={city.name} onChange={e => changeDraft(d => { d.cities[ci] = correctField(d.cities[ci], 'name', e.target.value); return d; })}/></label>
@@ -270,6 +285,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
       <details><summary>{t('Bilan détaillé')}</summary><div className="planning-summary" role="status">{summary && [t('Journées : {count}',{count:summary.days}), t('Activités : {count}',{count:summary.activities}), t('Suggestions : {count}',{count:summary.suggestions}), t('Notes : {count}',{count:summary.unstructured}), t('Informations absentes : {count}',{count:summary.missing}), t('Conflits : {count}',{count:summary.conflicts}), t('Lieux à préciser : {count}',{count:summary.unknownPlaces})].join(' · ')}</div></details>
       <label className="checkbox-label"><input type="checkbox" checked={session.keepSource} onChange={e => update({ ...current.current, keepSource: e.target.checked })}/>{t(session.structuredSource ? 'Conserver le fichier IA externe dans le carnet après création' : 'Conserver le texte original dans le carnet après création')}</label>
       </fieldset>
+      <FormIssues issues={issues}/>
       <div className="planning-actions"><button className="btn btn-primary" disabled={saving || busy || blocked}><Check size={16}/>{t(session.committedId ? 'Ouvrir le carnet créé' : 'Créer et ouvrir le carnet')}</button><button type="button" className="btn btn-secondary" onClick={() => setResetRequested(true)}><Trash2 size={16}/>{t('Effacer et recommencer')}</button></div>
     </form>}
     <div className="planning-actions"><button type="button" className="text-btn" onClick={() => downloadText(session.source, session.structuredSource ? 'mon-voyage.detours.json' : 'detours-programme.txt')}><Download size={16}/>{t('Télécharger le texte source')}</button>{!draft && <button type="button" className="text-btn" onClick={() => setResetRequested(true)}><Trash2 size={16}/>{t('Effacer le brouillon')}</button>}</div>

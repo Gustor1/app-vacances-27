@@ -1,0 +1,1027 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 5391617..a633440 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -14,7 +14,7 @@ import { checkForm, clearFieldIssue, timezoneChoices, type FieldIssue } from './
+ import { focusHeading, parseRoute, requestHeadingFocus, syncTripRoute } from './route';
+ import { lazy, Suspense, useEffect, useState } from 'react';
+ import type { ComponentProps, FormEvent, ReactNode } from 'react';
+-import { ArrowDown, ArrowRight, ArrowUp, BookOpen, CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Compass, Copy, Download, ExternalLink, Heart, Map as MapIcon, MapPin, Menu, Pencil, Plus, Search, Sparkles, TrainFront, Trash2, Utensils, X, Hotel, ShoppingBag, Footprints, Camera, Bookmark, Navigation } from 'lucide-react';
++import { ArrowDown, ArrowRight, ArrowUp, BookOpen, CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, ClipboardList, Compass, Copy, Download, ExternalLink, Heart, Map as MapIcon, MapPin, Menu, Pencil, Plus, Search, Sparkles, TrainFront, Trash2, Utensils, X, Hotel, ShoppingBag, Footprints, Camera, Bookmark, Navigation } from 'lucide-react';
+ import { useLocale } from './i18n';
+ import PreferencesButton from './components/Preferences';
+ import GlassSelection from './components/GlassSelection';
+@@ -28,7 +28,8 @@ import { dateInTimezone } from './time';
+ import { mergeChanges } from './persistence';
+ import { archive } from './journeys';
+ import type { Bonus, Category, City, Day, Step, View, StoredState, TravelDocument } from './types';
+-import { amapLink, categoryLabels, safeExternalUrl, downloadText, isValidDate, normalizeSearch, toggleValue, uid } from './lib';
++import { amapLink, categoryLabels, citySubtitle, safeExternalUrl, downloadText, isValidDate, normalizeSearch, toggleValue, uid } from './lib';
++import { upperFirst } from './locale-utils';
+ import TripMap from './components/TripMap';
+ import MapActions from './components/MapActions';
+ import DayPreparationPanel from './components/DayPreparation';
+@@ -66,7 +67,7 @@ function SourceDocument(props: ComponentProps<typeof LazySourceDocument>) {
+ }
+ 
+ export default function App({ seed, onHome, onImport, externalError, accountControl, readOnly = false, allowedFields, collaborationControl }: { externalError?: string; seed: StoredState; onHome: () => void; onImport: (file: File) => Promise<void>; accountControl?: ReactNode; readOnly?: boolean; allowedFields?: string[]; collaborationControl?: ReactNode | ((local: { saving: boolean; storageError: string }) => ReactNode) }) {
+-  const { t, dateLocale } = useLocale();
++  const { t, tp, dateLocale } = useLocale();
+   const { provider } = useMapPreferences();
+   const { state, setState, replaceState, storageError, corruptRaw, recovery, syncMessage, setSyncMessage, saving, applyAssistant, undoStepOrder } = useTravelState(seed, readOnly);
+   const [navigation] = useState(()=>initialNavigation(state));
+@@ -208,7 +209,7 @@ export default function App({ seed, onHome, onImport, externalError, accountCont
+     const lat=String(form.get('lat')||''),lng=String(form.get('lng')||'');
+     if (formInvalid(event.currentTarget, coordinatePair(lat, lng))) return;
+     const coordinates: [number,number]|undefined=lat&&lng ? [Number(lat),Number(lng)] : undefined;
+-    const next: City = { id: existing?.id || uid('city'), name: String(form.get('name')).trim(), chineseName: String(form.get('chineseName')).trim(), subtitle: String(form.get('subtitle')).trim() || 'Une nouvelle étape à imaginer', color: existing?.color || '#547764', image: existing?.image || journey.cover, mapProvider: existing?.mapProvider, timezone: String(form.get('timezone') || '').trim() || undefined, coordinates, days: existing?.days || [], notes: String(form.get('notes') || '').split('\n').map(x => x.trim()).filter(Boolean), ...(String(form.get('nights')||'') ? { nights: Number(form.get('nights')) } : {}) };
++    const next: City = { id: existing?.id || uid('city'), name: String(form.get('name')).trim(), chineseName: String(form.get('chineseName')).trim(), subtitle: String(form.get('subtitle')).trim(), color: existing?.color || '#547764', image: existing?.image || journey.cover, mapProvider: existing?.mapProvider, timezone: String(form.get('timezone') || '').trim() || undefined, coordinates, days: existing?.days || [], notes: String(form.get('notes') || '').split('\n').map(x => x.trim()).filter(Boolean), ...(String(form.get('nights')||'') ? { nights: Number(form.get('nights')) } : {}) };
+     const position=Number(form.get('position'));
+     const saved = setState(s=>{const cities=s.cities.filter(c=>c.id!==next.id);const latest=s.cities.find(c=>c.id===next.id);cities.splice(Math.min(position,cities.length),0,latest && existing ? mergeChanges(existing,next,latest) : next);return {...s,cities};});
+     if (!saved) { notSaved(); return; }
+@@ -249,20 +250,20 @@ export default function App({ seed, onHome, onImport, externalError, accountCont
+       <button className="journey-switch journey-back" disabled={saving} onClick={() => { if (storageError) exportData(); onHome(); }} aria-label={t("Mes voyages")}><span className="journey-flag">{isChina ? "中" : <Compass size={20}/>}</span><div><strong>{journey.title}</strong><span>{t("Mes voyages")}</span></div><ChevronLeft size={15}/></button>
+       <p className="nav-caption">{t("MON VOYAGE")}</p>
+       <nav className="glass-selection-group" aria-label={t("Navigation principale")}><GlassSelection selection={view}/>{navItems.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-item ${view === id ? 'active' : ''}`} aria-current={view === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={19} strokeWidth={1.7}/><span>{t(label)}</span>{id === 'bonus' && <small>{state.favorites.length || '♡'}</small>}{view === id && <span className="nav-dot"/>}</button>)}</nav>
+-      <div className="sidebar-route"><div className="sidebar-route-title"><span>{t("LE FIL DU VOYAGE")}</span><span>{state.cities.length} {t("étapes")}</span></div>{state.cities.map((c, index) => <button key={c.id} className={`route-stop ${c.id === city.id ? 'selected' : ''}`} onClick={() => { chooseCity(c); navigate('planning'); }}><span className="route-dot"/><span>{c.name}</span><small>{c.days.length ? t('{count} j', { count: c.days.length }) : t('à venir')}</small>{index === state.cities.length - 1 && <span className="sr-only">{t("Dernière étape")}</span>}</button>)}<EditButton className="route-add" onClick={() => { setModal({ type: 'city' }); setMobileMenu(false); }}><Plus size={14}/> {t("Ajouter une ville")}</EditButton></div>
++      <div className="sidebar-route"><div className="sidebar-route-title"><span>{t("LE FIL DU VOYAGE")}</span><span>{tp(state.cities.length, '{count} étape', '{count} étapes')}</span></div>{state.cities.map((c, index) => <button key={c.id} className={`route-stop ${c.id === city.id ? 'selected' : ''}`} onClick={() => { chooseCity(c); navigate('planning'); }}><span className="route-dot"/><span>{c.name}</span><small>{c.days.length ? t('{count} j', { count: c.days.length }) : t('à venir')}</small>{index === state.cities.length - 1 && <span className="sr-only">{t("Dernière étape")}</span>}</button>)}<EditButton className="route-add" onClick={() => { setModal({ type: 'city' }); setMobileMenu(false); }}><Plus size={14}/> {t("Ajouter une ville")}</EditButton></div>
+       <div className="sidebar-bottom"><div className="mini-note"><span>{isChina ? "慢慢来" : <Compass size={22}/>}</span><p>{t("Prendre le temps.")}<br/>{t("Garder l’envie de découvrir.")}</p><Sparkles size={17}/></div><div className="local-status" data-save-pending={saving} data-save-error={!!storageError}><span className={`status-dot ${storageError ? 'warning' : ''}`}/>{storageError ? t('Export conseillé') : saving ? t('Enregistrement…') : t('Carnet sauvegardé sur cet appareil')}</div></div>
+     </aside>
+     <div className="workspace" inert={!!modal || mobileMenu}>
+-      <header className="topbar"><div className="breadcrumb"><button className="icon-btn mobile-only" aria-label={t("Ouvrir le menu")} aria-expanded={mobileMenu} aria-controls="sidebar" onClick={() => setMobileMenu(true)}><Menu size={21}/></button><span>{t("Mon carnet de voyage")}</span><ChevronRight size={14}/><strong>{journey.title}</strong></div><div className="topbar-actions"><label className="search-box"><Search size={17}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder={t("Retrouver un lieu, une envie…")} aria-label={t("Rechercher dans le carnet")}/>{query && <button onClick={() => setQuery('')} aria-label={t("Effacer la recherche")}><X size={14}/></button>}<span className="search-shortcut">⌕</span></label><button className="icon-btn help-btn" onClick={() => navigate('notebook')} aria-label={t("Informations pratiques")}><CircleHelp size={20}/></button><PreferencesButton/>{accountControl}</div></header>
++      <header className="topbar"><div className="breadcrumb"><button className="icon-btn mobile-only" aria-label={t("Ouvrir le menu")} aria-expanded={mobileMenu} aria-controls="sidebar" onClick={() => setMobileMenu(true)}><Menu size={21}/></button><span>{t("Mon carnet de voyage")}</span><ChevronRight size={14}/><strong>{journey.title}</strong></div><div className="topbar-actions"><label className="search-box"><Search size={17}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder={t("Retrouver un lieu, une envie…")} aria-label={t("Rechercher dans le carnet")}/>{query && <button onClick={() => setQuery('')} aria-label={t("Effacer la recherche")}><X size={14}/></button>}<span className="search-shortcut">⌕</span></label><button className="icon-btn help-btn" onClick={() => navigate('notebook')} aria-label={t("Ouvrir mon carnet pratique")}><BookOpen size={20}/></button><PreferencesButton/>{accountControl}</div></header>
+       <main id="main"><TimingReminder trip={state} instant={timingInstant} onOpen={navigate}/>{!day && <Souvenirs state={state}/>}{typeof collaborationControl === "function" ? collaborationControl({saving,storageError}) : collaborationControl}{externalError && <div className="notice warning-notice" role="alert">{externalError}</div>}
+         <div className="assistant-entry"><button type="button" className="btn btn-secondary now-shortcut" hidden={view === 'now'} onClick={() => navigate('now')}>{t('Voir Maintenant')}</button><GuidedAssistant state={state} saving={saving} onCommit={applyAssistant} onNavigate={(cid,did)=>{setCityId(cid);setDayId(did);navigate('planning');}}/></div>
+         {storageError && <div className="notice warning-notice" role="alert">{t(storageError)}<div className="recovery-actions"><button className="text-btn" onClick={corruptRaw ? exportOriginal : exportData}>{corruptRaw ? t('Télécharger le fichier original') : t('Exporter le carnet actuel')}</button>{recovery?.readable && <EditButton className="text-btn" onClick={()=>setModal({type:'confirm',title:t('Restaurer la copie précédente ?'),description:t('Cette copie automatique date du {date}. Elle remplacera le carnet actuel.', {date:new Date(recovery.savedAt).toLocaleString(dateLocale)}),action:()=>{replaceState(recoveryState(recovery.raw));setModal(null);setToast(t('Copie précédente restaurée.'));}})}>{t("Restaurer la copie précédente")}</EditButton>}</div></div>}
+         {!isOnline && <div className="notice" role="status">{t("Tu es hors ligne. Ton planning et le fond général de la carte restent accessibles ; les cartes de rues et les liens externes nécessitent Internet.")}</div>}
+-        {normalized ? <section className="search-results"><div className="section-header"><div><p className="eyebrow">{t("DANS TON CARNET")}</p><h1 tabIndex={-1}>{t('À la recherche de « {query} »', { query })}</h1></div><button className="btn btn-secondary" onClick={() => setQuery('')}><X size={16}/> {t("Fermer")}</button></div><p className="muted">{t('{count} résultats affichés', { count: searchResults.length + searchBonus.length })}</p>{searchResults.map(result => <button className="search-result" key={result.step.id} onClick={() => { chooseCity(result.city); setDayId(result.day.id); setSelectedStepId(result.step.id); navigate('planning'); }}><MapPin size={20}/><div><strong>{result.step.title}</strong><span>{result.city.name} · {result.day.title}</span></div><ArrowRight size={17}/></button>)}{searchBonus.map(b => <button className="search-result" key={b.id} onClick={() => { const c = state.cities.find(c => c.id === b.cityId); if (c) chooseCity(c); navigate('bonus'); setModal({ type: 'bonus', bonus: b }); }}><Sparkles size={20}/><div><strong>{b.title}</strong><span>{t("Bonus ·")} {state.cities.find(c => c.id === b.cityId)?.name}</span></div><ArrowRight size={17}/></button>)}{!searchResults.length && !searchBonus.length && <div className="empty-state"><Search/><h3>{t("Aucun détour de ce nom")}</h3><p>{t("Essaie un autre lieu, un plat ou un nom chinois.")}</p></div>}</section> : <>
+-        <section className="page-intro"><div><h1 tabIndex={-1}>{t(view === 'planning' ? 'Mon planning' : view === 'overview' ? 'Vue d’ensemble' : view === 'practical' ? 'Mes outils sur place' : view === 'map' ? 'La carte du voyage' : view === 'bonus' ? 'Mes envies & bonus' : view === 'transport' ? 'Mes transports' : 'Mon carnet pratique')}</h1></div><div className="intro-actions">{shortcut && <button className="btn btn-secondary daily-shortcut" onClick={jumpToNext}><Navigation size={16}/>{t(todayStop ? 'Aujourd’hui' : 'Reprendre')}</button>}<button className="btn btn-secondary export-button" onClick={exportData}><Download size={16}/> {t("Exporter le carnet")}</button></div></section>
+-        {view === 'planning' && <details className="notebook-cover"><summary><h2>{journey.title}</h2><span>{t('Voir la couverture')}</span></summary><section className={`hero ${isChina ? "" : "custom-hero"}`}><div className="hero-art" style={isChina ? undefined : { backgroundImage: `url(${JSON.stringify(journey.cover)})` }}/><div className="hero-copy"><span className="hero-pill"><span/> {isChina ? t("MON ÉCHAPPÉE EN ASIE") : journey.destinations || t("MON PROCHAIN DÉTOUR")}</span><h2>{isChina && journey.title === "Chine 2027" ? t("Cap sur la Chine") : journey.title}{isChina && <span>中国之旅</span>}</h2><p>{journey.description || t("Un voyage à imaginer, à ton rythme.")}</p><div className="hero-stats"><span><MapPin size={16}/>{state.cities.length} {t("villes & étapes")}</span><i/><span><CalendarDays size={16}/>{totalDays} {t("journées préparées")}</span>{(state.departureDate || isChina) && <><i/><span>{state.departureDate ? state.departureDate.slice(0,4) : "2027"}</span></>}</div></div><div className="hero-stamp"><Compass size={24} strokeWidth={1}/><span>{t("UN VOYAGE")}<br/>{t("À MON RYTHME")}</span></div><span className="hero-caption">{isChina ? t("L’esprit des paysages de Guilin · illustration") : t("Les beaux détours commencent ici.")}</span></section></details>}
++        {normalized ? <section className="search-results"><div className="section-header"><div><p className="eyebrow">{t("DANS TON CARNET")}</p><h1 tabIndex={-1}>{t('À la recherche de « {query} »', { query })}</h1></div><button className="btn btn-secondary" onClick={() => setQuery('')}><X size={16}/> {t("Fermer")}</button></div><p className="muted">{tp(searchResults.length + searchBonus.length, '{count} résultat affiché', '{count} résultats affichés')}</p>{searchResults.map(result => <button className="search-result" key={result.step.id} onClick={() => { chooseCity(result.city); setDayId(result.day.id); setSelectedStepId(result.step.id); navigate('planning'); }}><MapPin size={20}/><div><strong>{result.step.title}</strong><span>{result.city.name} · {result.day.title}</span></div><ArrowRight size={17}/></button>)}{searchBonus.map(b => <button className="search-result" key={b.id} onClick={() => { const c = state.cities.find(c => c.id === b.cityId); if (c) chooseCity(c); navigate('bonus'); setModal({ type: 'bonus', bonus: b }); }}><Sparkles size={20}/><div><strong>{b.title}</strong><span>{t("Bonus ·")} {state.cities.find(c => c.id === b.cityId)?.name}</span></div><ArrowRight size={17}/></button>)}{!searchResults.length && !searchBonus.length && <div className="empty-state"><Search/><h3>{t("Aucun détour de ce nom")}</h3><p>{t("Essaie un autre lieu, un plat ou un nom chinois.")}</p></div>}</section> : <>
++        <section className="page-intro"><div><h1 tabIndex={-1}>{t(navItems.find(item => item.id === view)?.label ?? 'Mon carnet pratique')}</h1></div><div className="intro-actions">{shortcut && <button className="btn btn-secondary daily-shortcut" onClick={jumpToNext}><Navigation size={16}/>{t(todayStop ? 'Aujourd’hui' : 'Reprendre')}</button>}<button className="btn btn-secondary export-button" onClick={exportData}><Download size={16}/> {t("Exporter le carnet")}</button></div></section>
++        {view === 'planning' && <details className="notebook-cover"><summary><h2>{journey.title}</h2><span>{t('Voir la couverture')}</span></summary><section className={`hero ${isChina ? "" : "custom-hero"}`}><div className="hero-art" style={isChina ? undefined : { backgroundImage: `url(${JSON.stringify(journey.cover)})` }}/><div className="hero-copy"><span className="hero-pill"><span/> {isChina ? t("MON ÉCHAPPÉE EN ASIE") : journey.destinations || t("MON PROCHAIN DÉTOUR")}</span><h2>{isChina && journey.title === "Chine 2027" ? t("Cap sur la Chine") : journey.title}{isChina && <span>中国之旅</span>}</h2><p>{journey.description || t("Un voyage à imaginer, à ton rythme.")}</p><div className="hero-stats"><span><MapPin size={16}/>{tp(state.cities.length, '{count} étape', '{count} étapes')}</span><i/><span><CalendarDays size={16}/>{tp(totalDays, '{count} journée préparée', '{count} journées préparées')}</span>{(state.departureDate || isChina) && <><i/><span>{state.departureDate ? state.departureDate.slice(0,4) : "2027"}</span></>}</div></div><div className="hero-stamp"><Compass size={24} strokeWidth={1}/><span>{t("UN VOYAGE")}<br/>{t("À MON RYTHME")}</span></div><span className="hero-caption">{isChina ? t("L’esprit des paysages de Guilin · illustration") : t("Les beaux détours commencent ici.")}</span></section></details>}
+         {(view === 'planning' || view === 'bonus' || view === 'map') && <section className="cities-section"><div className="section-label"><h2>{t("Les étapes du voyage")}</h2><span>{t("Un itinéraire qui grandit avec tes envies")}</span></div><div className="city-tabs" aria-label={t("Choisir une ville")}>{state.cities.map((c, index) => <button key={c.id} onClick={() => chooseCity(c)} className={`city-tab ${c.id === city.id ? 'active' : ''}`} aria-pressed={c.id === city.id}><span className="city-tab-number">{String(index + 1).padStart(2, '0')}</span><div><strong>{c.name}</strong><small>{c.days.length ? `${t(c.days.length === 1 ? '{count} jour' : '{count} jours', { count: c.days.length })}${c.nights !== undefined ? ` · ${t(c.nights === 1 ? '{count} nuit' : '{count} nuits', { count: c.nights })}` : t(' · excursion')}` : t('À compléter')}</small></div>{c.id === city.id && <span className="city-active-dot"/>}</button>)}<EditButton className="city-add" onClick={() => setModal({ type: 'city' })} aria-label={t("Ajouter une ville")}><Plus size={20}/></EditButton></div></section>}
+-        {view === 'planning' && state.cities.length > 0 && <section className="planning-section"><div className="city-heading"><div><div className="eyebrow">{t("ÉTAPE")} {String(state.cities.findIndex(c => c.id === city.id) + 1).padStart(2, '0')} <span className="heading-rule"/></div><h2>{city.name}<span>{city.chineseName}</span><EditButton className="icon-btn" aria-label={t('Modifier {name}', { name: city.name })} onClick={() => setModal({ type: 'city', city })}><Pencil size={15}/></EditButton></h2><p>{city.subtitle}</p></div><span className="progress-chip"><CheckCheck size={15}/>{doneCount} / {citySteps.length} {t("étapes vécues")}</span></div><div className="planning-grid"><div className="planning-main"><div className="day-tabs" aria-label={t("Choisir une journée")}>{city.days.map((d, index) => <button key={d.id} className={d.id === day?.id ? 'active' : ''} aria-pressed={d.id === day?.id} onClick={() => { setDayId(d.id); setSelectedStepId(''); }}><CalendarDays size={15}/> {t("Jour {count}", { count: index + 1 })}</button>)}<EditButton className="add-day" aria-label={t("Ajouter un jour")} onClick={() => setModal({ type: 'day' })}><Plus size={15}/><span>{t("Ajouter un jour")}</span></EditButton></div>{day ? <div className="day-panel panel"><div className="day-heading"><div><p className="eyebrow">{t("JOUR")} {String(dayIndex + 1).padStart(2, '0')} <span>· {plannedSteps.length} {t("étapes")}</span></p><h3>{day.title}</h3>{day.date && <p className="day-date">{new Date(day.date+'T12:00:00Z').toLocaleDateString(dateLocale,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}</p>}</div><div className="inline-actions"><EditButton className="icon-btn" aria-label={t("Modifier le titre de la journée")} onClick={() => setModal({ type: 'day', day })}><Pencil size={15}/></EditButton><EditButton className="icon-btn" aria-label={t("Supprimer cette journée")} onClick={() => setModal({ type: 'confirm', title: t('Supprimer cette journée ?'), description: t('« {name} » et ses {count} étapes seront retirées du planning.', { name: day.title, count: day.steps.length }), action: () => { changeCity({ ...city, days: city.days.filter(d => d.id !== day.id) }); setModal(null); } })}><Trash2 size={15}/></EditButton></div></div><DayPreparationPanel key={day.id} day={day} bookings={state.bookings} onSave={(base,preparation,guard)=>setState(s=>({...s,cities:s.cities.map(c=>({...c,days:c.days.map(d=>d.id===base.id?guard&&JSON.stringify(d)!==JSON.stringify(base)?d:{...d,preparation:mergeChanges(base.preparation||{},preparation,d.preparation||{})}:d)}))}))}/><Souvenirs state={state} day={day}/><div className="timeline">{plannedSteps.map((step, index) => { const Icon = categoryIcons[step.category]; const done = state.done.includes(step.id); const placeKnown=!!(step.chineseName||step.address||step.amapUrl||step.coordinates||(!['hotel','transport'].includes(step.category)&&!/^déjeuner$|^dîner|^pause$/i.test(step.title))); return <article id={`step-${step.id}`} key={step.id} className={`step-card ${selectedStepId === step.id ? 'highlighted' : ''} ${done ? 'is-done' : ''}`}><div className="timeline-rail"><EditButton category="preparation" aria-label={t(done ? 'Marquer à faire : {name}' : 'Marquer comme visité : {name}', { name: step.title })} aria-pressed={done} className={`step-check ${done ? 'checked' : ''}`} onClick={() => toggleDone(step.id)}>{done ? <Check size={15}/> : index + 1}</EditButton><span/></div><div className="step-content"><div className="step-meta"><span className={`category category-${step.category}`}><Icon size={12}/>{t(categoryLabels[step.category])}</span>{step.period && <span>{step.period}</span>}{step.optional && <span className="optional-tag">{t("Facultatif")}</span>}{step.booking && <span className="booking-tag">{state.bookings.includes(step.id) ? <Check size={11}/> : <Bookmark size={11}/>} {state.bookings.includes(step.id) ? t('Réservé') : t('À réserver')}</span>}</div><h4>{step.title}</h4>{step.chineseName && <p className="chinese-name">{step.chineseName}<button className="copy-btn" aria-label={t('Copier {name}', { name: step.chineseName })} onClick={() => copy(step.chineseName!)}><Copy size={11}/></button></p>}<p className="step-description">{step.description}</p><PlaceEnrichment step={step} city={city} onSave={(base,place)=>setState(s=>({...s,cities:s.cities.map(c=>({...c,days:c.days.map(d=>({...d,steps:d.steps.map(item=>item.id===base.id?{...item,place:mergeChanges(base.place,place,item.place)}:item)}))}))}))}/>{placeKnown ? <MapActions city={city} place={placeStep(step)} next={plannedSteps[index + 1] ? placeStep(plannedSteps[index + 1]) : undefined}/> : <EditButton className="text-btn address-missing" onClick={()=>setModal({type:'step',step,day})}>{t("Adresse à compléter")}</EditButton>}<div className="step-bottom"><div className="step-actions"><EditButton className="icon-btn" aria-label={t('Monter {name}', { name: step.title })} disabled={!!day.preparation?.activeAlternativeId || index === 0} onClick={() => moveStep(step, -1)}><ArrowUp size={13}/></EditButton><EditButton className="icon-btn" aria-label={t('Descendre {name}', { name: step.title })} disabled={!!day.preparation?.activeAlternativeId || index === plannedSteps.length - 1} onClick={() => moveStep(step, 1)}><ArrowDown size={13}/></EditButton><EditButton className="icon-btn" aria-label={t('Modifier {name}', { name: step.title })} onClick={() => setModal({ type: 'step', step, day })}><Pencil size={13}/></EditButton><EditButton className="icon-btn" aria-label={t('Supprimer {name}', { name: step.title })} onClick={() => setModal({ type: 'confirm', title: t('Retirer cette étape ?'), description: t('« {name} » sera retiré de cette journée.', { name: step.title }), action: () => { changeDay({ ...day, steps: day.steps.filter(s => s.id !== step.id) }); setModal(null); } })}><Trash2 size={13}/></EditButton></div></div></div></article>; })}</div>{!day.steps.length && <div className="empty-state"><MapPin/><h3>{t("Une journée à imaginer")}</h3><p>{t("Ajoute ta première visite ou pioche dans tes bonus.")}</p></div>}<EditButton className="add-step" onClick={() => setModal({ type: 'step', day })}><Plus size={16}/> {t("Ajouter une étape à cette journée")}</EditButton><div className="day-footer"><span>{t("Pas d’horaires imposés. Profite à ton rythme.")}</span><div className="inline-actions"><button className="icon-btn" disabled={dayIndex === 0} aria-label={t("Jour précédent")} onClick={() => setDayId(city.days[dayIndex - 1].id)}><ChevronLeft size={17}/></button><button className="icon-btn" disabled={dayIndex === city.days.length - 1} aria-label={t("Jour suivant")} onClick={() => setDayId(city.days[dayIndex + 1].id)}><ChevronRight size={17}/></button></div></div></div> : <div className="panel empty-state city-empty"><Compass size={40}/><h3>{t('{city}, la suite de l’aventure', { city: city.name })}</h3><p>{t("Cette ville est prévue dans le voyage.")}<br/>{t("Son programme attend encore tes prochaines idées.")}</p><EditButton className="btn btn-primary" onClick={() => setModal({ type: 'day' })}><Plus size={16}/> {t("Créer ma première journée")}</EditButton></div>}</div><aside className="planning-aside"><div className="panel map-panel"><div className="panel-heading"><h3><MapPin size={16}/> {t("Les repères du jour")}</h3><button className="text-btn" onClick={() => { setView('map'); setMapOverview(false); }}>{t("Agrandir")} <ArrowUp size={12} className="rotate-arrow"/></button></div><div className="mini-map"><TripMap cities={state.cities} city={city} steps={plannedSteps} selectedStepId={selectedStepId} onSelectStep={id => { setSelectedStepId(id); document.getElementById(`step-${id}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }}/></div></div><div className="remember-card"><div className="remember-heading"><span><Bookmark size={16}/></span><h3>{t("Le petit pense-bête")}</h3></div>{city.notes.length ? city.notes.map((note, index) => <p key={index}>{note}</p>) : <p>{t("Les détails de cette étape restent à préciser. Garde tes idées dans la note ci-dessous.")}</p>}<label className="sr-only" htmlFor="city-note">{t('Ma note pour {city}', { city: city.name })}</label><EditTextarea category="notes" id="city-note" value={state.notes[city.id] || ''} onChange={e => setState(s => ({ ...s, notes: { ...s.notes, [city.id]: e.target.value } }))} placeholder={t("Une idée, une adresse, un rappel…")} rows={2}/><span className="note-saved"><Check size={11}/> {t(allowedFields ? "Note du carnet · sauvegarde automatique" : "Note personnelle · sauvegarde locale")}</span></div><div className="bonus-teaser"><div className="teaser-icon"><Sparkles size={20}/></div><h3>{t("Et s’il reste un peu de temps ?")}</h3><p>{cityBonus.length ? t('{count} idées de restaurants, balades et jolis détours t’attendent à {city}.', { count: cityBonus.length, city: city.name }) : t('De nouvelles envies viendront bientôt compléter cette étape.')}</p><button onClick={() => navigate('bonus')} className="text-btn">{t("Explorer les bonus")} <ArrowRight size={14}/></button></div></aside></div></section>}
++        {view === 'planning' && state.cities.length > 0 && <section className="planning-section"><div className="city-heading"><div><div className="eyebrow">{t("ÉTAPE")} {String(state.cities.findIndex(c => c.id === city.id) + 1).padStart(2, '0')} <span className="heading-rule"/></div><h2>{city.name}<span>{city.chineseName}</span><EditButton className="icon-btn" aria-label={t('Modifier {name}', { name: city.name })} onClick={() => setModal({ type: 'city', city })}><Pencil size={15}/></EditButton></h2><p>{citySubtitle(city) || t('Une nouvelle étape à imaginer')}</p></div><span className="progress-chip"><CheckCheck size={15}/>{tp(citySteps.length, '{done} / {count} activité vécue', '{done} / {count} activités vécues', { done: doneCount })}</span></div><div className="planning-grid"><div className="planning-main"><div className="day-tabs" aria-label={t("Choisir une journée")}>{city.days.map((d, index) => <button key={d.id} className={d.id === day?.id ? 'active' : ''} aria-pressed={d.id === day?.id} onClick={() => { setDayId(d.id); setSelectedStepId(''); }}><CalendarDays size={15}/> {t("Jour {count}", { count: index + 1 })}</button>)}<EditButton className="add-day" aria-label={t("Ajouter un jour")} onClick={() => setModal({ type: 'day' })}><Plus size={15}/><span>{t("Ajouter un jour")}</span></EditButton></div>{day ? <div className="day-panel panel"><div className="day-heading"><div><p className="eyebrow">{t("JOUR")} {String(dayIndex + 1).padStart(2, '0')} <span>· {tp(plannedSteps.length, '{count} activité', '{count} activités')}</span></p><h3>{day.title}</h3>{day.date && <p className="day-date">{upperFirst(new Date(day.date+'T12:00:00Z').toLocaleDateString(dateLocale,{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}), dateLocale)}</p>}</div><div className="inline-actions"><EditButton className="icon-btn" aria-label={t("Modifier le titre de la journée")} onClick={() => setModal({ type: 'day', day })}><Pencil size={15}/></EditButton><EditButton className="icon-btn" aria-label={t("Supprimer cette journée")} onClick={() => setModal({ type: 'confirm', title: t('Supprimer cette journée ?'), description: (day.steps.length ? tp(day.steps.length, 'La journée « {name} » et son activité seront retirées du planning.', 'La journée « {name} » et ses {count} activités seront retirées du planning.', { name: day.title }) : t('La journée « {name} » sera retirée du planning.', { name: day.title })), action: () => { changeCity({ ...city, days: city.days.filter(d => d.id !== day.id) }); setModal(null); } })}><Trash2 size={15}/></EditButton></div></div><DayPreparationPanel key={day.id} day={day} bookings={state.bookings} onSave={(base,preparation,guard)=>setState(s=>({...s,cities:s.cities.map(c=>({...c,days:c.days.map(d=>d.id===base.id?guard&&JSON.stringify(d)!==JSON.stringify(base)?d:{...d,preparation:mergeChanges(base.preparation||{},preparation,d.preparation||{})}:d)}))}))}/><Souvenirs state={state} day={day}/><div className="timeline">{plannedSteps.map((step, index) => { const Icon = categoryIcons[step.category]; const done = state.done.includes(step.id); const placeKnown=!!(step.chineseName||step.address||step.amapUrl||step.coordinates||(!['hotel','transport'].includes(step.category)&&!/^déjeuner$|^dîner|^pause$/i.test(step.title))); return <article id={`step-${step.id}`} key={step.id} className={`step-card ${selectedStepId === step.id ? 'highlighted' : ''} ${done ? 'is-done' : ''}`}><div className="timeline-rail"><EditButton category="preparation" aria-label={t(done ? 'Marquer à faire : {name}' : 'Marquer comme visité : {name}', { name: step.title })} aria-pressed={done} className={`step-check ${done ? 'checked' : ''}`} onClick={() => toggleDone(step.id)}>{done ? <Check size={15}/> : index + 1}</EditButton><span/></div><div className="step-content"><div className="step-meta"><span className={`category category-${step.category}`}><Icon size={12}/>{t(categoryLabels[step.category])}</span>{step.period && <span>{step.period}</span>}{step.optional && <span className="optional-tag">{t("Facultatif")}</span>}{step.booking && <span className="booking-tag">{state.bookings.includes(step.id) ? <Check size={11}/> : <Bookmark size={11}/>} {state.bookings.includes(step.id) ? t('Réservé') : t('À réserver')}</span>}</div><h4>{step.title}</h4>{step.chineseName && <p className="chinese-name">{step.chineseName}<button className="copy-btn" aria-label={t('Copier {name}', { name: step.chineseName })} onClick={() => copy(step.chineseName!)}><Copy size={11}/></button></p>}<p className="step-description">{step.description}</p><PlaceEnrichment step={step} city={city} onSave={(base,place)=>setState(s=>({...s,cities:s.cities.map(c=>({...c,days:c.days.map(d=>({...d,steps:d.steps.map(item=>item.id===base.id?{...item,place:mergeChanges(base.place,place,item.place)}:item)}))}))}))}/>{placeKnown ? <MapActions city={city} place={placeStep(step)} next={plannedSteps[index + 1] ? placeStep(plannedSteps[index + 1]) : undefined}/> : <EditButton className="text-btn address-missing" onClick={()=>setModal({type:'step',step,day})}>{t("Adresse à compléter")}</EditButton>}<div className="step-bottom"><div className="step-actions"><EditButton className="icon-btn" aria-label={t('Monter {name}', { name: step.title })} disabled={!!day.preparation?.activeAlternativeId || index === 0} onClick={() => moveStep(step, -1)}><ArrowUp size={13}/></EditButton><EditButton className="icon-btn" aria-label={t('Descendre {name}', { name: step.title })} disabled={!!day.preparation?.activeAlternativeId || index === plannedSteps.length - 1} onClick={() => moveStep(step, 1)}><ArrowDown size={13}/></EditButton><EditButton className="icon-btn" aria-label={t('Modifier {name}', { name: step.title })} onClick={() => setModal({ type: 'step', step, day })}><Pencil size={13}/></EditButton><EditButton className="icon-btn" aria-label={t('Supprimer {name}', { name: step.title })} onClick={() => setModal({ type: 'confirm', title: t('Retirer cette activité ?'), description: t('« {name} » sera retiré de cette journée.', { name: step.title }), action: () => { changeDay({ ...day, steps: day.steps.filter(s => s.id !== step.id) }); setModal(null); } })}><Trash2 size={13}/></EditButton></div></div></div></article>; })}</div>{!day.steps.length && <div className="empty-state"><MapPin/><h3>{t("Une journée à imaginer")}</h3><p>{t("Ajoute ta première visite ou pioche dans tes bonus.")}</p></div>}<EditButton className="add-step" onClick={() => setModal({ type: 'step', day })}><Plus size={16}/> {t("Ajouter une activité à cette journée")}</EditButton><div className="day-footer"><span>{t("Pas d’horaires imposés. Profite à ton rythme.")}</span><div className="inline-actions"><button className="icon-btn" disabled={dayIndex === 0} aria-label={t("Jour précédent")} onClick={() => setDayId(city.days[dayIndex - 1].id)}><ChevronLeft size={17}/></button><button className="icon-btn" disabled={dayIndex === city.days.length - 1} aria-label={t("Jour suivant")} onClick={() => setDayId(city.days[dayIndex + 1].id)}><ChevronRight size={17}/></button></div></div></div> : <div className="panel empty-state city-empty"><Compass size={40}/><h3>{t('{city}, la suite de l’aventure', { city: city.name })}</h3><p>{t("Cette ville est prévue dans le voyage.")}<br/>{t("Son programme attend encore tes prochaines idées.")}</p><EditButton className="btn btn-primary" onClick={() => setModal({ type: 'day' })}><Plus size={16}/> {t("Créer ma première journée")}</EditButton></div>}</div><aside className="planning-aside"><div className="panel map-panel"><div className="panel-heading"><h3><MapPin size={16}/> {t("Les repères du jour")}</h3><button className="text-btn" onClick={() => { setView('map'); setMapOverview(false); }}>{t("Agrandir")} <ArrowUp size={12} className="rotate-arrow"/></button></div><div className="mini-map"><TripMap cities={state.cities} city={city} steps={plannedSteps} selectedStepId={selectedStepId} onSelectStep={id => { setSelectedStepId(id); document.getElementById(`step-${id}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }}/></div></div><div className="remember-card"><div className="remember-heading"><span><Bookmark size={16}/></span><h3>{t("Le petit pense-bête")}</h3></div>{city.notes.length ? city.notes.map((note, index) => <p key={index}>{note}</p>) : <p>{t("Les détails de cette étape restent à préciser. Garde tes idées dans la note ci-dessous.")}</p>}<label className="sr-only" htmlFor="city-note">{t('Ma note pour {city}', { city: city.name })}</label><EditTextarea category="notes" id="city-note" value={state.notes[city.id] || ''} onChange={e => setState(s => ({ ...s, notes: { ...s.notes, [city.id]: e.target.value } }))} placeholder={t("Une idée, une adresse, un rappel…")} rows={2}/><span className="note-saved"><Check size={11}/> {t(allowedFields ? "Note du carnet · sauvegarde automatique" : "Note personnelle · sauvegarde locale")}</span></div><div className="bonus-teaser"><div className="teaser-icon"><Sparkles size={20}/></div><h3>{t("Et s’il reste un peu de temps ?")}</h3><p>{cityBonus.length ? t('{count} idées de restaurants, balades et jolis détours t’attendent à {city}.', { count: cityBonus.length, city: city.name }) : t('De nouvelles envies viendront bientôt compléter cette étape.')}</p><button onClick={() => navigate('bonus')} className="text-btn">{t("Explorer les bonus")} <ArrowRight size={14}/></button></div></aside></div></section>}
+         {view === 'map' && <section className="full-map-section"><div className="section-header"><div><h2>{t("Les petits points d’un grand voyage")}</h2><p className="muted">{mapOverview ? t('Le fil de tes villes, dans l’ordre prévu.') : t('Les lieux préparés à {city}.', { city: city.name })}</p></div><div className="segmented"><button className={mapOverview ? 'active' : ''} onClick={() => setMapOverview(true)}>{t("Tout le voyage")}</button>{state.cities.length > 0 && <button className={!mapOverview ? 'active' : ''} onClick={() => setMapOverview(false)}>{city.name}</button>}</div></div><div className="full-map panel"><TripMap cities={state.cities} city={city} steps={citySteps} overview={mapOverview}/></div><div className="notice"><Navigation size={17}/><span>{t("Les repères donnent une vue d’ensemble. Ouvre les liens cartographiques pour les adresses exactes et les itinéraires. Les lieux sans coordonnées restent accessibles depuis le planning.")}</span></div></section>}
+         {view === 'bonus' && state.cities.length > 0 && <section className="bonus-section"><div className="section-header"><div><p className="eyebrow">{t("LA LISTE DES « ET POURQUOI PAS ? »")}</p><h2>{favoritesOnly ? t('Mes favoris, toutes villes') : t('Les envies de {city}', { city: city.name })}<span className="count-badge">{favoritesOnly ? filteredBonus.length : cityBonus.length}</span></h2></div><div className="bonus-toolbar"><EditButton className="btn btn-secondary" onClick={()=>setModal({type:'bonus-editor'})}><Plus size={16}/> {t("Ajouter une adresse")}</EditButton><button className={`btn ${favoritesOnly ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}><Heart size={16} fill={favoritesOnly ? 'currentColor' : 'none'}/> {t("Mes favoris")}</button></div></div><div className="bonus-filters">{[{ id: 'all', label: t('Toutes les envies'), Icon: Sparkles }, { id: 'food', label: t('À table'), Icon: Utensils }, { id: 'photo', label: t('Spots photo'), Icon: Camera }, { id: 'visit', label: t('À découvrir'), Icon: Compass }, { id: 'shopping', label: t('Shopping'), Icon: ShoppingBag }].map(({ id, label, Icon }) => <button key={id} className={bonusCategory === id ? 'active' : ''} onClick={() => setBonusCategory(id)}><Icon size={15}/>{t(label)}</button>)}</div><div className="bonus-grid">{filteredBonus.map(b => { const bonusCity=state.cities.find(c=>c.id===b.cityId)!; const Icon = categoryIcons[b.category]; return <article className="bonus-card panel" key={b.id}><div className="bonus-card-top"><span className={`bonus-category-icon category-${b.category}`}><Icon size={21}/></span><span className="eyebrow">{t(categoryLabels[b.category])}{favoritesOnly ? ` · ${bonusCity.name}` : ''}</span><EditButton category="preparation" aria-label={t(state.favorites.includes(b.id) ? 'Retirer des favoris : {name}' : 'Ajouter aux favoris : {name}', { name: b.title })} aria-pressed={state.favorites.includes(b.id)} className={`favorite-btn ${state.favorites.includes(b.id) ? 'is-favorite' : ''}`} onClick={() => toggleFavorite(b.id)}><Heart size={18} fill={state.favorites.includes(b.id) ? 'currentColor' : 'none'}/></EditButton></div><button className="bonus-card-title" onClick={() => {chooseCity(bonusCity);setModal({ type: 'bonus', bonus: b });}}><h3>{b.title}</h3></button>{b.chineseName && <p className="chinese-name">{b.chineseName}</p>}<p className="bonus-description">{b.description}</p>{b.budget && <span className="budget-tag">{b.budget}</span>}<div className="bonus-card-footer"><button className="text-btn" onClick={() => {chooseCity(bonusCity);setModal({ type: 'bonus', bonus: b });}}>{t("Tous les détails")} <ArrowRight size={13}/></button><a href={amapLink(preferredMapCity(bonusCity,provider), b)} target="_blank" rel="noreferrer" aria-label={t('Ouvrir {name} dans {map}', { name: b.title, map: provider === "google" ? "Google Maps" : "Amap" })} className="icon-btn"><Navigation size={16}/></a></div></article>; })}</div>{!filteredBonus.length && <div className="panel empty-state"><Heart size={32}/><h3>{favoritesOnly ? t('Une collection à commencer') : t('De nouveaux détours à imaginer')}</h3><p>{favoritesOnly ? t('Touche le cœur d’une adresse pour la retrouver ici.') : t('Pas encore de bonus dans cette catégorie pour cette ville.')}</p>{favoritesOnly && <button className="btn btn-secondary" onClick={() => setFavoritesOnly(false)}>{t("Voir toutes les envies")}</button>}</div>}{isChina && <p className="bonus-source-note">{t("Adresses issues de ton document. Les horaires, distinctions et succursales sont à revérifier avant le voyage.")} <button className="text-btn" onClick={() => setModal({ type: 'source', kind: 'bonus' })}>{t("Consulter les notes originales")} <ExternalLink size={12}/></button></p>}</section>}
+         {!state.cities.length && ['planning','bonus'].includes(view) && <section className="panel empty-state empty-trip"><Compass size={40}/><h2>{t('Ton premier détour')}</h2><p>{t('Ajoute une ville, une région ou un lieu de séjour, puis prépare tes journées.')}</p><EditButton className="btn btn-primary" onClick={() => setModal({type:'city'})}><Plus size={16}/>{t('Ajouter une étape au voyage')}</EditButton></section>}
+@@ -281,11 +282,11 @@ export default function App({ seed, onHome, onImport, externalError, accountCont
+       <button aria-label={t('Menu')} aria-expanded={mobileMenu} aria-controls="sidebar" onClick={() => setMobileMenu(true)}><Menu size={20}/><span>{t('Menu')}</span></button>
+     </nav>
+     {toast && <ActionToast key={`${toast}:${undoMove?.after.map(step => step.id).join(',') || ''}`} message={t(toast)} duration={undoMove && toast === t('Activité déplacée.') ? 8000 : 3500} action={moveCanUndo && toast === t('Activité déplacée.') ? { label: t('Annuler'), run: undoLastMove } : undefined} onClose={() => { setToast(''); setUndoMove(null); }}/>}
+-    {modal && <Modal title={modal.type === 'city' ? modal.city ? t('Modifier {name}', { name: modal.city.name }) : t('Une nouvelle ville, un nouveau chapitre') : modal.type === 'step' ? modal.step ? t('Modifier cette étape') : t('Ajouter une étape') : modal.type === 'day' ? modal.day ? t('Modifier cette journée') : t('Une nouvelle journée') : modal.type === 'bonus' ? modal.bonus.title : modal.type === 'bonus-editor' ? modal.bonus ? t('Modifier mon adresse') : t('Ajouter une adresse personnelle') : modal.type === 'confirm' ? modal.title : sourceLabel} wide={modal.type === 'source' || modal.type === 'document'} onClose={() => setModal(null)}>
+-      {modal.type === 'city' && <form onSubmit={cityForm} onInput={fieldEdited} noValidate className="editor-form"><div className="form-row"><label className="field">{t("Ville, région ou lieu de séjour")}<EditInput name="name" required maxLength={100} defaultValue={modal.city?.name} placeholder={t("Ex. Kyoto, Bretagne…")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" maxLength={200} defaultValue={modal.city?.chineseName} placeholder={t("Dans l’écriture locale")}/></label></div><label className="field">{t("En quelques mots")}<EditInput name="subtitle" maxLength={200} defaultValue={modal.city?.subtitle} placeholder={t("Entre jardins secrets et lumières de la ville")}/></label><label className="field">{t("Position dans le voyage")}<EditSelect name="position" defaultValue={modal.city?state.cities.findIndex(c=>c.id===modal.city?.id):state.cities.length}>{Array.from({length:state.cities.length+(modal.city?0:1)},(_,index)=><option value={index} key={index}>{t("Étape")} {index+1}{state.cities[index] && state.cities[index].id!==modal.city?.id ? t(' · avant {city}', { city: state.cities[index].name }) : ''}</option>)}</EditSelect></label><label className="field">{t("Nombre de nuits (facultatif)")}<EditInput name="nights" type="number" min="0" step="1" defaultValue={modal.city?.nights}/></label><label className="field">{t("Fuseau de cette étape (facultatif)")}<EditInput name="timezone" maxLength={64} data-validate="timezone" list="city-timezones" autoComplete="off" spellCheck={false} defaultValue={modal.city?.timezone} placeholder={journey.timezone}/><datalist id="city-timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label><label className="field">{t("Pense-bête de la ville")}<EditTextarea category="notes" name="notes" rows={4} maxLength={4000} defaultValue={modal.city?.notes.join('\n')} placeholder={t("Une information par ligne…")}/></label><p className="muted small">{t("Centre de l’étape sur la carte (facultatif), en coordonnées WGS84. Sans coordonnées, aucun repère n’est inventé.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.city?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.city?.coordinates?.[1]}/></label></div><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer la ville")}</EditButton></div></form>}
++    {modal && <Modal title={modal.type === 'city' ? modal.city ? t('Modifier {name}', { name: modal.city.name }) : t('Une nouvelle ville, un nouveau chapitre') : modal.type === 'step' ? modal.step ? t('Modifier cette activité') : t('Ajouter une activité') : modal.type === 'day' ? modal.day ? t('Modifier cette journée') : t('Une nouvelle journée') : modal.type === 'bonus' ? modal.bonus.title : modal.type === 'bonus-editor' ? modal.bonus ? t('Modifier mon adresse') : t('Ajouter une adresse personnelle') : modal.type === 'confirm' ? modal.title : sourceLabel} wide={modal.type === 'source' || modal.type === 'document'} onClose={() => setModal(null)}>
++      {modal.type === 'city' && <form onSubmit={cityForm} onInput={fieldEdited} noValidate className="editor-form"><div className="form-row"><label className="field">{t("Ville, région ou lieu de séjour")}<EditInput name="name" required maxLength={100} defaultValue={modal.city?.name} placeholder={t("Ex. Kyoto, Bretagne…")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" maxLength={200} defaultValue={modal.city?.chineseName} placeholder={t("Dans l’écriture locale")}/></label></div><label className="field">{t("En quelques mots")}<EditInput name="subtitle" maxLength={200} defaultValue={modal.city && citySubtitle(modal.city)} placeholder={t("Entre jardins secrets et lumières de la ville")}/></label><label className="field">{t("Position dans le voyage")}<EditSelect name="position" defaultValue={modal.city?state.cities.findIndex(c=>c.id===modal.city?.id):state.cities.length}>{Array.from({length:state.cities.length+(modal.city?0:1)},(_,index)=><option value={index} key={index}>{t("Étape")} {index+1}{state.cities[index] && state.cities[index].id!==modal.city?.id ? t(' · avant {city}', { city: state.cities[index].name }) : ''}</option>)}</EditSelect></label><label className="field">{t("Nombre de nuits (facultatif)")}<EditInput name="nights" type="number" min="0" step="1" defaultValue={modal.city?.nights}/></label><label className="field">{t("Fuseau de cette étape (facultatif)")}<EditInput name="timezone" maxLength={64} data-validate="timezone" list="city-timezones" autoComplete="off" spellCheck={false} defaultValue={modal.city?.timezone} placeholder={journey.timezone}/><datalist id="city-timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label><label className="field">{t("Pense-bête de la ville")}<EditTextarea category="notes" name="notes" rows={4} maxLength={4000} defaultValue={modal.city?.notes.join('\n')} placeholder={t("Une information par ligne…")}/></label><p className="muted small">{t("Centre de l’étape sur la carte (facultatif), en coordonnées WGS84. Sans coordonnées, aucun repère n’est inventé.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.city?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.city?.coordinates?.[1]}/></label></div><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer la ville")}</EditButton></div></form>}
+       {modal.type === 'day' && <form className="editor-form" onSubmit={dayForm} onInput={fieldEdited} noValidate><label className="field">{t("Le thème de cette journée")}<EditInput name="title" required maxLength={140} defaultValue={modal.day?.title} placeholder={t("Balades, bonnes tables et coucher de soleil")}/></label><label className="field">{t("Date de cette journée (facultative)")}<EditInput type="date" name="date" max="9999-12-30" min="0001-01-01" defaultValue={modal.day?.date}/></label><p className="muted">{t("Les dates sont choisies par journée. Deux villes peuvent partager la même date lors d’un transfert.")}</p><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit">{t("Enregistrer la journée")}</EditButton></div></form>}
+-      {modal.type === 'step' && <form className="editor-form" onSubmit={stepForm} onInput={fieldEdited} noValidate><label className="field">{t("Lieu ou activité")}<EditInput name="title" required maxLength={180} defaultValue={modal.step?.title} placeholder={t("Ex. Jardin de l’Humble Administrateur")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" maxLength={200} defaultValue={modal.step?.chineseName} placeholder={t("Dans l’écriture locale")}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" maxLength={300} defaultValue={modal.step?.address} placeholder={t("Rue, numéro et succursale")}/></label><div className="form-row"><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.step?.category || 'visit'}>{Object.entries(categoryLabels).filter(([id]) => id !== 'photo').map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</EditSelect></label><label className="field">{t("Moment ou horaire")}<EditInput name="period" maxLength={80} defaultValue={modal.step?.period} placeholder={t("Ex. En fin d’après-midi")}/></label></div><label className="field">{t("Journée de cette étape")}<EditSelect name="targetDay" defaultValue={modal.day.id}>{city.days.map((d,index)=><option value={d.id} key={d.id}>{t("Jour")} {index+1} · {d.title}</option>)}</EditSelect></label><label className="field">{t("Détails et informations")}<EditTextarea name="description" rows={4} maxLength={4000} defaultValue={modal.step?.description} placeholder={t("Adresse, trajet, chose à ne pas oublier…")}/></label><div className="form-row"><label className="checkbox-label"><EditInput type="checkbox" name="optional" defaultChecked={modal.step?.optional}/> {t("Facultatif")}</label><label className="checkbox-label"><EditInput type="checkbox" name="booking" defaultChecked={modal.step?.booking}/> {t("À réserver")}</label></div><details className="coordinate-details"><summary>{t("Placer un repère sur la carte (facultatif)")}</summary><p className="muted small">{t("Coordonnées WGS84 uniquement. Sans coordonnées, la recherche cartographique reste disponible.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.step?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.step?.coordinates?.[1]}/></label></div></details><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer l’étape")}</EditButton></div></form>}
+-      {modal.type === 'bonus' && <div className="bonus-detail"><span className="tag">{t(categoryLabels[modal.bonus.category])} · {city.name}</span>{modal.bonus.chineseName && <p className="detail-chinese">{modal.bonus.chineseName}<button className="icon-btn" aria-label={t("Copier le nom local")} onClick={() => copy(modal.bonus.chineseName!)}><Copy size={15}/></button></p>}<p>{modal.bonus.description}</p>{modal.bonus.address && <div className="detail-address"><MapPin size={18}/><span>{modal.bonus.address}</span><button className="icon-btn" aria-label={t("Copier l’adresse")} onClick={() => copy(modal.bonus.address!)}><Copy size={14}/></button></div>}{modal.bonus.budget && <p><strong>{t("Budget :")}</strong> {modal.bonus.budget}</p>}{modal.bonus.tip && <div className="notice">{modal.bonus.tip}</div>}<div className="detail-actions"><a className="btn btn-primary" href={amapLink(preferredMapCity(city,provider), modal.bonus)} target="_blank" rel="noreferrer"><Navigation size={16}/> {t("Ouvrir dans {map}", {map:mapLabel})} <ExternalLink size={14}/></a><EditButton category="preparation" className="btn btn-secondary" onClick={() => toggleFavorite(modal.bonus.id)}><Heart size={16} fill={state.favorites.includes(modal.bonus.id) ? 'currentColor' : 'none'}/>{state.favorites.includes(modal.bonus.id) ? t('Dans mes favoris') : t('Garder cette envie')}</EditButton></div><div className="bonus-plan-add"><label className="field">{t("Ajouter à mon programme")}<select value={day?.id || ''} onChange={e => setDayId(e.target.value)} aria-label={t("Journée pour ce bonus")}>{!city.days.length && <option value="">{t("Aucune journée pour cette ville")}</option>}{city.days.map((d, i) => <option key={d.id} value={d.id}>{t("Jour {count}", { count: i + 1 })} · {d.title}</option>)}</select></label><EditButton className="btn btn-secondary" disabled={!day} onClick={() => addBonusToDay(modal.bonus)}><Plus size={16}/> {t("Ajouter")}</EditButton></div>{state.customBonus?.some(b=>b.id===modal.bonus.id) && <div className="personal-bonus-actions"><EditButton className="btn btn-secondary" onClick={()=>setModal({type:'bonus-editor',bonus:modal.bonus})}><Pencil size={16}/> {t("Modifier mon adresse")}</EditButton><EditButton className="btn btn-secondary" onClick={()=>setModal({type:'confirm',title:t('Supprimer cette adresse personnelle ?'),description:t('Elle sera retirée de tes bonus et favoris. Les étapes déjà ajoutées au planning sont conservées.'),action:()=>{setState(s=>({...s,customBonus:s.customBonus?.filter(b=>b.id!==modal.bonus.id),favorites:s.favorites.filter(id=>id!==modal.bonus.id)}));setModal(null);}})}><Trash2 size={16}/> {t("Supprimer")}</EditButton></div>}{safeExternalUrl(modal.bonus.sourceUrl) && <a className="text-btn source-link" href={safeExternalUrl(modal.bonus.sourceUrl)} target="_blank" rel="noreferrer">{t("Source citée dans tes notes")} <ExternalLink size={12}/></a>}</div>}
++      {modal.type === 'step' && <form className="editor-form" onSubmit={stepForm} onInput={fieldEdited} noValidate><label className="field">{t("Lieu ou activité")}<EditInput name="title" required maxLength={180} defaultValue={modal.step?.title} placeholder={t("Ex. Jardin de l’Humble Administrateur")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" maxLength={200} defaultValue={modal.step?.chineseName} placeholder={t("Dans l’écriture locale")}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" maxLength={300} defaultValue={modal.step?.address} placeholder={t("Rue, numéro et succursale")}/></label><div className="form-row"><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.step?.category || 'visit'}>{Object.entries(categoryLabels).filter(([id]) => id !== 'photo').map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</EditSelect></label><label className="field">{t("Moment ou horaire")}<EditInput name="period" maxLength={80} defaultValue={modal.step?.period} placeholder={t("Ex. En fin d’après-midi")}/></label></div><label className="field">{t("Journée de cette activité")}<EditSelect name="targetDay" defaultValue={modal.day.id}>{city.days.map((d,index)=><option value={d.id} key={d.id}>{t("Jour")} {index+1} · {d.title}</option>)}</EditSelect></label><label className="field">{t("Détails et informations")}<EditTextarea name="description" rows={4} maxLength={4000} defaultValue={modal.step?.description} placeholder={t("Adresse, trajet, chose à ne pas oublier…")}/></label><div className="form-row"><label className="checkbox-label"><EditInput type="checkbox" name="optional" defaultChecked={modal.step?.optional}/> {t("Facultatif")}</label><label className="checkbox-label"><EditInput type="checkbox" name="booking" defaultChecked={modal.step?.booking}/> {t("À réserver")}</label></div><details className="coordinate-details"><summary>{t("Placer un repère sur la carte (facultatif)")}</summary><p className="muted small">{t("Coordonnées WGS84 uniquement. Sans coordonnées, la recherche cartographique reste disponible.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.step?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.step?.coordinates?.[1]}/></label></div></details><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer l’activité")}</EditButton></div></form>}
++      {modal.type === 'bonus' && <div className="bonus-detail"><span className="tag">{t(categoryLabels[modal.bonus.category])} · {city.name}</span>{modal.bonus.chineseName && <p className="detail-chinese">{modal.bonus.chineseName}<button className="icon-btn" aria-label={t("Copier le nom local")} onClick={() => copy(modal.bonus.chineseName!)}><Copy size={15}/></button></p>}<p>{modal.bonus.description}</p>{modal.bonus.address && <div className="detail-address"><MapPin size={18}/><span>{modal.bonus.address}</span><button className="icon-btn" aria-label={t("Copier l’adresse")} onClick={() => copy(modal.bonus.address!)}><Copy size={14}/></button></div>}{modal.bonus.budget && <p><strong>{t("Budget :")}</strong> {modal.bonus.budget}</p>}{modal.bonus.tip && <div className="notice">{modal.bonus.tip}</div>}<div className="detail-actions"><a className="btn btn-primary" href={amapLink(preferredMapCity(city,provider), modal.bonus)} target="_blank" rel="noreferrer"><Navigation size={16}/> {t("Ouvrir dans {map}", {map:mapLabel})} <ExternalLink size={14}/></a><EditButton category="preparation" className="btn btn-secondary" onClick={() => toggleFavorite(modal.bonus.id)}><Heart size={16} fill={state.favorites.includes(modal.bonus.id) ? 'currentColor' : 'none'}/>{state.favorites.includes(modal.bonus.id) ? t('Dans mes favoris') : t('Garder cette envie')}</EditButton></div><div className="bonus-plan-add"><label className="field">{t("Ajouter à mon programme")}<select value={day?.id || ''} onChange={e => setDayId(e.target.value)} aria-label={t("Journée pour ce bonus")}>{!city.days.length && <option value="">{t("Aucune journée pour cette ville")}</option>}{city.days.map((d, i) => <option key={d.id} value={d.id}>{t("Jour {count}", { count: i + 1 })} · {d.title}</option>)}</select></label><EditButton className="btn btn-secondary" disabled={!day} onClick={() => addBonusToDay(modal.bonus)}><Plus size={16}/> {t("Ajouter")}</EditButton></div>{state.customBonus?.some(b=>b.id===modal.bonus.id) && <div className="personal-bonus-actions"><EditButton className="btn btn-secondary" onClick={()=>setModal({type:'bonus-editor',bonus:modal.bonus})}><Pencil size={16}/> {t("Modifier mon adresse")}</EditButton><EditButton className="btn btn-secondary" onClick={()=>setModal({type:'confirm',title:t('Supprimer cette adresse personnelle ?'),description:t('Elle sera retirée de tes bonus et favoris. Les activités déjà ajoutées au planning sont conservées.'),action:()=>{setState(s=>({...s,customBonus:s.customBonus?.filter(b=>b.id!==modal.bonus.id),favorites:s.favorites.filter(id=>id!==modal.bonus.id)}));setModal(null);}})}><Trash2 size={16}/> {t("Supprimer")}</EditButton></div>}{safeExternalUrl(modal.bonus.sourceUrl) && <a className="text-btn source-link" href={safeExternalUrl(modal.bonus.sourceUrl)} target="_blank" rel="noreferrer">{t("Source citée dans tes notes")} <ExternalLink size={12}/></a>}</div>}
+       {modal.type === 'bonus-editor' && <form className="editor-form" onSubmit={bonusForm} onInput={fieldEdited} noValidate><label className="field">{t("Ville")}<EditSelect name="cityId" defaultValue={modal.bonus?.cityId||city.id}>{state.cities.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</EditSelect></label><label className="field">{t("Nom de l’adresse")}<EditInput name="title" required maxLength={180} defaultValue={modal.bonus?.title}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" maxLength={200} defaultValue={modal.bonus?.chineseName}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" maxLength={300} defaultValue={modal.bonus?.address}/></label><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.bonus?.category||'food'}>{['food','photo','visit','shopping'].map(id=><option key={id} value={id}>{t(categoryLabels[id as Bonus['category']])}</option>)}</EditSelect></label><label className="field">{t("Pourquoi y aller ?")}<EditTextarea name="description" rows={3} maxLength={4000} defaultValue={modal.bonus?.description}/></label><label className="field">{t("Budget indicatif")}<EditInput name="budget" maxLength={80} defaultValue={modal.bonus?.budget} placeholder={t("Facultatif, à renseigner")}/></label><label className="field">{t("Conseil personnel")}<EditTextarea category="notes" name="tip" rows={2} maxLength={2000} defaultValue={modal.bonus?.tip}/></label><FormIssues issues={shownIssues}/><div className="form-actions"><EditButton className="btn btn-secondary" type="button" onClick={()=>setModal(null)}>{t("Annuler")}</EditButton><EditButton className="btn btn-primary" type="submit">{t("Enregistrer l’adresse")}</EditButton></div></form>}
+       {modal.type === 'document' && <SourceDocument document={modal.document}/>}
+       {modal.type === 'source' && <SourceDocument kind={modal.kind}/>}
+diff --git a/src/assistant.ts b/src/assistant.ts
+index fcab48f..77679c0 100644
+--- a/src/assistant.ts
++++ b/src/assistant.ts
+@@ -1,5 +1,5 @@
+ import type { Day, Step, StoredState } from './types.ts';
+-import { isObj, normalizeSearch, validateState } from './lib.ts';
++import { citySubtitle, isObj, normalizeSearch, validateState } from './lib.ts';
+ import { activeSteps } from './day-preparation.ts';
+ import { dateInTimezone } from './time.ts';
+ 
+@@ -87,7 +87,7 @@ export function searchNotebook(state: StoredState, query: string): SearchHit[] {
+   };
+   add(state.journey?.title || '',[state.journey?.destinations,state.journey?.description,state.journey?.highlights,state.notes.general].filter(Boolean).join('\n'));
+   for (const c of state.cities) {
+-    add(c.name,[c.subtitle,c.chineseName,...c.notes,state.notes[c.id]].filter(Boolean).join('\n'),c.id);
++    add(c.name,[citySubtitle(c),c.chineseName,...c.notes,state.notes[c.id]].filter(Boolean).join('\n'),c.id);
+     for (const d of c.days) {
+       add(dayLocation(c.name,d),state.notes[d.id] || '',c.id,d.id);
+       for (const s of d.steps) add(dayLocation(c.name,d)+' · '+s.title,[s.description,s.chineseName,s.address,s.period,state.notes[s.id],s.place?.values.title,s.place?.values.localName].filter(Boolean).join('\n'),c.id,d.id);
+diff --git a/src/components/BackupPanel.tsx b/src/components/BackupPanel.tsx
+index b659bb1..a6d225f 100644
+--- a/src/components/BackupPanel.tsx
++++ b/src/components/BackupPanel.tsx
+@@ -20,7 +20,8 @@ const errors: Record<string, string> = {
+   'backup-write': 'Une écriture n’a pas pu être relue. Réessaie la restauration avec le même fichier.',
+   'backup-unreadable-cache': 'Une source illisible ne peut pas être isolée du cache du compte. Télécharge son original depuis l’accueil avant de sauvegarder.',
+ };
+-const baseExclusions = 'Seuls les carnets téléchargés de l’espace ouvert sont sauvegardés. Comptes, droits, ressources externes et caches réseau sont exclus.';
++const baseExclusions = 'Seuls les carnets présents sur cet appareil sont sauvegardés.';
++const exclusionDetails = 'Le fichier ne contient ni ton compte, ni les accès partagés, ni les cartes et images chargées depuis Internet.';
+ 
+ export default function BackupPanel({ onChanged, remoteMissing = 0 }: { onChanged: () => void; remoteMissing?: number }) {
+   const { t } = useLocale();
+@@ -53,7 +54,7 @@ export default function BackupPanel({ onChanged, remoteMissing = 0 }: { onChange
+         // Never include account envelopes, roles, queue operations or session metadata.
+         if (!storage.accountId) return physical;
+         try { const value = JSON.parse(physical || 'null'); return typeof value?.raw === 'string' ? value.raw : null; } catch { return null; }
+-      }, [t(baseExclusions), t('{count} carnet(s) distant(s) non téléchargé(s).', { count: remoteMissing })]);
++      }, [t(baseExclusions), t(exclusionDetails), t('{count} carnet(s) distant(s) non téléchargé(s).', { count: remoteMissing })]);
+       downloadText(raw, 'detours-sauvegarde-complete-v3.json');
+       setMessage(t('Sauvegarde complète téléchargée. Conserve ce fichier hors de cet appareil.'));
+     } catch (failure) { fail(failure); } finally { setBusy(false); }
+@@ -82,7 +83,7 @@ export default function BackupPanel({ onChanged, remoteMissing = 0 }: { onChange
+     } catch (failure) { fail(failure); } finally { refresh(); onChanged(); setBusy(false); }
+   }
+   return <section className="journeys-import panel backup-panel" aria-labelledby="full-backup-title">
+-    <div><h2 id="full-backup-title">{t('Sauvegarder et restaurer mes données')}</h2><p className="muted">{t('Carnets, documents, visites et pays de Mon monde et préférences dans un fichier vérifié (64 Mo maximum). Pour les photos et légendes quotidiennes, conserve aussi le paquet souvenirs de chaque carnet.')}</p><p className="muted small">{t(baseExclusions)}</p><p className="muted small">{t(SOUVENIR_EXCLUSION)}</p>{remoteMissing > 0 && <p role="status">{t('{count} carnet(s) distant(s) non téléchargé(s).', { count: remoteMissing })}</p>}</div>
++    <div><h2 id="full-backup-title">{t('Sauvegarder et restaurer mes données')}</h2><p className="muted">{t('Carnets, documents, visites et pays de Mon monde et préférences dans un fichier vérifié (64 Mo maximum). Pour les photos et légendes quotidiennes, conserve aussi le paquet souvenirs de chaque carnet.')}</p><p className="muted small">{t(baseExclusions)}</p><details className="backup-more"><summary>{t('En savoir plus')}</summary><p className="muted small">{t(exclusionDetails)}</p></details><p className="muted small">{t(SOUVENIR_EXCLUSION)}</p>{remoteMissing > 0 && <p role="status">{t('{count} carnet(s) distant(s) non téléchargé(s).', { count: remoteMissing })}</p>}</div>
+     <div className="journeys-import-actions"><button className="btn btn-secondary" disabled={busy} onClick={() => void download()}><Download size={16}/>{t('Télécharger ma sauvegarde complète')}</button><button className="btn btn-secondary" disabled={busy} onClick={() => input.current?.click()}><Upload size={16}/>{t('Restaurer mes données')}</button></div>
+     <input ref={input} type="file" accept=".json,application/json" hidden aria-label={t('Choisir une sauvegarde complète')} onChange={event => { const file = event.target.files?.[0]; if (file) void preview(file); event.target.value = ''; }}/>
+     {busy && <p role="status">{t('Vérification de la sauvegarde…')}</p>}
+diff --git a/src/components/JourneysApp.tsx b/src/components/JourneysApp.tsx
+index a92e826..4a144c1 100644
+--- a/src/components/JourneysApp.tsx
++++ b/src/components/JourneysApp.tsx
+@@ -64,7 +64,7 @@ function loadCollection(localStorage: TripStorage) {
+ }
+ 
+ export default function JourneysApp() {
+-  const { t, language } = useLocale();
++  const { t, tp, language } = useLocale();
+   const cloud = useCloud();
+   const localStorage = cloud.storage;
+   const openKey = localStorage.accountId ? OPEN_KEY + ':' + cloud.scope : OPEN_KEY;
+@@ -193,9 +193,9 @@ export default function JourneysApp() {
+       const states = parseImport(await file.text());
+       // All records are validated before the first write. Each new ID is independent.
+       for (const state of states) { writeTrip(localStorage, state); imported++; }
+-      refresh(); setError(''); setMessage(t('{count} carnet(s) ajouté(s).', { count: imported }));
++      refresh(); setError(''); setMessage(tp(imported, '{count} carnet ajouté.', '{count} carnets ajoutés.'));
+       if (states.length === 1) open(states[0].journey!.id);
+-    } catch (error) { refresh(); setError(`${imported ? t('{count} carnet(s) ajouté(s).', { count: imported }) + ' ' : ''}${error instanceof Error ? error.message : t('Import impossible.')}`); }
++    } catch (error) { refresh(); setError(`${imported ? tp(imported, '{count} carnet ajouté.', '{count} carnets ajoutés.') + ' ' : ''}${error instanceof Error ? error.message : t('Import impossible.')}`); }
+   }
+   async function save(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault();
+@@ -240,7 +240,7 @@ export default function JourneysApp() {
+     <header className="journeys-topbar"><a className="brand" href="#journeys-main"><span className="brand-mark"><BrandMark/></span><span>détours<span className="brand-dot">.</span><small>{t('LES BEAUX DÉTOURS')}</small></span></a><div className="journeys-topbar-actions"><PreferencesButton/><AccountPanel/></div></header>
+     <main id="journeys-main" className="journeys-main">
+       <section className="journeys-intro"><TopographicArt relief animated={terrainAnimated} forceMotion={terrainMotionOverride}/><button type="button" className="terrain-toggle" aria-label={t(terrainAnimated ? 'Mettre le relief en pause' : 'Animer le relief')} aria-pressed={terrainAnimated} onClick={() => { setTerrainAnimated(!terrainAnimated); if (matchMedia('(prefers-reduced-motion: reduce)').matches) setTerrainMotionOverride(true); }}>{terrainAnimated ? <Pause size={14}/> : <Play size={14}/>}<span>{t(terrainAnimated ? 'Mettre le relief en pause' : 'Animer le relief')}</span></button><div><h1 tabIndex={-1}>{t('Mes voyages')}</h1><p className="muted">{t('Un week-end, une ville, un grand détour. Retrouve chaque voyage à son rythme.')}</p></div><div className="planning-actions"><button className="btn btn-secondary" onClick={() => setPlanningImport(true)}><Upload size={18}/>{t('Créer depuis un planning')}</button><button className="btn btn-primary" onClick={() => { edit('new'); }}><Plus size={18}/>{t('Créer un voyage')}</button></div></section>
+-      <div className="collection-toolbar"><div className="journeys-tabs glass-selection-group" role="tablist" aria-label={t('Accueil')} onKeyDown={navigateTabs}><GlassSelection selection={tab}/><button id={`${tabsId}-trips-tab`} role="tab" aria-controls={`${tabsId}-trips-panel`} tabIndex={tab === 'trips' ? 0 : -1} aria-selected={tab === 'trips'} onClick={() => setTab('trips')}><BookOpen size={17}/>{t('Mes voyages')}</button><button id={`${tabsId}-world-tab`} role="tab" aria-controls={`${tabsId}-world-panel`} tabIndex={tab === 'world' ? 0 : -1} aria-selected={tab === 'world'} onClick={() => setTab('world')}><Globe2 size={17}/>{t('Mon monde')}</button></div>{displayTrips.length > 0 && <div className="collection-summary"><span><BookOpen size={15}/><strong>{displayTrips.length}</strong> {t('Mes voyages')}</span><span><MapPin size={15}/>{t('{count} étapes', { count: displayTrips.reduce((sum, trip) => sum + trip.cities.length, 0) })}</span><span><CalendarDays size={15}/>{t('{count} journées', { count: displayTrips.reduce((sum, trip) => sum + trip.cities.reduce((total, city) => total + city.days.length, 0), 0) })}</span></div>}</div><HomeSyncStatus onResolve={setSyncTripId}/>{worldError && <div className="notice warning-notice" role="alert">{worldError}<button className="text-btn" onClick={() => downloadText(safeRaw(WORLD_KEY, localStorage) || '', 'detours-souvenirs-a-recuperer.json')}>{t('Télécharger le fichier original')}</button></div>}
++      <div className="collection-toolbar"><div className="journeys-tabs glass-selection-group" role="tablist" aria-label={t('Accueil')} onKeyDown={navigateTabs}><GlassSelection selection={tab}/><button id={`${tabsId}-trips-tab`} role="tab" aria-controls={`${tabsId}-trips-panel`} tabIndex={tab === 'trips' ? 0 : -1} aria-selected={tab === 'trips'} onClick={() => setTab('trips')}><BookOpen size={17}/>{t('Mes voyages')}</button><button id={`${tabsId}-world-tab`} role="tab" aria-controls={`${tabsId}-world-panel`} tabIndex={tab === 'world' ? 0 : -1} aria-selected={tab === 'world'} onClick={() => setTab('world')}><Globe2 size={17}/>{t('Mon monde')}</button></div>{displayTrips.length > 0 && <div className="collection-summary"><span><BookOpen size={15}/><strong>{displayTrips.length}</strong> {tp(displayTrips.length, 'carnet', 'carnets')}</span><span><MapPin size={15}/>{tp(displayTrips.reduce((sum, trip) => sum + trip.cities.length, 0), '{count} étape', '{count} étapes')}</span><span><CalendarDays size={15}/>{tp(displayTrips.reduce((sum, trip) => sum + trip.cities.reduce((total, city) => total + city.days.length, 0), 0), '{count} journée', '{count} journées')}</span></div>}</div><HomeSyncStatus onResolve={setSyncTripId}/>{worldError && <div className="notice warning-notice" role="alert">{worldError}<button className="text-btn" onClick={() => downloadText(safeRaw(WORLD_KEY, localStorage) || '', 'detours-souvenirs-a-recuperer.json')}>{t('Télécharger le fichier original')}</button></div>}
+       {error && <div className="notice warning-notice" role="alert">{error}</div>}
+       {message && <div className="notice" role="status">{message}</div>}
+       {collection.problems.map(problem => <div key={problem.key} className="notice warning-notice" role="alert"><p>{problem.message} {t('La source est conservée. Aucun carnet existant n’a été remplacé.')}</p>{problem.raw && <button className="btn btn-secondary" onClick={() => downloadText(problem.raw!, 'a-l-est-source-a-recuperer.json')}><Download size={16}/>{t('Télécharger le fichier original')}</button>}</div>)}
+@@ -251,7 +251,7 @@ export default function JourneysApp() {
+       {featured && <TripTimingCard trip={featured} trips={timingTrips} instant={instant} selected={featuredId} onSelect={setFeaturedId} onOpen={openTimed}/>}
+       {visibleTrips.length ? <div className="journeys-grid">{visibleTrips.map(trip => {
+         const journey = trip.journey!, days = trip.cities.reduce((sum, city) => sum + city.days.length, 0);
+-        return <article className="journey-card panel" key={journey.id}><button className="journey-cover" aria-label={t('Ouvrir {title}', { title: journey.title })} onClick={() => open(journey.id)}><img src={journey.cover} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/travel-landscape.svg'; }}/><span className="journey-cover-tag"><Compass size={14}/>{journey.destinations || t('À imaginer')}</span></button><div className="journey-card-body"><span className="journey-status">{t(statuses[journey.status || 'idea'])}{role(journey.id) !== 'owner' ? ' · ' + t('Partagés avec moi') : ''}</span><TimingBadge trip={trip} instant={instant}/><button className="journey-title" onClick={() => open(journey.id)}><h2>{journey.title}</h2><ArrowRight size={20}/></button><p className="muted">{journey.description || t('Les beaux détours commencent ici.')}</p><div className="journey-details"><span><MapPin size={14}/>{t('{count} étapes', { count: trip.cities.length })}</span><span><CalendarDays size={14}/>{t('{count} journées', { count: days })}</span>{trip.departureDate && <time dateTime={trip.departureDate}>{formatCivilDate(trip.departureDate, language)}</time>}</div><p className="journey-countries">{(journey.countries || []).map(code => countryName(code, language)).join(' · ')}</p><div className="journey-card-actions"><button type="button" className="text-btn" onClick={() => openMemories(journey.id)}><Images size={14}/>{t('Mes souvenirs')}</button>{writable(journey.id) && collection.trips.some(tr => tr.journey!.id === journey.id) && <><button className="text-btn" onClick={() => { edit(readTrip(localStorage, trip.journey!.id)); }}><Pencil size={14}/>{t('Modifier le voyage')}</button><button className="text-btn" onClick={() => { if (persist(duplicateTrip(readTrip(localStorage, journey.id)))) setMessage(t('Copie indépendante créée, avec les dates, réservations et dépenses.')); }}><Copy size={14}/>{t('Dupliquer')}</button></>}</div>{role(journey.id) !== 'owner' && <><button className="text-btn" aria-pressed={world.participation?.includes(journey.id) || false} onClick={() => void changeWorld({ ...world, participation: world.participation?.includes(journey.id) ? world.participation.filter(id => id !== journey.id) : [...world.participation || [], journey.id] }).catch(() => {})}>{t(world.participation?.includes(journey.id) ? 'Ma participation est confirmée' : 'Je participe à ce voyage')}</button><p className="muted small">{t('Participer ne confirme aucune visite. Les séjours réellement effectués se confirment séparément.')}</p></>}<div className="journey-card-actions">{collection.trips.some(tr => tr.journey!.id === journey.id) && <><button className="text-btn" onClick={() => persist(returnTrip(readTrip(localStorage, journey.id), journey.title + ' — ' + t('Nouveau départ')))}>{t('Repartir ici')}</button><button className="text-btn" onClick={() => setSharing(readTrip(localStorage, journey.id))}>{t('Partager et historique')}</button>{role(journey.id) === 'owner' && <><button className="text-btn" onClick={() => setDeleting(trip)}>{t('Supprimer')}</button></>}</>}{journey.endDate && journey.endDate < dateInTimezone(validTimezone(journey.timezone) ? journey.timezone : 'UTC') && ['planning', 'ongoing'].includes(journey.status || '') && role(journey.id) === 'owner' && collection.trips.some(tr => tr.journey!.id === journey.id) && <button className="text-btn" onClick={() => edit({ ...trip, journey: { ...journey, status: 'completed' } })}>{t('Ce voyage est-il terminé ?')}</button>}{journey.status === 'completed' && collection.trips.some(tr => tr.journey!.id === journey.id) && <button className="text-btn" onClick={() => { setClosing(trip); setConfirmed(world.visits.filter(v => v.stayId === journey.id).map(v => v.country)); }}>{t('Confirmer mes visites')}</button>}</div></div></article>;
++        return <article className="journey-card panel" key={journey.id}><button className="journey-cover" aria-label={t('Ouvrir {title}', { title: journey.title })} onClick={() => open(journey.id)}><img src={journey.cover} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/travel-landscape.svg'; }}/><span className="journey-cover-tag"><Compass size={14}/>{journey.destinations || t('À imaginer')}</span></button><div className="journey-card-body"><span className="journey-status">{t(statuses[journey.status || 'idea'])}{role(journey.id) !== 'owner' ? ' · ' + t('Partagés avec moi') : ''}</span><TimingBadge trip={trip} instant={instant}/><button className="journey-title" onClick={() => open(journey.id)}><h2>{journey.title}</h2><ArrowRight size={20}/></button><p className="muted">{journey.description || t('Les beaux détours commencent ici.')}</p><div className="journey-details"><span><MapPin size={14}/>{tp(trip.cities.length, '{count} étape', '{count} étapes')}</span><span><CalendarDays size={14}/>{tp(days, '{count} journée', '{count} journées')}</span>{trip.departureDate && <time dateTime={trip.departureDate}>{formatCivilDate(trip.departureDate, language)}</time>}</div><p className="journey-countries">{(journey.countries || []).map(code => countryName(code, language)).join(' · ')}</p><div className="journey-card-actions"><button type="button" className="text-btn" onClick={() => openMemories(journey.id)}><Images size={14}/>{t('Mes souvenirs')}</button>{writable(journey.id) && collection.trips.some(tr => tr.journey!.id === journey.id) && <><button className="text-btn" onClick={() => { edit(readTrip(localStorage, trip.journey!.id)); }}><Pencil size={14}/>{t('Modifier le voyage')}</button><button className="text-btn" onClick={() => { if (persist(duplicateTrip(readTrip(localStorage, journey.id)))) setMessage(t('Copie indépendante créée, avec les dates, réservations et dépenses.')); }}><Copy size={14}/>{t('Dupliquer')}</button></>}</div>{role(journey.id) !== 'owner' && <><button className="text-btn" aria-pressed={world.participation?.includes(journey.id) || false} onClick={() => void changeWorld({ ...world, participation: world.participation?.includes(journey.id) ? world.participation.filter(id => id !== journey.id) : [...world.participation || [], journey.id] }).catch(() => {})}>{t(world.participation?.includes(journey.id) ? 'Ma participation est confirmée' : 'Je participe à ce voyage')}</button><p className="muted small">{t('Participer ne confirme aucune visite. Les séjours réellement effectués se confirment séparément.')}</p></>}<div className="journey-card-actions">{collection.trips.some(tr => tr.journey!.id === journey.id) && <><button className="text-btn" onClick={() => persist(returnTrip(readTrip(localStorage, journey.id), journey.title + ' — ' + t('Nouveau départ')))}>{t('Repartir ici')}</button><button className="text-btn" onClick={() => setSharing(readTrip(localStorage, journey.id))}>{t('Partager et historique')}</button>{role(journey.id) === 'owner' && <><button className="text-btn" onClick={() => setDeleting(trip)}>{t('Supprimer')}</button></>}</>}{journey.endDate && journey.endDate < dateInTimezone(validTimezone(journey.timezone) ? journey.timezone : 'UTC') && ['planning', 'ongoing'].includes(journey.status || '') && role(journey.id) === 'owner' && collection.trips.some(tr => tr.journey!.id === journey.id) && <button className="text-btn" onClick={() => edit({ ...trip, journey: { ...journey, status: 'completed' } })}>{t('Ce voyage est-il terminé ?')}</button>}{journey.status === 'completed' && collection.trips.some(tr => tr.journey!.id === journey.id) && <button className="text-btn" onClick={() => { setClosing(trip); setConfirmed(world.visits.filter(v => v.stayId === journey.id).map(v => v.country)); }}>{t('Confirmer mes visites')}</button>}</div></div></article>;
+       })}</div> : <section className="journeys-empty panel">{!displayTrips.length && !collection.problems.length && !collection.recoveries.length && !collection.divergence && <FirstNotebookMascot/>}<BookOpen size={44} strokeWidth={1.2}/><h2>{needle ? t('Aucun carnet ne correspond à « {query} ».', { query: query.trim() }) : t(displayTrips.length ? 'Aucun voyage pour ces filtres.' : 'Ton prochain voyage commence ici.')}</h2>{needle ? <button type="button" className="btn btn-secondary" onClick={() => setQuery('')}>{t('Effacer la recherche')}</button> : <><p>{t('Crée ton carnet, puis ajoute tes étapes, journées et bonnes adresses. Tu peux aussi importer une sauvegarde existante.')}</p><button className="btn btn-primary" onClick={() => edit('new')}><Plus size={16}/>{t('Créer mon premier carnet')}</button></>}</section>}
+       <section className="journeys-import panel"><div><p className="eyebrow">{t('À GARDER, À RETROUVER')}</p><h2>{t('Tes carnets voyagent avec toi.')}</h2><p className="muted">{t('Importe un ancien carnet ou une collection JSON. Chaque import ajoute une copie indépendante.')}</p><p className="muted small">{t('Pour un PDF texte ou Word (.docx), utilise « Créer depuis un planning ».')}</p></div><div className="journeys-import-actions"><button className="btn btn-secondary" onClick={() => fileInput.current?.click()}><Upload size={16}/>{t('Importer un fichier')}</button>{collection.trips.length > 0 && <button className="btn btn-secondary" onClick={exportCollection}><Download size={16}/>{t('Exporter mes voyages')}</button>}<button className="text-btn" onClick={() => persist(chinaTrip(), true)}>{t('Ajouter l’exemple Chine')}<ArrowRight size={14}/></button>{collection.legacyCopy && <button className="text-btn" onClick={() => downloadText(collection.legacyCopy!, 'a-l-est-avant-migration-v1.json')}>{t('Sauvegarde avant migration')}</button>}{collection.legacyRecovery && <button className="text-btn" onClick={()=>{let raw=collection.legacyRecovery!;try {const value=JSON.parse(raw);if(typeof value.raw==='string')raw=value.raw;}catch { /* Preserve an unparsed legacy source for download. */ }downloadText(raw,'a-l-est-ancienne-copie.json');}}>{t('Ancienne copie de secours')}</button>}</div></section>
+       {collection.recoveries.length > 0 && <section className="panel journeys-recovery"><h2>{t('Carnets supprimés : copies de récupération')}</h2><p className="muted">{t('Télécharge une copie, puis importe-la pour créer une nouvelle préparation. Tes souvenirs ne changent pas.')}</p><div className="journeys-recovery-list">{collection.recoveries.map(copy => { let title = copy.id; try { title = parseTrip(copy.raw).state.journey!.title; } catch { /* An unreadable recovery remains downloadable. */ } return <article className="journeys-recovery-item" key={copy.id}><h3>{title}</h3><button className="text-btn" onClick={() => downloadText(copy.raw, 'detours-carnet-supprime-' + copy.id + '.json')}><Download size={14}/>{t('Télécharger la copie de récupération')}</button></article>; })}</div></section>}
+diff --git a/src/components/LiveActivities.tsx b/src/components/LiveActivities.tsx
+index 5d21d16..ec05ee1 100644
+--- a/src/components/LiveActivities.tsx
++++ b/src/components/LiveActivities.tsx
+@@ -25,7 +25,7 @@ const phaseLabel = { dawn: 'Le jour se lève', day: 'En pleine journée', evenin
+ const PhaseIcon = { dawn: Sunrise, day: Sun, evening: Sunset, night: Moon } as const;
+ 
+ export default function LiveActivities({ state, city, day, timezone }: { state: StoredState; city: City; day: Day; timezone: string }) {
+-  const { t, language } = useLocale();
++  const { t, tp, language } = useLocale();
+   const cloud = useCloud();
+   const now = useMinuteClock();
+   const locale = localeFor(language);
+@@ -54,18 +54,18 @@ export default function LiveActivities({ state, city, day, timezone }: { state:
+       <article className={`panel live-card live-sync live-sync-${syncState}`}>
+         <div className="live-row"><span className="live-chip live-green" aria-hidden="true">{syncState === 'offline' ? <WifiOff size={16}/> : syncState === 'ready' ? <CheckCircle2 size={16}/> : <RefreshCw size={16} className={syncState === 'working' ? 'live-spin' : ''}/>}</span><div className="live-titles"><p className="live-eyebrow">{t('Carnet')} · {state.journey?.title || city.name}</p><p className="live-title" role="status">{syncTitle}</p></div><span className="live-bars" aria-hidden="true">{[0, 1, 2, 3].map(i => <i key={i}/>)}</span></div>
+         <div className="live-track" aria-hidden="true"><i/></div>
+-        <p className="live-foot">{t('Dans ce carnet : étapes {steps} · hébergements {stays}', { steps: counts.steps, stays: counts.stays })}</p>
++        <p className="live-foot">{t('Dans ce carnet : activités {steps} · hébergements {stays}', { steps: counts.steps, stays: counts.stays })}</p>
+         {syncState === 'offline' && <p className="live-sub live-small">{t('Internet indisponible. Les changements peuvent rester enregistrés ici en attendant l’envoi.')}</p>}
+       </article>
+ 
+       <article className="panel live-card live-detour">
+-        <div className="live-row"><span className="live-chip live-green" aria-hidden="true"><Compass size={17}/></span><div className="live-titles"><p className="live-eyebrow">{t('Le détour du jour')}</p><p className="live-title">{detour.total ? detour.detours ? t('Faites avant leur tour : {count}', { count: detour.detours }) : t('Dans l’ordre prévu, pour l’instant') : t('Aucune étape prévue pour cette journée.')}</p></div><p className="live-hero live-green"><span key={detour.done} className="live-roll">{detour.done}</span><small>/{detour.total}</small></p></div>
+-        {detour.total > 0 && <svg className="live-path" viewBox="0 0 200 44" role="img" aria-label={`${detour.done} / ${detour.total} ${t('étapes vécues')}`}>
++        <div className="live-row"><span className="live-chip live-green" aria-hidden="true"><Compass size={17}/></span><div className="live-titles"><p className="live-eyebrow">{t('Le détour du jour')}</p><p className="live-title">{detour.total ? detour.detours ? t('Faites avant leur tour : {count}', { count: detour.detours }) : t('Dans l’ordre prévu, pour l’instant') : t('Aucune activité prévue pour cette journée.')}</p></div><p className="live-hero live-green"><span key={detour.done} className="live-roll">{detour.done}</span><small>/{detour.total}</small></p></div>
++        {detour.total > 0 && <svg className="live-path" viewBox="0 0 200 44" role="img" aria-label={`${tp(detour.total, '{done} / {count} activité vécue', '{done} / {count} activités vécues', { done: detour.done })}`}>
+           <path d={`M${xs(0)} 30H${xs(Math.max(0, n - 1))}`} className="live-planned"/>
+           {livedPath && <path key={livedPath} d={livedPath} pathLength={1} className="live-lived"/>}
+           {detour.steps.map(step => <g key={step.id} transform={`translate(${xs(step.index).toFixed(1)} ${step.detour ? 12 : 30})`} className={`live-node ${step.done ? 'is-done' : ''} ${step.detour ? 'is-detour' : ''}`}><title>{step.title}</title>{step.detour && <circle r="8" className="live-node-halo"/>}<circle r={step.done ? 4.5 : 3.5}/></g>)}
+         </svg>}
+-        <p className="live-foot live-legend"><i className="live-key-planned" aria-hidden="true"/>{t('prévu')}<i className="live-key-lived" aria-hidden="true"/>{t('vécu')}<span className="live-spacer"/>{t('D’après l’ordre où tu coches les étapes.')}</p>
++        <p className="live-foot live-legend"><i className="live-key-planned" aria-hidden="true"/>{t('prévu')}<i className="live-key-lived" aria-hidden="true"/>{t('vécu')}<span className="live-spacer"/>{t('D’après l’ordre où tu coches les activités.')}</p>
+       </article>
+     </div>
+   </section>;
+diff --git a/src/components/NowView.tsx b/src/components/NowView.tsx
+index 5981125..1fe1720 100644
+--- a/src/components/NowView.tsx
++++ b/src/components/NowView.tsx
+@@ -37,7 +37,7 @@ export default function NowView({state,onNavigate,notify,onChange,onCorrect}:{st
+   const copy=async()=>{try{await navigator.clipboard.writeText(text);notify(t('Texte copié.'));}catch{notify(t('Copie indisponible : sélectionne le nom affiché pour le copier.'));}};
+   const jump=(view:View)=>{if(current)onNavigate(current.city.id,current.day.id,view);};
+   return <section className="now-view" aria-labelledby="now-title">
+-    <header className="section-header"><div><p className="eyebrow">{t('Les informations du carnet, au bon endroit')}</p><h2 id="now-title">{t('Maintenant')}</h2><p className="muted">{t('Sans suivi de position. Choisis la journée que tu veux consulter.')}</p></div></header>
++    <header className="section-header"><div><h2 id="now-title">{t('Les informations du carnet, au bon endroit')}</h2><p className="muted">{t('Sans suivi de position. Choisis la journée que tu veux consulter.')}</p></div></header>
+     <div className="now-controls panel">
+       <label className="field">{t('Date choisie')}<input aria-label={t('Date choisie')} type="date" value={date||''} onChange={e=>{setDate(e.target.value||null);setSelected('');setShow(false);}}/></label>
+       <button className="btn btn-secondary" onClick={()=>{setDate(null);setSelected('');setInstant(new Date());setShow(false);}}>{t('Aujourd’hui dans le fuseau de chaque étape')}</button>
+@@ -47,7 +47,7 @@ export default function NowView({state,onNavigate,notify,onChange,onCorrect}:{st
+     {current&&details&&<LiveActivities state={state} city={current.city} day={current.day} timezone={timezone}/>}
+     {!current?<p className="panel">{t('Aucune journée datée ne correspond. Choisis une journée ou attribue ses dates dans la vue d’ensemble.')}</p>:details&&<div className="now-grid">
+       <article className="panel now-card"><h3>{t('Mon hébergement')}</h3>{details.stay?<><h4>{details.stay.name}</h4><p className="now-local">{localName||t('Nom local non renseigné')}</p><p className="now-address">{address||t('Adresse non renseignée')}</p><p className="muted small">{t('Adresse recopiée du carnet : langue à vérifier, aucune traduction automatique.')}</p>{!details.stayDateMatches&&<p role="status">{t('Les dates de cet hébergement ne couvrent pas cette journée.')}</p>}<button className="btn btn-primary" onClick={()=>{setSelected(current.day.id);setDestination('stay');setReturnCity('');setShow(true);}}>{t('À montrer')}</button></>:<p>{t('Aucun hébergement renseigné pour cette ville.')}</p>}<button className="text-btn" onClick={()=>jump('practical')}>{t('Ouvrir les hébergements')}</button></article>
+-      <article className="panel now-card"><h3>{t('Prochaine étape du planning')}</h3><p className="muted small">{t('Première activité encore à faire dans l’ordre saisi, sans estimation horaire.')}</p>{details.next?<><h4>{details.next.title}</h4>{details.next.chineseName&&<p className="now-local">{details.next.chineseName}</p>}<p>{details.next.period}</p><MapActions city={current.city} place={placeStep(details.next)} next={details.following?placeStep(details.following):undefined}/><button className="btn btn-secondary" onClick={()=>{setDestination(details.next!.id);setReturnCity('');setShow(true);}}>{t('Montrer ce lieu')}</button></>:<p>{t('Aucune activité restante pour cette journée.')}</p>}<button className="text-btn" onClick={()=>jump('planning')}>{t('Ouvrir cette journée')}</button></article>
++      <article className="panel now-card"><h3>{t('Prochaine activité du planning')}</h3><p className="muted small">{t('Première activité encore à faire dans l’ordre saisi, sans estimation horaire.')}</p>{details.next?<><h4>{details.next.title}</h4>{details.next.chineseName&&<p className="now-local">{details.next.chineseName}</p>}<p>{details.next.period}</p><MapActions city={current.city} place={placeStep(details.next)} next={details.following?placeStep(details.following):undefined}/><button className="btn btn-secondary" onClick={()=>{setDestination(details.next!.id);setReturnCity('');setShow(true);}}>{t('Montrer ce lieu')}</button></>:<p>{t('Aucune activité restante pour cette journée.')}</p>}<button className="text-btn" onClick={()=>jump('planning')}>{t('Ouvrir cette journée')}</button></article>
+       <article className="panel now-card"><h3>{t('Réservation du jour')}</h3>{details.reservation?<><h4>{details.reservation.title}</h4><p>{t('Réservation confirmée')}</p>{state.notes[details.reservation.id]&&<p className="now-note">{state.notes[details.reservation.id]}</p>}</>:!details.transfer&&<p>{t('Aucune réservation confirmée renseignée pour cette journée.')}</p>}{details.transfer&&<><h4>{details.transfer.label}</h4><p>{details.transfer.departure.replace('T',' ')} · {details.transfer.departureTimezone||stageTimezone(state,current.city)}</p><p>{details.transfer.fromStation} → {details.transfer.toStation}</p><p className="now-note">{details.transfer.reference}</p><button className="text-btn" onClick={()=>jump('transport')}>{t('Ouvrir mes transports')}</button></>}</article>
+       <article className="panel now-card"><h3>{t('Note du jour')}</h3><p className="now-note">{details.note||t('Aucune note saisie pour cette journée.')}</p><button className="text-btn" onClick={()=>jump('planning')}>{t('Ouvrir cette journée')}</button></article>
+     </div>}
+diff --git a/src/components/OfflineStatus.tsx b/src/components/OfflineStatus.tsx
+index ca60e52..21e1d61 100644
+--- a/src/components/OfflineStatus.tsx
++++ b/src/components/OfflineStatus.tsx
+@@ -70,12 +70,12 @@ export default function OfflineStatus({ state, saving, storageError }: { state:
+       <ul className="offline-checklist">
+         <li><span>{t('Planning, adresses, réservations et notes')}</span><strong>{available(current && !!result?.saved)}</strong></li>
+         <li><span>{t('Documents joints : {count}', { count: state.documents?.length || 0 })}</span><strong>{available(current && !!result?.saved)}</strong></li>
+-        <li><span>{t('Application, polices et vues différées')}</span><strong>{available(!!result?.assets.ready)}</strong></li>
+-        <li><span>{t('Contours locaux du monde')}</span><strong>{available(!!result?.assets.mapReady)}</strong></li>
++        <li><span>{t('L’application elle-même')}</span><strong>{available(!!result?.assets.ready)}</strong></li>
++        <li><span>{t('La carte du monde, sans les rues')}</span><strong>{available(!!result?.assets.mapReady)}</strong></li>
+         <li><span>{t('Cartes de rues, liens et couvertures externes')}</span><strong>{t('Internet requis')}</strong></li>
+       </ul>
+       <p className="muted small">{receipt ? <>{t('Dernier contrôle :')} <time dateTime={receipt.checkedAt}>{checkedDate}</time></> : t('Aucun contrôle enregistré pour ce carnet.')}{result && !current && <> · {t('Carnet modifié : vérifie de nouveau avant le départ.')}</>}</p>
+-      <p className="muted small">{t(status === 'dev' ? 'Le cache hors ligne se prépare dans la version publiée ou la version de production. Garde aussi une sauvegarde JSON.' : 'Ce contrôle relit cette copie et les ressources de la version ouverte. Il ne constitue pas une sauvegarde sur un autre appareil.')}</p>
++      <p className="muted small">{t(status === 'dev' ? 'Le hors-ligne ne fonctionne que dans l’appli publiée. Garde aussi une sauvegarde.' : 'Ce contrôle vérifie ce qui est enregistré sur cet appareil. Ce n’est pas une sauvegarde.')}</p>
+       <InstallHelp/>
+       <StoragePersistence/>
+       <details className="offline-recovery"><summary>{t('Retrouver mes données')}</summary><ol>
+diff --git a/src/components/PlanningImport.tsx b/src/components/PlanningImport.tsx
+index 19ca0e1..8394479 100644
+--- a/src/components/PlanningImport.tsx
++++ b/src/components/PlanningImport.tsx
+@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Check, Download, ListChecks, Plus, Sparkles, Square
+ import { Modal } from './Modal';
+ import { useLocale } from '../i18n';
+ import { categoryLabels, downloadText } from '../lib';
++import { localeFor } from '../locale-utils';
+ import type { TripStorage } from '../cloud/storage';
+ import type { StoredState } from '../types';
+ import { applyDepartureDate, correctField, draftSummary, unstructuredNotes, validateDraft } from '../planning-import/draft';
+@@ -35,7 +36,7 @@ const evidenceLabels: Record<string, string> = { title: 'Titre', name: 'Ville, r
+ const extractionErrors: Record<string, string> = { unavailable: 'Analyse IA indisponible : service non activé ou compte non connecté. La saisie manuelle reste disponible.', authentication: 'Connecte-toi pour analyser ce programme.', input: 'Le texte dépasse 50 000 caractères. Réduis-le avant analyse ; rien n’a été tronqué.', quota: 'Limite d’analyse atteinte. Réessaie plus tard ; ton texte est conservé.', timeout: 'L’analyse a dépassé le délai. Ton texte est conservé.', cancelled: 'Analyse annulée. Ton texte est conservé.', provider: 'Analyse impossible. Le texte est conservé.', invalid: 'Réponse IA invalide. Le texte est conservé.' };
+ 
+ export default function PlanningImport({ storage, scope, token, onCreated, onClose }: { storage: TripStorage; scope: string; token?: string; onCreated: (state: StoredState) => void; onClose: () => void }) {
+-  const { t, language } = useLocale();
++  const { t, tp, language } = useLocale();
+   const [error, setError] = useState('');
+   const [initial] = useState(() => {
+     try { return { session: withDefaults(loadSession(storage, scope) || createSession(scope)), failed: false }; }
+@@ -189,7 +190,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+     </details>}
+     {!draft ? <>
+       <label className="field">{t('Ton programme')}<textarea rows={10} autoFocus value={session.source} disabled={blocked} onChange={event => { stop(); update({ ...current.current, source: event.target.value }); }} aria-describedby="planning-source-limit"/></label>
+-      <p id="planning-source-limit" className="muted small">{session.source.length.toLocaleString()} / {MAX_SOURCE_LENGTH.toLocaleString()} {t('caractères')}</p>
++      <p id="planning-source-limit" className="muted small">{session.source.length.toLocaleString(localeFor(language))} / {MAX_SOURCE_LENGTH.toLocaleString(localeFor(language))} {t('caractères')}</p>
+       <label className="field">{t('Ouvrir un fichier texte ou Markdown')} · PDF / DOCX<input ref={fileInput} type="file" aria-label={t('Ouvrir un fichier texte ou Markdown')} accept={PLANNING_FILE_ACCEPT + ',.json,application/json'} disabled={blocked || busy} aria-describedby="planning-file-help" onChange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; if (file) void openFile(file); }}/></label>
+       <p id="planning-file-help" className="muted small">{t('TXT/Markdown UTF-8 : 200 Ko. PDF texte/DOCX : 10 Mo, 50 pages PDF, 50 000 caractères. Aucun OCR. Extraction locale, sans envoi du document.')}</p>
+       <p className="muted small">{t('Hors ligne : ouvre Détours en ligne et attends sa préparation complète avant de partir. Les modules de lecture sont ensuite disponibles sans réseau.')}</p>
+@@ -223,11 +224,11 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+     </> : <form noValidate onInput={event => clearFieldIssue(event.target, t)} onSubmit={event => void create(event)}>
+       {session.preparedTrip && <p className="notice">{t('Création préparée. Réessayer termine le même carnet sauvegardé ; les corrections sont verrouillées.')}</p>}
+       <fieldset className="planning-review-fields" disabled={!!session.preparedTrip}>
+-      <div className="planning-summary" role="status">{[t(summary!.days === 1 ? '{count} journée' : '{count} journées', {count:summary!.days}), t(summary!.activities + summary!.suggestions === 1 ? '{count} proposition' : '{count} propositions', {count:summary!.activities + summary!.suggestions}), t(passages.length === 1 ? '{count} passage à vérifier' : '{count} passages à vérifier', {count:passages.length})].join(' · ')}</div>
++      <div className="planning-summary" role="status">{[tp(summary!.days, '{count} journée', '{count} journées'), tp(summary!.activities + summary!.suggestions, '{count} proposition', '{count} propositions'), tp(passages.length, '{count} passage à vérifier', '{count} passages à vérifier')].join(' · ')}</div>
+       {summary!.activities + summary!.suggestions === 0 && <p className="notice warning-notice">{t('Aucune activité proposée. Le texte est conservé ; ajoute les éléments manquants avant la création.')}</p>}
+       {passages.length > 0 && <section className="planning-passages" aria-label={t('Passages à vérifier')}>
+         <Mascot state="attention"/>
+-        <p className="muted small">{t('Blocs non traités, conflits, rattachements incomplets ou champs ambigus. Les notes explicites restent accessibles plus bas.')}</p>
++        <p className="muted small">{t('Ces passages n’ont pas pu être rangés avec certitude. Vérifie-les avant de créer le carnet.')}</p>
+         {passages.map((passage,index) => <details key={`${passage.kind}:${passage.target}:${index}`}>
+           <summary>{t('Passage à vérifier {count}', {count:index+1})} · {t(passage.kind === 'conflict' ? 'Conflit' : passage.kind === 'assignment' ? 'Affectation ville / journée' : passage.kind === 'compact' ? 'Programme compact à vérifier' : passage.kind === 'ambiguous' ? 'Champ ambigu' : 'Bloc non traité')}</summary>
+           <pre className="planning-source">{passage.quote}</pre>{passage.kind === 'compact' && <><p>{t('Plusieurs moments ou lieux semblent réunis dans un titre. Vérifie les activités : cette ligne n’a pas été découpée automatiquement.')}</p><button type="button" className="text-btn" onClick={()=>keepNote(passage.quote)}>{t('J’ai vérifié ce regroupement')}</button></>}
+@@ -238,6 +239,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+           </div>}
+         </details>)}
+       </section>}
++      {passages.length > 0 && <details className="planning-more"><summary>{t('En savoir plus')}</summary><p className="muted small">{t('Par exemple : un bloc de texte non reconnu, deux informations qui se contredisent, une activité sans ville ni journée, ou un champ qui peut se lire de deux façons. Tes notes restent visibles plus bas.')}</p></details>}
+       {(!draft.title.trim() || draft.cities.some(city => !city.name.trim())) && <p className="notice">{t('Le titre du voyage ou une ville n’a pas pu être identifié avec certitude. Complète les champs vides avant de créer le carnet ; aucune destination n’a été inventée.')}</p>}
+       <label className="field">{t('Titre du voyage')}<input id="planning-title" required maxLength={140} value={draft.title} onChange={e => changeDraft(d => correctField(d, 'title', e.target.value))}/></label>
+       {provenance(draft.evidence)}
+diff --git a/src/components/PracticalView.tsx b/src/components/PracticalView.tsx
+index 1012f2c..2417e55 100644
+--- a/src/components/PracticalView.tsx
++++ b/src/components/PracticalView.tsx
+@@ -57,7 +57,7 @@ export default function PracticalView({ state, onChange, notify }: Props) {
+     form.reset();setPhraseError('');notify(t('Phrase ajoutée.'));
+   }
+   return <section className="practical-view">
+-    <div className="section-header"><div><div className="eyebrow">{t("Votre compagnon de voyage")}</div><h2>{t("Pratique")}</h2><p className="practical-muted">{t("Adresses, dépenses et essentiels à garder sous la main.")}</p></div></div>
++    <div className="section-header"><div><h2>{t("Ton compagnon de voyage")}</h2><p className="practical-muted">{t("Adresses, dépenses et essentiels à garder sous la main.")}</p></div></div>
+     <div className="practical-tabs" role="tablist" aria-label={t("Outils pratiques")}>{tabs.map((label, index) => <button key={label} id={`practical-tab-${index}`} role="tab" aria-selected={tab === index} aria-controls={`practical-panel-${index}`} tabIndex={tab === index ? 0 : -1} onClick={() => setTab(index)} onKeyDown={event => keyTab(event, index)}>{t(label)}</button>)}</div>
+     <div id={`practical-panel-${tab}`} role="tabpanel" aria-labelledby={`practical-tab-${tab}`} tabIndex={0}>
+       {tab === 0 && <div className="practical-grid">{state.cities.length === 0 && <p>{t("Ajoutez une ville dans le planning pour renseigner votre hébergement.")}</p>}{state.cities.map(city => {
+diff --git a/src/components/SharePanel.tsx b/src/components/SharePanel.tsx
+index 357daee..baa72c0 100644
+--- a/src/components/SharePanel.tsx
++++ b/src/components/SharePanel.tsx
+@@ -7,7 +7,7 @@ import { supabase } from '../cloud/client';
+ import { splitContent, joinContent } from '../cloud/projection';
+ import { AccountStorage } from '../cloud/storage';
+ import { archive, tripKey, readTrip, parseTrip } from '../journeys';
+-import { downloadText } from '../lib';
++import { citySubtitle, downloadText } from '../lib';
+ import type { StoredState } from '../types';
+ import MapActions from './MapActions';
+ import './SharedTrip.css';
+@@ -61,7 +61,7 @@ export function ReadOnlyTrip({ state, onHome, onCopy, accountControl }: { state:
+     </header>
+     <section className="shared-trip-planning" aria-labelledby="shared-planning-title"><div className="shared-planning-heading"><h2 id="shared-planning-title">{t('Le planning partagé')}</h2><p>{t('Consulte les étapes préparées par le propriétaire du carnet.')}</p></div>
+       {!shared.cities.length ? <div className="panel shared-trip-empty"><span aria-hidden="true"><BookOpen size={30}/></span><div><h3>{t('Le voyage prend forme')}</h3><p>{t('Aucune étape n’a encore été ajoutée. Le planning apparaîtra ici lorsque le propriétaire le complétera.')}</p><p className="muted">{t('Pour proposer tes idées directement dans ce carnet, demande au propriétaire un accès éditeur.')}</p></div></div> : <div className="shared-cities">{shared.cities.map((city, index) => <section className="panel shared-city" key={city.id}>
+-        <header className="shared-city-heading"><span className="shared-city-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{city.name}</h3>{city.subtitle && <p>{city.subtitle}</p>}</div></header>
++        <header className="shared-city-heading"><span className="shared-city-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><div><h3>{city.name}</h3>{citySubtitle(city) && <p>{citySubtitle(city)}</p>}</div></header>
+         {!city.days.length && <p className="shared-day-empty">{t('Les journées de cette étape restent à préparer.')}</p>}
+         {city.days.map(day => <section className="shared-day" key={day.id}><header><h4>{day.title}</h4>{day.date && <span>{day.date}</span>}</header>{day.steps.length ? <ol className="shared-steps">{day.steps.map((step, i) => <li key={step.id}><div className="shared-step-title"><h5>{step.title}</h5>{step.period && <span>{step.period}</span>}</div>{step.description && <p>{step.description}</p>}<MapActions city={city} place={step} next={day.steps[i + 1]}/></li>)}</ol> : <p className="shared-day-empty">{t('Les activités de cette journée restent à préparer.')}</p>}</section>)}
+       </section>)}</div>}
+@@ -69,7 +69,7 @@ export function ReadOnlyTrip({ state, onHome, onCopy, accountControl }: { state:
+   </main>;
+ }
+ export default function SharePanel({ state, onClose }: { state: StoredState; onClose: () => void }) {
+-  const { t, dateLocale } = useLocale();
++  const { t, tp, dateLocale } = useLocale();
+   const cloud = useCloud();
+   const id = state.journey!.id;
+   const [invitations, setInvitations] = useState<Invitation[]>([]);
+@@ -144,7 +144,7 @@ export default function SharePanel({ state, onClose }: { state: StoredState; onC
+         </div>
+       </>}
+       <section className="share-card"><h3>{t('Historique du planning')}</h3><p className="muted">{t('Les 30 dernières versions du planning sont conservées. Restaurer crée une nouvelle version sans modifier les droits ni les détails actuels du carnet.')}</p>{!versions.length && <p className="share-empty">{t('Aucune version pour le moment.')}</p>}{versions.map(v => <div className="share-version" key={v.revision}><div><strong>{t('Version {revision}', { revision: v.revision })} · {t(v.action === 'restore' ? 'Restauration' : v.action === 'delete' ? 'Suppression' : 'Modification')}</strong><p>{new Date(v.created_at).toLocaleString(dateLocale)} · {v.author_id === cloud.session?.user.id ? t('Moi') : t('Membre {id}', { id: v.author_id.slice(0, 8) })}</p></div><button className="btn btn-secondary" disabled={busy} onClick={() => void run(async () => { const { data, error } = await supabase!.from('detours_versions').select('content').setHeader('Authorization', 'Bearer ' + cloud.session!.access_token).eq('trip_id', id).eq('revision', v.revision).single(); if (error) throw error; setRestoringContent(data.content as StoredState); setRestore(v.revision); })}>{t('Voir cette version')}</button></div>)}</section>
+-      {restore && restoringContent && <section className="share-card share-restore"><h3>{t('Version {revision}', { revision: restore })}</h3><p>{restoringContent.journey!.title} · {restoringContent.cities.length} {t('étapes')}</p><div className="share-row-actions"><button className="btn btn-secondary" onClick={() => downloadText(JSON.stringify(archive(restoringContent), null, 2), 'detours-version-' + restore + '.json')}><Download size={14}/>{t('Exporter cette version')}</button>{writable && <button className="btn btn-primary" disabled={busy || !synced} onClick={() => void run(async () => {
++      {restore && restoringContent && <section className="share-card share-restore"><h3>{t('Version {revision}', { revision: restore })}</h3><p>{restoringContent.journey!.title} · {tp(restoringContent.cities.length, '{count} étape', '{count} étapes')}</p><div className="share-row-actions"><button className="btn btn-secondary" onClick={() => downloadText(JSON.stringify(archive(restoringContent), null, 2), 'detours-version-' + restore + '.json')}><Download size={14}/>{t('Exporter cette version')}</button>{writable && <button className="btn btn-primary" disabled={busy || !synced} onClick={() => void run(async () => {
+         const storage = cloud.storage as AccountStorage;
+         const current = storage.record(tripKey(id))!;
+         if (current.pending || current.conflict) throw new Error('Pending edits');
+diff --git a/src/components/TravelInteractions.tsx b/src/components/TravelInteractions.tsx
+index 67bbd0d..e64fbb9 100644
+--- a/src/components/TravelInteractions.tsx
++++ b/src/components/TravelInteractions.tsx
+@@ -4,7 +4,7 @@ import { useLocale } from '../i18n';
+ import type { City } from '../types';
+ 
+ export function StoryRail({ cities, onNavigate }: { cities: City[]; onNavigate: (city: string, day: string) => void }) {
+-  const { t } = useLocale();
++  const { t, tp } = useLocale();
+   const ref = useRef<HTMLDivElement>(null);
+   const id = useId();
+   if (!cities.length) return null;
+@@ -13,7 +13,7 @@ export function StoryRail({ cities, onNavigate }: { cities: City[]; onNavigate:
+     <div className="travel-section-heading"><h2 id={id}>{t('Les étapes à découvrir')}</h2>{cities.length > 1 && <div className="inline-actions"><button type="button" className="icon-btn" onClick={() => scroll(-1)} aria-label={t('Étapes précédentes')}><ArrowLeft size={18}/></button><button type="button" className="icon-btn" onClick={() => scroll(1)} aria-label={t('Étapes suivantes')}><ArrowRight size={18}/></button></div>}</div>
+     <div ref={ref} className="travel-story-rail">{cities.map(city => <button type="button" className="travel-story" key={city.id} disabled={!city.days.length} onClick={() => onNavigate(city.id, city.days[0].id)} aria-label={t('Ouvrir les journées de {city}', { city: city.name })}>
+       <img src={city.image} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.onerror = null; if (!event.currentTarget.src.endsWith('/travel-landscape.svg')) event.currentTarget.src = '/travel-landscape.svg'; }}/><span className="story-glass" aria-hidden="true"/>
+-      <span className="travel-story-copy"><strong>{city.name}</strong><span>{t('{count} journées', { count: city.days.length })}<ArrowRight size={17}/></span></span>
++      <span className="travel-story-copy"><strong>{city.name}</strong><span>{tp(city.days.length, '{count} journée', '{count} journées')}<ArrowRight size={17}/></span></span>
+     </button>)}</div>
+   </section>;
+ }
+diff --git a/src/components/TravelMemories.tsx b/src/components/TravelMemories.tsx
+index 76fd7b4..f9b4f15 100644
+--- a/src/components/TravelMemories.tsx
++++ b/src/components/TravelMemories.tsx
+@@ -17,7 +17,7 @@ function MemoryImage({ src, title }: { src?: string; title: string }) {
+ /** Read-only projection of the existing private media store; no new persistence or network. */
+ export default function TravelMemories({ state, onNavigate }: { state: StoredState; onNavigate?: (city: string, day: string) => void }) {
+   const { storage } = useCloud();
+-  const { t, language } = useLocale();
++  const { t, tp, language } = useLocale();
+   const titleId = useId();
+   const scope = storage.accountId ? `account:${storage.accountId}` : 'local';
+   const trip = state.journey!.id;
+@@ -63,7 +63,7 @@ export default function TravelMemories({ state, onNavigate }: { state: StoredSta
+     <div className="memory-box-scene" data-open={opened}>
+       <div className="memory-box-prints" aria-hidden="true">{photos.slice(0, 3).map((row, index) => <span key={row.day} style={{ '--print-index': index } as CSSProperties}><MemoryImage key={media.urls[row.day]} src={media.urls[row.day]} title=""/><span>{row.title}</span></span>)}{!photos.length && <span className="memory-empty-print"><Camera size={32}/></span>}</div>
+       <button type="button" className="memory-box-lid" aria-expanded={opened} aria-label={t(opened ? 'Refermer la boîte à photos' : 'Ouvrir la boîte à photos')} onClick={() => setOpened(!opened)}>
+-        <span className="memory-box-seal"><Camera size={21}/></span><strong>{t('Les beaux souvenirs')}</strong><span>{state.journey!.title}</span><small>{t('{count} photos', { count: photos.length })}</small>
++        <span className="memory-box-seal"><Camera size={21}/></span><strong>{t('Les beaux souvenirs')}</strong><span>{state.journey!.title}</span><small>{tp(photos.length, '{count} photo', '{count} photos')}</small>
+       </button>
+     </div>
+     <div className="memory-story">
+diff --git a/src/components/TripMap.tsx b/src/components/TripMap.tsx
+index 81b757a..a37da98 100644
+--- a/src/components/TripMap.tsx
++++ b/src/components/TripMap.tsx
+@@ -40,7 +40,7 @@ function markerIcon(index: number, selected = false): L.DivIcon {
+ }
+ 
+ export default function TripMap({ cities, city, steps, selectedStepId, onSelectStep, overview = false, className = '' }: TripMapProps) {
+-  const { t } = useLocale();
++  const { t, tp } = useLocale();
+   const { provider } = useMapPreferences();
+   const containerRef = useRef<HTMLDivElement>(null);
+   const mapRef = useRef<L.Map | null>(null);
+@@ -190,14 +190,14 @@ export default function TripMap({ cities, city, steps, selectedStepId, onSelectS
+   }, [selectedStepId, mapItems, centerLat, centerLng, overview, t]);
+ 
+   return (
+-    <section className={`trip-map ${className}`} aria-label={overview ? t('Carte des villes du voyage') : city.name ? t('Carte des étapes à {city}', {city:city.name}) : t('La carte du monde')}>
++    <section className={`trip-map ${className}`} aria-label={overview ? t('Carte des villes du voyage') : city.name ? t('Carte des activités à {city}', {city:city.name}) : t('La carte du monde')}>
+       <div className="trip-map-stage">
+         <div className="trip-map-canvas" ref={containerRef} />
+-        {!hasCoordinates && <div className="trip-map-notice" role="status">{city.name ? t('Vue de {city} · Ces étapes n’ont pas encore de repère précis.',{city:city.name}) : t('Ajoute des étapes et leurs coordonnées pour retrouver tes repères ici.')}</div>}
++        {!hasCoordinates && <div className="trip-map-notice" role="status">{city.name ? t('Vue de {city} · Ces activités n’ont pas encore de repère précis.',{city:city.name}) : t('Ajoute des activités et leurs coordonnées pour retrouver tes repères ici.')}</div>}
+       </div>
+       <div className="trip-map-footer">
+         <span className="trip-map-legend-dot" aria-hidden="true" />
+-        <span>{t('Repères indicatifs · itinéraires par liens externes')}</span>{!overview && <span className="trip-map-route-note">{t('{count} / {total} étapes repérées · autres adresses dans le planning', {count:plottedSteps.length,total:(steps ?? city.days.flatMap(day=>activeSteps(day))).length})}</span>}
++        <span>{t('Repères indicatifs · itinéraires par liens externes')}</span>{!overview && <span className="trip-map-route-note">{tp((steps ?? city.days.flatMap(day=>activeSteps(day))).length, '{count} / {total} activité repérée · autres adresses dans le planning', '{count} / {total} activités repérées · autres adresses dans le planning', {count:plottedSteps.length,total:(steps ?? city.days.flatMap(day=>activeSteps(day))).length})}</span>}
+         {overview && <span className="trip-map-route-note">{t('Pointillés : ordre des étapes, pas un itinéraire routier.')}</span>}
+       </div>
+       {tilesUnavailable && (
+diff --git a/src/components/TripOverview.tsx b/src/components/TripOverview.tsx
+index a282965..878e458 100644
+--- a/src/components/TripOverview.tsx
++++ b/src/components/TripOverview.tsx
+@@ -8,7 +8,7 @@ import { localeFor } from '../locale-utils';
+ import type { Language } from '../i18n';
+ import { CalendarDays, Download, MapPin, Printer } from 'lucide-react';
+ import { createTripCalendar, datedDayCount, validCalendarDate } from '../calendar';
+-import { amapLink, safeExternalUrl } from '../lib';
++import { amapLink, citySubtitle, safeExternalUrl } from '../lib';
+ import type { StoredState } from '../types';
+ import './TripOverview.css';
+ import { useMapPreferences } from '../MapPreferences';
+@@ -54,7 +54,7 @@ export function printWholeTrip(state: StoredState, language: Language = 'fr', pr
+     const city = provider ? preferredMapCity(sourceCity,provider) : sourceCity;
+     const section = add(doc.body, 'section', '', 'city');
+     add(section, 'h2', `${city.name} · ${city.chineseName}`);
+-    add(section, 'p', city.subtitle);
++    add(section, 'p', citySubtitle(city));
+     for (const note of city.notes) add(section, 'p', note);
+     if (state.notes[city.id]) add(section, 'p', t("Mes notes : {notes}", { notes: state.notes[city.id] }));
+     const stay = state.stays?.find(item => item.cityId === city.id);
+@@ -104,7 +104,7 @@ export function printWholeTrip(state: StoredState, language: Language = 'fr', pr
+ }
+ 
+ export default function TripOverview({ state, onChange, onNavigate, notify }: Props) {
+-  const { t, language } = useLocale();
++  const { t, tp, language } = useLocale();
+   const { provider } = useMapPreferences();
+   const days = state.cities.flatMap(city => city.days);
+   const steps = days.flatMap(day => activeSteps(day));
+@@ -120,10 +120,10 @@ export default function TripOverview({ state, onChange, onNavigate, notify }: Pr
+   };
+   return <section className="trip-overview" aria-labelledby="overview-title">
+     <header className="section-header">
+-      <div><p className="eyebrow">{t("Tout le voyage en un regard")}</p><h2 id="overview-title">{t("Vue d’ensemble")}</h2><p className="muted">{t("Retrouve chaque journée, sa date et ton avancement.")}</p></div>
++      <div><h2 id="overview-title">{t("Tout le voyage en un regard")}</h2><p className="muted">{t("Retrouve chaque journée, sa date et ton avancement.")}</p></div>
+       <div className="overview-actions"><button type="button" disabled={!dated} onClick={exportCalendar}><Download size={18} aria-hidden="true" /> {t("Exporter le calendrier ({count})", { count: dated })}</button><button type="button" onClick={() => { try { printWholeTrip(state, language, provider); } catch (error) { notify(error instanceof Error ? error.message : t("Impression indisponible.")); } }}><Printer size={18} aria-hidden="true" />{t("Imprimer tout le voyage")}</button></div>
+     </header>
+-    <div className="overview-summary"><span><MapPin size={18} aria-hidden="true" /> {t("{count} villes", { count: state.cities.length })}</span><span><CalendarDays size={18} aria-hidden="true" /> {t("{count} journées · {dated} datées", { count: days.length, dated })}</span><span>{t("{done} / {total} activités faites", { done: completed, total: steps.length })}</span><progress max={steps.length || 1} value={completed} aria-label={t("Avancement des activités du voyage")} /></div>
++    <div className="overview-summary"><span><MapPin size={18} aria-hidden="true" /> {tp(state.cities.length, '{count} ville', '{count} villes')}</span><span><CalendarDays size={18} aria-hidden="true" /> {tp(days.length, '{count} journée', '{count} journées')} · {tp(dated, '{count} datée', '{count} datées')}</span><span>{tp(steps.length, '{done} / {count} activité faite', '{done} / {count} activités faites', { done: completed })}</span><progress max={steps.length || 1} value={completed} aria-label={t("Avancement des activités du voyage")} /></div>
+     <TravelMemories key={state.journey!.id} state={state} onNavigate={(city, day) => { onNavigate(city, day); requestAnimationFrame(() => { const panel = document.querySelector<HTMLDetailsElement>('.souvenirs'); if (panel) { panel.open = true; panel.scrollIntoView({ block: 'center' }); } }); }}/>
+     <StoryRail cities={state.cities} onNavigate={onNavigate}/>
+     <ScrollProgressNav items={state.cities.map(city => ({ id: `overview-section-${city.id}`, title: city.name }))}/>
+@@ -133,7 +133,7 @@ export default function TripOverview({ state, onChange, onNavigate, notify }: Pr
+       {city.days.length ? city.days.map(day => {
+         const done = activeSteps(day).filter(step => state.done.includes(step.id)).length;
+         return <article className="overview-day" key={day.id}>
+-          <div><div className="overview-day-main"><button type="button" className="overview-day-link" onClick={() => onNavigate(city.id, day.id)} aria-label={t("Ouvrir {day} à {city}", { day: day.title, city: city.name })}>{day.title}</button><PeekCard title={day.title}><p>{city.name}</p>{activeSteps(day).length ? <ul>{activeSteps(day).slice(0, 5).map(step => <li key={step.id}>{step.title}{step.period ? ` · ${step.period}` : ''}</li>)}</ul> : <p>{t('Journée à compléter')}</p>}<button type="button" className="text-btn" onClick={() => onNavigate(city.id, day.id)}>{t('Ouvrir cette journée')}</button></PeekCard></div><p>{activeSteps(day).length ? t("{done} / {total} activités faites", { done, total: activeSteps(day).length }) : t("Journée à compléter")}{day.steps.some(step => step.booking && !state.bookings.includes(step.id)) ? t(" · Réservations à prévoir") : ''}</p></div>
++          <div><div className="overview-day-main"><button type="button" className="overview-day-link" onClick={() => onNavigate(city.id, day.id)} aria-label={t("Ouvrir {day} à {city}", { day: day.title, city: city.name })}>{day.title}</button><PeekCard title={day.title}><p>{city.name}</p>{activeSteps(day).length ? <ul>{activeSteps(day).slice(0, 5).map(step => <li key={step.id}>{step.title}{step.period ? ` · ${step.period}` : ''}</li>)}</ul> : <p>{t('Journée à compléter')}</p>}<button type="button" className="text-btn" onClick={() => onNavigate(city.id, day.id)}>{t('Ouvrir cette journée')}</button></PeekCard></div><p>{activeSteps(day).length ? tp(activeSteps(day).length, '{done} / {count} activité faite', '{done} / {count} activités faites', { done }) : t("Journée à compléter")}{day.steps.some(step => step.booking && !state.bookings.includes(step.id)) ? t(" · Réservations à prévoir") : ''}</p></div>
+           <label className="overview-date">{t("Date de {day}", { day: day.title })}<EditInput type="date" min="0001-01-01" max="9999-12-30" value={day.date || ''} onChange={event => {
+             const date = event.target.value;
+             if (date && (!validCalendarDate(date) || date > '9999-12-30')) { notify(t("Choisis une date valide.")); return; }
+diff --git a/src/components/WorldView.tsx b/src/components/WorldView.tsx
+index 02ca7b3..fa46a41 100644
+--- a/src/components/WorldView.tsx
++++ b/src/components/WorldView.tsx
+@@ -15,7 +15,7 @@ const palettes = {
+   sunset: { label: 'Soleil', visited: ['#f2d59a', '#d2954b', '#845023'], planned: '#7563ae' },
+ } as const;
+ function WorldMap({ world, trips, onSelect }: { world: PersonalWorld; trips: StoredState[]; onSelect: (code: string) => void }) {
+-  const { t, language, resolvedTheme } = useLocale();
++  const { t, tp, language, resolvedTheme } = useLocale();
+   const container = useRef<HTMLDivElement>(null);
+   const [error, setError] = useState(false);
+   const select = useRef(onSelect); select.current = onSelect;
+@@ -42,7 +42,7 @@ function WorldMap({ world, trips, onSelect }: { world: PersonalWorld; trips: Sto
+           if (!code) return;
+           const info = countrySummary(code, world, trips);
+           const label = document.createElement('span');
+-          label.textContent = `${countryName(code, language)} · ${t('{count} visites', { count: info.count })}${info.upcoming.length ? ' · ' + t('Voyage prévu') : ''}${info.wished ? ' ★' : ''}`;
++          label.textContent = `${countryName(code, language)} · ${tp(info.count, '{count} visite', '{count} visites')}${info.upcoming.length ? ' · ' + t('Voyage prévu') : ''}${info.wished ? ' ★' : ''}`;
+           layer.bindTooltip(label, { sticky: true });
+           layer.on('click', () => select.current(code));
+           if (info.wished && 'getBounds' in layer) L.marker((layer as L.Polygon).getBounds().getCenter(), { interactive: false, icon: L.divIcon({ className: 'world-wish-marker', html: '<span>★</span>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).addTo(map);
+@@ -55,7 +55,7 @@ function WorldMap({ world, trips, onSelect }: { world: PersonalWorld; trips: Sto
+   return <><div className="world-map" ref={container} role="img" aria-label={t('Carte de mes séjours. La liste des pays offre les mêmes informations.')}/>{error && <p role="status">{t('Carte indisponible. Tous les pays restent accessibles dans la liste.')}</p>}</>;
+ }
+ export default function WorldView({ world, trips, onChange, onPrepare, onOpen }: { world: PersonalWorld; trips: StoredState[]; onChange: (world: PersonalWorld) => void; onPrepare: (country: string) => void; onOpen: (id: string) => void }) {
+-  const { t, language } = useLocale();
++  const { t, tp, language } = useLocale();
+   const [search, setSearch] = useState('');
+   const [selected, setSelected] = useState<string | null>(null);
+   const [filter, setFilter] = useState('mine');
+@@ -67,13 +67,13 @@ export default function WorldView({ world, trips, onChange, onPrepare, onOpen }:
+   const filtered = items.filter(c => normalizeSearch(c.name + ' ' + c.code).includes(normalizeSearch(search)) && (filter === 'all' || c.count || c.upcoming.length || c.wished));
+   const info = selected ? items.find(c => c.code === selected) : null;
+   return <section className="world-view">
+-    <div className="world-heading"><div><p className="eyebrow">{t('LES VOYAGES LAISSENT UNE TRACE')}</p><h2><Globe2 size={28}/> {t('Mon monde')}</h2><p className="muted">{t('{countries} pays · {visits} visites confirmées', { countries: new Set(world.visits.map(v => v.country)).size, visits: world.visits.length })}</p></div><label className="field">{t('Palette')}<select value={world.palette} onChange={e => onChange({ ...world, palette: e.target.value as PersonalWorld['palette'] })}>{Object.entries(palettes).map(([id, p]) => <option key={id} value={id}>{t(p.label)}</option>)}</select></label></div>
+-    <div className="panel world-map-panel"><WorldMap world={world} trips={trips} onSelect={code => { setSelected(code); setEditing(null); }}/><div className="world-legend"><span>{t('Aucun séjour')}</span>{palettes[world.palette].visited.map((color, i) => <span key={color}><i style={{ background: color }}/>{t(i === 2 ? '3 visites ou plus' : '{count} visite(s)', { count: i + 1 })}</span>)}<span><i style={{ border: `3px solid ${palettes[world.palette].planned}` }}/>{t('Voyage prévu ou en cours')}</span><span>★ {t('Pays qui me tentent')}</span></div><p className="muted small">{t('Contours disponibles hors ligne. Les escales et les imports ne créent aucune visite.')}</p></div>
++    <div className="world-heading"><div><p className="eyebrow">{t('LES VOYAGES LAISSENT UNE TRACE')}</p><h2><Globe2 size={28}/> {t('Mon monde')}</h2><p className="muted">{tp(world.visits.length, '{countries} pays · {visits} visite confirmée', '{countries} pays · {visits} visites confirmées', { countries: new Set(world.visits.map(v => v.country)).size, visits: world.visits.length })}</p></div><label className="field">{t('Palette')}<select value={world.palette} onChange={e => onChange({ ...world, palette: e.target.value as PersonalWorld['palette'] })}>{Object.entries(palettes).map(([id, p]) => <option key={id} value={id}>{t(p.label)}</option>)}</select></label></div>
++    <div className="panel world-map-panel"><WorldMap world={world} trips={trips} onSelect={code => { setSelected(code); setEditing(null); }}/><div className="world-legend"><span>{t('Aucun séjour')}</span>{palettes[world.palette].visited.map((color, i) => <span key={color}><i style={{ background: color }}/>{i === 2 ? t('3 visites ou plus') : tp(i + 1, '{count} visite', '{count} visites')}</span>)}<span><i style={{ border: `3px solid ${palettes[world.palette].planned}` }}/>{t('Voyage prévu ou en cours')}</span><span>★ {t('Pays qui me tentent')}</span></div><p className="muted small">{t('Contours disponibles hors ligne. Les escales et les imports ne créent aucune visite.')}</p></div>
+     <div className="world-search"><label className="field">{t('Rechercher un pays')}<input type="search" value={search} onChange={e => { setSearch(e.target.value); if (e.target.value) setFilter('all'); }}/></label><label className="field">{t('Afficher')}<select value={filter} onChange={e => setFilter(e.target.value)}><option value="mine">{t('Mes pays')}</option><option value="all">{t('Tous les pays')}</option></select></label></div>
+     {!filtered.length && <div className="panel world-empty"><h3>{t('Chaque voyage commence par une envie.')}</h3><p>{t('Recherche un pays pour préparer un voyage ou enregistrer un ancien séjour.')}</p><button className="btn btn-secondary" onClick={() => setFilter('all')}>{t('Tous les pays')}</button></div>}
+-    <div className="world-countries">{filtered.map(c => <button key={c.code} className="panel world-country" onClick={() => { setSelected(c.code); setEditing(null); }}><strong>{c.name} {c.wished ? '★' : ''}</strong><span>{t('{count} visites', { count: c.count })}{c.upcoming.length ? ' · ' + t('Voyage prévu') : ''}</span></button>)}</div>
++    <div className="world-countries">{filtered.map(c => <button key={c.code} className="panel world-country" onClick={() => { setSelected(c.code); setEditing(null); }}><strong>{c.name} {c.wished ? '★' : ''}</strong><span>{tp(c.count, '{count} visite', '{count} visites')}{c.upcoming.length ? ' · ' + t('Voyage prévu') : ''}</span></button>)}</div>
+     <div className="world-backup"><button className="text-btn" onClick={() => downloadText(JSON.stringify(world, null, 2), 'detours-mes-souvenirs.json')}><Download size={16}/>{t('Exporter mes visites et pays')}</button><button className="text-btn" onClick={() => file.current?.click()}>{t('Restaurer mes visites et pays')}</button><p className="muted small">{t('La restauration conserve les identifiants. Un import de carnet ne confirme jamais de séjour.')}</p><input hidden type="file" accept=".json" ref={file} onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { if (f.size > 5_000_000) throw new Error(); const data: unknown = JSON.parse(await f.text()); if (!validWorld(data)) throw new Error(); const visits = new Map(world.visits.map(v => [v.id, v])); data.visits.forEach(v => { if (!visits.has(v.id) && ![...visits.values()].some(old => old.stayId === v.stayId && old.country === v.country)) visits.set(v.id, v); }); onChange({ ...world, visits: [...visits.values()], wishes: [...new Set([...world.wishes, ...data.wishes])] }); setError(''); } catch { setError(t('Sauvegarde de souvenirs invalide. Rien n’a été remplacé.')); } }}/>{error && <p role="alert">{error}</p>}</div>
+-    {info && <Modal title={info.name} onClose={() => { setSelected(null); setEditing(null); setDeleting(null); }}><div className="world-detail"><p>{t('{count} visites', { count: info.count })}</p><div className="form-actions"><button className="btn btn-primary" onClick={() => { onPrepare(info.code); setSelected(null); }}><Plus size={16}/>{t('Préparer un voyage ici')}</button><button className="btn btn-secondary" aria-pressed={info.wished} onClick={() => onChange({ ...world, wishes: info.wished ? world.wishes.filter(c => c !== info.code) : [...world.wishes, info.code] })}><Star size={16} fill={info.wished ? 'currentColor' : 'none'}/>{t('Ça me tente')}</button></div>
++    {info && <Modal title={info.name} onClose={() => { setSelected(null); setEditing(null); setDeleting(null); }}><div className="world-detail"><p>{tp(info.count, '{count} visite', '{count} visites')}</p><div className="form-actions"><button className="btn btn-primary" onClick={() => { onPrepare(info.code); setSelected(null); }}><Plus size={16}/>{t('Préparer un voyage ici')}</button><button className="btn btn-secondary" aria-pressed={info.wished} onClick={() => onChange({ ...world, wishes: info.wished ? world.wishes.filter(c => c !== info.code) : [...world.wishes, info.code] })}><Star size={16} fill={info.wished ? 'currentColor' : 'none'}/>{t('Ça me tente')}</button></div>
+       {info.upcoming.map(trip => <button className="text-btn" key={trip.journey!.id} onClick={() => onOpen(trip.journey!.id)}>{trip.journey!.title} · {t(statuses[trip.journey!.status!])}</button>)}
+       {info.visits.map(v => <div className="world-visit" key={v.id}><div><strong>{v.label || t('Séjour')}</strong><p>{v.date || v.year || t('Date non renseignée')}</p>{v.journeyId && trips.some(tr => tr.journey?.id === v.journeyId) && <button className="text-btn" onClick={() => onOpen(v.journeyId!)}>{t('Ouvrir le carnet')}</button>}</div><button className="icon-btn" aria-label={t('Modifier le séjour')} onClick={() => { setEditing(v); setDeleting(null); }}><Pencil size={16}/></button><button className="icon-btn" aria-label={t('Supprimer le séjour')} onClick={() => setDeleting(v.id)}><Trash2 size={16}/></button></div>)}
+       {deleting && <div className="notice"><p>{t('Supprimer cette visite confirmée ? Le carnet est conservé.')}</p><button className="btn btn-secondary" onClick={() => setDeleting(null)}>{t('Annuler')}</button><button className="btn btn-primary" onClick={() => { onChange({ ...world, visits: world.visits.filter(v => v.id !== deleting) }); setDeleting(null); }}>{t('Supprimer')}</button></div>}
+diff --git a/src/i18n.tsx b/src/i18n.tsx
+index 7b151f8..212e696 100644
+--- a/src/i18n.tsx
++++ b/src/i18n.tsx
+@@ -1,7 +1,7 @@
+ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState } from 'react';
+ import type { ReactNode } from 'react';
+ 
+-import { defaults, localeFor, parsePreferences, PREFERENCES_KEY, translate } from './locale-utils';
++import { defaults, localeFor, parsePreferences, PREFERENCES_KEY, translate, translatePlural } from './locale-utils';
+ import type { Language, Preferences, Theme, TranslationValues } from './locale-utils';
+ import { defaultPalettes, isPaletteId, paletteFor, PALETTES_KEY, parsePalettes } from './palettes';
+ import type { Appearance, PaletteId, PalettePreferences } from './palettes';
+@@ -18,6 +18,8 @@ type LocaleContext = Preferences & {
+   setPalette: (appearance: Appearance, palette: PaletteId) => void;
+   resetPalettes: () => void;
+   t: (text: string, values?: TranslationValues) => string;
++  /** Count-dependent text: `tp(n, '{count} activité', '{count} activités')`. */
++  tp: (count: number, one: string, other: string, values?: TranslationValues) => string;
+ };
+ const Locale = createContext<LocaleContext | null>(null);
+ 
+@@ -34,6 +36,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
+   const resolvedTheme = preferences.theme === 'system' ? systemDark ? 'dark' : 'light' : preferences.theme;
+   const { language, theme } = preferences;
+   const t = useCallback((text: string, values?: TranslationValues) => translate(text, language, values), [language]);
++  const tp = useCallback((count: number, one: string, other: string, values?: TranslationValues) => translatePlural(count, one, other, language, values), [language]);
+   useEffect(() => {
+     const media = window.matchMedia('(prefers-color-scheme: dark)');
+     const update = () => setSystemDark(media.matches);
+@@ -81,7 +84,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
+     setPreferences(value);
+   };
+   return <Locale.Provider value={{ language, theme, resolvedTheme, palettes, setPalette: updatePalette, resetPalettes: () => updatePalette(), dateLocale: localeFor(language), preferenceError: preferenceError || paletteError,
+-    setLanguage: language => update({ language }), setTheme: theme => update({ theme }), t }}>{children}</Locale.Provider>;
++    setLanguage: language => update({ language }), setTheme: theme => update({ theme }), t, tp }}>{children}</Locale.Provider>;
+ }
+ export function useLocale() {
+   const context = useContext(Locale);
+diff --git a/src/lib.ts b/src/lib.ts
+index be81d71..ccc03d0 100644
+--- a/src/lib.ts
++++ b/src/lib.ts
+@@ -39,6 +39,10 @@ export function isValidDateTime(value: unknown): value is string {
+   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) || !isValidDate(value.slice(0, 10))) return false;
+   return Number(value.slice(11, 13)) < 24 && Number(value.slice(14, 16)) < 60;
+ }
++/** Older versions saved this French placeholder as the city's own text when the field was left
++ * empty, so it stayed French in every language. It is read as empty; the screen shows a translated hint. */
++export const LEGACY_CITY_SUBTITLE = 'Une nouvelle étape à imaginer';
++export function citySubtitle(city: Pick<City, 'subtitle'>): string { return city.subtitle === LEGACY_CITY_SUBTITLE ? '' : city.subtitle; }
+ export function normalizeSearch(value: string) { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr').replace(/[’']/g, "'"); }
+ export const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+ export function validCurrency(value: unknown): value is string {
+diff --git a/src/locale-utils.ts b/src/locale-utils.ts
+index 13c0645..b79525d 100644
+--- a/src/locale-utils.ts
++++ b/src/locale-utils.ts
+@@ -60,3 +60,13 @@ export function translate(text: string, language: Language, values: TranslationV
+   const translated = selected && Object.hasOwn(selected, text) ? selected[text] : text;
+   return translated.replace(/\{(\w+)\}/g, (match, key: string) => values[key] !== undefined ? String(values[key]) : match);
+ }
++/** Capital on the first letter only: « Vendredi 2 avril 2027 », never « Vendredi 2 Avril 2027 ». */
++export function upperFirst(text: string, locale: string): string { return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1); }
++const pluralRules = new Map<Language, Intl.PluralRules>();
++/** Picks the French source form with the displayed language's own plural rules, then translates it:
++ * « 0 activité » / « 1 activité » in French, "0 activities" / "1 activity" in English, one form in Chinese. */
++export function translatePlural(count: number, one: string, other: string, language: Language, values: TranslationValues = {}): string {
++  let rules = pluralRules.get(language);
++  if (!rules) { rules = new Intl.PluralRules(localeFor(language)); pluralRules.set(language, rules); }
++  return translate(rules.select(count) === 'one' ? one : other, language, { count, ...values });
++}
+diff --git a/src/locales/audit-corrections.ts b/src/locales/audit-corrections.ts
+index a0c0c9a..59020b0 100644
+--- a/src/locales/audit-corrections.ts
++++ b/src/locales/audit-corrections.ts
+@@ -103,5 +103,60 @@ const rows = [
+ ["Rechercher un carnet", "Search notebooks", "搜索手册", "Buscar un cuaderno"],
+ ["Aucun carnet ne correspond à « {query} ».", "No notebook matches “{query}”.", "没有与“{query}”匹配的手册。", "Ningún cuaderno coincide con «{query}»."],
+ ["Devise proposée selon ton appareil, toujours modifiable.", "Currency suggested from your device, always editable.", "根据你的设备建议的货币，可随时修改。", "Moneda propuesta según tu dispositivo, siempre modificable."]
++,
++// Lot ship 05: plural forms, "activité" for what fills a day, plain-language notes.
++["{count} étape", "{count} stop", "{count} 站", "{count} etapa"],
++["{count} étapes", "{count} stops", "{count} 站", "{count} etapas"],
++["{count} résultat affiché", "{count} result shown", "显示 {count} 条结果", "{count} resultado mostrado"],
++["{count} résultats affichés", "{count} results shown", "显示 {count} 条结果", "{count} resultados mostrados"],
++["{count} journée préparée", "{count} planned day", "已计划 {count} 天", "{count} día preparado"],
++["{count} journées préparées", "{count} planned days", "已计划 {count} 天", "{count} días preparados"],
++["{done} / {count} activité vécue", "{done} / {count} activity completed", "已完成 {done} / {count} 项活动", "{done} / {count} actividad realizada"],
++["{done} / {count} activités vécues", "{done} / {count} activities completed", "已完成 {done} / {count} 项活动", "{done} / {count} actividades realizadas"],
++["{count} activité", "{count} activity", "{count} 项活动", "{count} actividad"],
++["{count} activités", "{count} activities", "{count} 项活动", "{count} actividades"],
++["La journée « {name} » et son activité seront retirées du planning.", "“{name}” and its activity will be removed from the itinerary.", "“{name}”及其 1 个活动将从行程中移除。", "Se quitarán «{name}» y su actividad del itinerario."],
++["La journée « {name} » et ses {count} activités seront retirées du planning.", "“{name}” and its {count} activities will be removed from the itinerary.", "“{name}”及其 {count} 个活动将从行程中移除。", "Se quitarán «{name}» y sus {count} actividades del itinerario."],
++["La journée « {name} » sera retirée du planning.", "“{name}” will be removed from the itinerary.", "“{name}”将从行程中移除。", "Se quitará «{name}» del itinerario."],
++["Modifier cette activité", "Edit this activity", "修改此活动", "Editar esta actividad"],
++["Ajouter une activité", "Add an activity", "添加活动", "Añadir una actividad"],
++["Retirer cette activité ?", "Remove this activity?", "移除此活动？", "¿Quitar esta actividad?"],
++["Ajouter une activité à cette journée", "Add an activity to this day", "为这一天添加活动", "Añadir una actividad a este día"],
++["Journée de cette activité", "Day of this activity", "此活动安排在哪天", "Día de esta actividad"],
++["Enregistrer l’activité", "Save activity", "保存活动", "Guardar la actividad"],
++["Elle sera retirée de tes bonus et favoris. Les activités déjà ajoutées au planning sont conservées.", "It will be removed from your extras and favourites. Activities already added to the itinerary will remain.", "它将从备选和收藏中移除，已添加到行程中的活动会保留。", "Se quitará de extras y favoritos. Las actividades ya añadidas al itinerario se conservan."],
++["carnet", "notebook", "本手册", "cuaderno"],
++["carnets", "notebooks", "本手册", "cuadernos"],
++["{count} carnet ajouté.", "{count} notebook added.", "已添加 {count} 本手册。", "{count} cuaderno añadido."],
++["{count} carnets ajoutés.", "{count} notebooks added.", "已添加 {count} 本手册。", "{count} cuadernos añadidos."],
++["{count} ville", "{count} city", "{count} 座城市", "{count} ciudad"],
++["{count} datée", "{count} dated", "{count} 天已设日期", "{count} con fecha"],
++["{count} datées", "{count} dated", "{count} 天已设日期", "{count} con fecha"],
++["{done} / {count} activité faite", "{done} / {count} activity completed", "已完成 {done} / {count} 项活动", "{done} / {count} actividad completada"],
++["{done} / {count} activités faites", "{done} / {count} activities completed", "已完成 {done} / {count} 项活动", "{done} / {count} actividades completadas"],
++["{count} visite", "{count} visit", "{count}次旅行", "{count} visita"],
++["{count} visites", "{count} visits", "{count}次旅行", "{count} visitas"],
++["{count} photo", "{count} photo", "{count}张照片", "{count} foto"],
++["Carte des activités à {city}", "Map of activities in {city}", "{city} 的活动地图", "Mapa de las actividades en {city}"],
++["Ajoute des activités et leurs coordonnées pour retrouver tes repères ici.", "Add activities and their coordinates to see your markers here.", "添加活动及坐标，即可在这里查看标记。", "Añade actividades y sus coordenadas para ver tus marcadores aquí."],
++["Vue de {city} · Ces activités n’ont pas encore de repère précis.", "View of {city} · These activities do not yet have precise map markers.", "{city} 地图 · 这些活动尚未设置准确位置。", "Vista de {city} · Estas actividades aún no tienen una ubicación precisa."],
++["{count} / {total} activité repérée · autres adresses dans le planning", "{count} / {total} activity mapped · other addresses in the itinerary", "已标注 {count} / {total} 个地点 · 其他地址见行程", "{count} / {total} actividad ubicada · otras direcciones en el itinerario"],
++["{count} / {total} activités repérées · autres adresses dans le planning", "{count} / {total} activities mapped · other addresses in the itinerary", "已标注 {count} / {total} 个地点 · 其他地址见行程", "{count} / {total} actividades ubicadas · otras direcciones en el itinerario"],
++["Dans ce carnet : activités {steps} · hébergements {stays}", "In this notebook: activities {steps} · stays {stays}", "此旅行笔记：活动 {steps} · 住宿 {stays}", "En este cuaderno: actividades {steps} · alojamientos {stays}"],
++["Aucune activité prévue pour cette journée.", "No activities planned for this day.", "此日未安排活动。", "No hay actividades previstas para este día."],
++["D’après l’ordre où tu coches les activités.", "Based on the order you tick off activities.", "依据你勾选活动的顺序。", "Según el orden en que marcas las actividades."],
++["Prochaine activité du planning", "Next planned activity", "日程中的下一项活动", "Próxima actividad del plan"],
++["Ton compagnon de voyage", "Your travel companion", "你的旅行伙伴", "Tu compañero de viaje"],
++["En savoir plus", "Learn more", "了解更多", "Más información"],
++["Ces passages n’ont pas pu être rangés avec certitude. Vérifie-les avant de créer le carnet.", "These passages couldn’t be sorted with certainty. Check them before creating the notebook.", "这些段落无法确定归类。请在创建手册前检查。", "Estos fragmentos no se pudieron clasificar con certeza. Revísalos antes de crear el cuaderno."],
++["Par exemple : un bloc de texte non reconnu, deux informations qui se contredisent, une activité sans ville ni journée, ou un champ qui peut se lire de deux façons. Tes notes restent visibles plus bas.", "For example: a block of text that wasn’t recognised, two details that contradict each other, an activity with no city or day, or a field that can be read two ways. Your notes stay visible below.", "例如：无法识别的文字段落、相互矛盾的信息、没有城市或日期的活动，或可以有两种理解的字段。你的笔记仍显示在下方。", "Por ejemplo: un bloque de texto no reconocido, dos datos que se contradicen, una actividad sin ciudad ni día, o un campo que se puede leer de dos maneras. Tus notas siguen visibles más abajo."],
++["L’application elle-même", "The app itself", "应用本身", "La propia aplicación"],
++["La carte du monde, sans les rues", "The world map, without streets", "世界地图（不含街道）", "El mapa del mundo, sin las calles"],
++["Le hors-ligne ne fonctionne que dans l’appli publiée. Garde aussi une sauvegarde.", "Offline mode only works in the published app. Keep a backup too.", "离线模式仅在已发布的应用中可用。也请保留一份备份。", "El modo sin conexión solo funciona en la aplicación publicada. Guarda también una copia de seguridad."],
++["Ce contrôle vérifie ce qui est enregistré sur cet appareil. Ce n’est pas une sauvegarde.", "This check covers what is saved on this device. It is not a backup.", "此检查仅针对本设备上保存的内容，并不是备份。", "Esta comprobación revisa lo guardado en este dispositivo. No es una copia de seguridad."],
++["Seuls les carnets présents sur cet appareil sont sauvegardés.", "Only the notebooks on this device are backed up.", "仅备份此设备上的手册。", "Solo se guardan los cuadernos presentes en este dispositivo."],
++["Le fichier ne contient ni ton compte, ni les accès partagés, ni les cartes et images chargées depuis Internet.", "The file doesn’t include your account, shared access, or maps and images loaded from the internet.", "该文件不包含你的账户、共享权限，也不包含从网络加载的地图和图片。", "El archivo no incluye tu cuenta, los accesos compartidos ni los mapas e imágenes cargados desde Internet."],
++["{countries} pays · {visits} visite confirmée", "{countries} country · {visits} confirmed visit", "{countries}个国家或地区 · {visits}次已确认旅行", "{countries} país · {visits} visita confirmada"],
++["Ouvrir mon carnet pratique", "Open the travel notebook", "打开旅行手册", "Abrir el cuaderno práctico"]
+ ];
+ export const auditCorrectionsDictionary = (index: number): Record<string,string> => Object.fromEntries(rows.map(row => [row[0],row[index+1]]));
+diff --git a/src/locales/now.ts b/src/locales/now.ts
+index be1176c..57531a9 100644
+--- a/src/locales/now.ts
++++ b/src/locales/now.ts
+@@ -9,7 +9,7 @@ De ce lieu au suivant|From this place to the next|从此处前往下一站|De es
+ Le mode choisi concerne le trajet, pas la recherche du lieu.|The selected mode applies to the route, not the place search.|所选方式用于路线，不影响地点搜索。|El modo elegido se aplica a la ruta, no a la búsqueda del lugar.
+ Choisis ton trajet et ton mode de transport dans Amap.|Choose your route and travel mode in Amap.|请在高德地图中选择路线和出行方式。|Elige la ruta y el modo de transporte en Amap.
+ Maintenant|Now|现在|Ahora
+-Voir Maintenant|Open Now|查看现在|Ver Ahora
++Voir Maintenant|Open Now|查看现在|Ver ahora
+ Les informations du carnet, au bon endroit|Your journal essentials in one place|旅行笔记中的实用信息|Lo esencial de tu cuaderno en un lugar
+ Sans suivi de position. Choisis la journée que tu veux consulter.|No location tracking. Choose the day to consult.|不跟踪位置。请选择要查看的日程。|Sin seguimiento de ubicación. Elige el día que quieres consultar.
+ Date choisie|Selected date|所选日期|Fecha elegida
+diff --git a/src/styles.css b/src/styles.css
+index 44063f2..31d98b6 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -11,7 +11,7 @@
+ @media(max-width:470px){.step-description{font-size:12px}.step-content h4{font-size:14px}.remember-card>p{font-size:11px}}
+ @media(max-width:760px){.sidebar:not(.open){visibility:hidden}.sidebar.open{visibility:visible}}
+ /* Audit pass: readable information, keyboard focus and comfortable touch controls. */
+-.btn{min-height:44px;font-size:12px}.icon-btn{width:38px;height:38px}.nav-item{min-height:44px;font-size:12px}.route-stop{min-height:38px;font-size:12px}.route-stop small{font-size:10px}.journey-switch strong{font-size:12px}.journey-switch div span{font-size:11px}.local-status{font-size:10px;color:#65745a}.sidebar-bottom{padding-top:20px}.search-box{height:40px}.search-box input{font-size:12px}.page-intro p{font-size:13px;color:#65745a}.section-label>span{font-size:11px;color:#6f7d62}.city-tab{min-height:68px}.city-tab strong{font-size:12px}.city-tab small{font-size:11px;color:#5d6e51}.city-tab-number{font-size:10px;color:#78896a}.city-heading p{font-size:13px;color:#617453}.progress-chip{font-size:11px}.day-tabs button{min-height:44px;font-size:12px}.step-description{font-size:14px;color:#58694b;line-height:1.75}.step-content h4{font-size:16px}.step-meta,.category{font-size:11px}.step-meta{color:#5f7251}.category-food{color:#7b5726}.category-transport{color:#446274}.category-hotel{color:#6c5479}.category-visit{color:#4d653a}.category-walk{color:#4b6b30}.category-shopping{color:#835540}.category-photo{color:#735c34}.chinese-name{font-size:12px;color:#5c704c;overflow-wrap:anywhere}.copy-btn{min-width:36px;min-height:36px;align-items:center;justify-content:center}.amap-link,.address-missing{min-height:38px;font-size:12px;color:#496637;display:inline-flex;align-items:center}.step-actions .icon-btn{width:34px;height:38px}.step-check{width:32px;height:32px;font-size:12px}.timeline-rail{width:32px}.step-card{gap:14px}.booking-tag{color:#80572b}.day-date{font-size:12px;color:#66764f;margin-top:7px;text-transform:capitalize}.step-address{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#62774e;margin:7px 0;overflow-wrap:anywhere}.remember-card>p{font-size:12px;color:#716644}.remember-card textarea{font-size:13px}.remember-heading h3{font-size:14px}.note-saved{font-size:10px;color:#756e51}.day-footer{font-size:10px;color:#788268}.day-heading .eyebrow{font-size:10px}.day-heading .eyebrow span{font-size:11px;color:#63734f}.bonus-description{font-size:13px;color:#5f7450}.bonus-card h3{font-size:16px}.bonus-card .chinese-name{font-size:12px}.bonus-card-top .eyebrow{font-size:10px;color:#65784f}.favorite-btn{width:44px;height:44px;display:grid;place-items:center}.bonus-card-footer .text-btn{min-height:38px;font-size:12px}.bonus-filters button{min-height:44px;font-size:12px;color:#5d7246}.bonus-toolbar{display:flex;gap:9px;flex-wrap:wrap}.bonus-source-note{font-size:12px;color:#6b7e55}.muted{color:#657a52;font-size:13px}.bonus-teaser p{font-size:12px;color:#61774b}.bonus-teaser h3{font-size:14px}.bonus-teaser .text-btn{min-height:36px;font-size:12px}.notice{color:#5e7246;font-size:12px}.budget-tag{font-size:11px;color:#765d36}.tag{font-size:11px;color:#5d7545}.count-badge{color:#496332}.personal-bonus-actions,.recovery-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:15px}.recovery-actions .text-btn{min-height:38px}.warning-notice{flex-wrap:wrap}.recovery-actions{width:100%;margin-top:0}.offline-status{display:flex;gap:18px;align-items:flex-start;padding:23px;margin-bottom:24px}.offline-status h2{font-size:18px;margin-bottom:8px}.offline-status-icon{color:#688657;padding-top:3px}.offline-status-actions{display:flex;flex-wrap:wrap;gap:9px;margin-left:auto;flex-shrink:0}.offline-ready{background:#f0f5e8}.sidebar,.workspace{transition:filter .15s}.sidebar[inert],.workspace[inert]{pointer-events:none}.toast{font-size:13px}.page-footer{font-size:10px}.mini-note p{font-size:11px}.sidebar-route-title,.nav-caption{font-size:10px}.breadcrumb{font-size:12px}.step-actions{flex-wrap:nowrap}.amap-link:hover,.text-btn:hover{text-decoration:underline}.bonus-card-top{align-items:flex-start}.bonus-category-icon{flex-shrink:0}.budget-tag{max-width:100%;overflow-wrap:anywhere}.bonus-card .eyebrow{overflow-wrap:anywhere}.tools-grid>.panel>p{font-size:13px;color:#62764f}.field{font-size:13px}.field input,.field textarea,.field select{font-size:14px;min-height:44px}.checklist-row strong{font-size:14px}.checklist-row .muted{font-size:12px}.checklist-row input{width:20px;height:20px}.source-document{font-size:14px}.section-header .eyebrow{font-size:10px}
++.btn{min-height:44px;font-size:12px}.icon-btn{width:38px;height:38px}.nav-item{min-height:44px;font-size:12px}.route-stop{min-height:38px;font-size:12px}.route-stop small{font-size:10px}.journey-switch strong{font-size:12px}.journey-switch div span{font-size:11px}.local-status{font-size:10px;color:#65745a}.sidebar-bottom{padding-top:20px}.search-box{height:40px}.search-box input{font-size:12px}.page-intro p{font-size:13px;color:#65745a}.section-label>span{font-size:11px;color:#6f7d62}.city-tab{min-height:68px}.city-tab strong{font-size:12px}.city-tab small{font-size:11px;color:#5d6e51}.city-tab-number{font-size:10px;color:#78896a}.city-heading p{font-size:13px;color:#617453}.progress-chip{font-size:11px}.day-tabs button{min-height:44px;font-size:12px}.step-description{font-size:14px;color:#58694b;line-height:1.75}.step-content h4{font-size:16px}.step-meta,.category{font-size:11px}.step-meta{color:#5f7251}.category-food{color:#7b5726}.category-transport{color:#446274}.category-hotel{color:#6c5479}.category-visit{color:#4d653a}.category-walk{color:#4b6b30}.category-shopping{color:#835540}.category-photo{color:#735c34}.chinese-name{font-size:12px;color:#5c704c;overflow-wrap:anywhere}.copy-btn{min-width:36px;min-height:36px;align-items:center;justify-content:center}.amap-link,.address-missing{min-height:38px;font-size:12px;color:#496637;display:inline-flex;align-items:center}.step-actions .icon-btn{width:34px;height:38px}.step-check{width:32px;height:32px;font-size:12px}.timeline-rail{width:32px}.step-card{gap:14px}.booking-tag{color:#80572b}.day-date{font-size:12px;color:#66764f;margin-top:7px}.step-address{display:flex;align-items:flex-start;gap:6px;font-size:12px;color:#62774e;margin:7px 0;overflow-wrap:anywhere}.remember-card>p{font-size:12px;color:#716644}.remember-card textarea{font-size:13px}.remember-heading h3{font-size:14px}.note-saved{font-size:10px;color:#756e51}.day-footer{font-size:10px;color:#788268}.day-heading .eyebrow{font-size:10px}.day-heading .eyebrow span{font-size:11px;color:#63734f}.bonus-description{font-size:13px;color:#5f7450}.bonus-card h3{font-size:16px}.bonus-card .chinese-name{font-size:12px}.bonus-card-top .eyebrow{font-size:10px;color:#65784f}.favorite-btn{width:44px;height:44px;display:grid;place-items:center}.bonus-card-footer .text-btn{min-height:38px;font-size:12px}.bonus-filters button{min-height:44px;font-size:12px;color:#5d7246}.bonus-toolbar{display:flex;gap:9px;flex-wrap:wrap}.bonus-source-note{font-size:12px;color:#6b7e55}.muted{color:#657a52;font-size:13px}.bonus-teaser p{font-size:12px;color:#61774b}.bonus-teaser h3{font-size:14px}.bonus-teaser .text-btn{min-height:36px;font-size:12px}.notice{color:#5e7246;font-size:12px}.budget-tag{font-size:11px;color:#765d36}.tag{font-size:11px;color:#5d7545}.count-badge{color:#496332}.personal-bonus-actions,.recovery-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:15px}.recovery-actions .text-btn{min-height:38px}.warning-notice{flex-wrap:wrap}.recovery-actions{width:100%;margin-top:0}.offline-status{display:flex;gap:18px;align-items:flex-start;padding:23px;margin-bottom:24px}.offline-status h2{font-size:18px;margin-bottom:8px}.offline-status-icon{color:#688657;padding-top:3px}.offline-status-actions{display:flex;flex-wrap:wrap;gap:9px;margin-left:auto;flex-shrink:0}.offline-ready{background:#f0f5e8}.sidebar,.workspace{transition:filter .15s}.sidebar[inert],.workspace[inert]{pointer-events:none}.toast{font-size:13px}.page-footer{font-size:10px}.mini-note p{font-size:11px}.sidebar-route-title,.nav-caption{font-size:10px}.breadcrumb{font-size:12px}.step-actions{flex-wrap:nowrap}.amap-link:hover,.text-btn:hover{text-decoration:underline}.bonus-card-top{align-items:flex-start}.bonus-category-icon{flex-shrink:0}.budget-tag{max-width:100%;overflow-wrap:anywhere}.bonus-card .eyebrow{overflow-wrap:anywhere}.tools-grid>.panel>p{font-size:13px;color:#62764f}.field{font-size:13px}.field input,.field textarea,.field select{font-size:14px;min-height:44px}.checklist-row strong{font-size:14px}.checklist-row .muted{font-size:12px}.checklist-row input{width:20px;height:20px}.source-document{font-size:14px}.section-header .eyebrow{font-size:10px}
+ @media(max-width:1050px){.offline-status{flex-wrap:wrap}.offline-status-actions{margin-left:40px}.step-bottom{flex-wrap:wrap}.step-actions{margin-left:auto}}
+ @media(max-width:760px){.topbar .icon-btn{width:44px;height:44px}.search-box input{font-size:12px}.search-box{width:205px}.page-intro h1{font-size:25px}.page-intro p{font-size:12px}.city-heading p{font-size:12px}.progress-chip{font-size:10px}.day-panel{padding:20px 16px 0}.step-content h4{font-size:15px}.step-description{font-size:14px}.step-meta,.category{font-size:11px}.step-check{width:30px;height:30px}.timeline-rail{width:30px}.step-actions .icon-btn{width:40px;height:44px}.copy-btn{min-width:40px;min-height:40px}.amap-link,.address-missing{min-height:44px;font-size:12px}.day-heading .icon-btn{width:38px;height:44px}.field input,.field textarea,.field select{font-size:16px}.hero-stats{font-size:10px;gap:10px}.hero-stamp{display:none}.section-label>span{font-size:10px}.city-tab strong{font-size:12px}.city-tab small{font-size:11px}.remember-card textarea{font-size:16px}.bonus-card h3{font-size:16px}.bonus-description{font-size:13px}.bonus-card .chinese-name{font-size:12px}.bonus-filters button{font-size:12px}.sidebar-route-title{font-size:9px}.page-footer>span{font-size:10px}.mini-map .trip-map-footer{font-size:10px}.offline-status{padding:18px;gap:12px}.offline-status-actions{margin-left:0}.offline-status h2{font-size:16px}.modal-heading h2{font-size:19px}.note-saved{font-size:10px}.remember-card>p{font-size:13px}.remember-heading h3{font-size:14px}.bonus-source-note .text-btn{min-height:40px;font-size:12px}}
+ @media(max-width:470px){.topbar{padding:0 10px}.topbar-actions{gap:6px}.breadcrumb{gap:2px}.breadcrumb strong{font-size:11px}.search-box{width:170px}.search-box input{font-size:11px}.page-intro h1{font-size:23px}.progress-chip{font-size:9px;white-space:normal;text-align:right}.hero-stats{font-size:9px}.city-heading h2{font-size:23px}.step-content h4{font-size:15px}.step-description{font-size:14px}.step-meta,.category{font-size:10px}.step-card{gap:10px}.step-actions .icon-btn{width:40px;height:44px}.city-heading p{max-width:205px}.page-footer{flex-direction:column}.page-footer>span:last-child{max-width:none;text-align:left}.day-heading h3{font-size:17px}.day-footer{font-size:10px}.field{font-size:13px}.bonus-card-top .eyebrow{font-size:10px}.remember-card>p{font-size:13px}.day-heading .inline-actions{flex-wrap:wrap;max-width:44px}}
+diff --git a/tests/e2e/audit-features.spec.ts b/tests/e2e/audit-features.spec.ts
+index 865baa8..a8e2252 100644
+--- a/tests/e2e/audit-features.spec.ts
++++ b/tests/e2e/audit-features.spec.ts
+@@ -173,11 +173,11 @@ test('mobile Escape ferme le menu et les favoris ne volent pas le focus du dialo
+ 
+ 
+ test('une nouvelle activité peut être ajoutée directement dans une autre journée', async ({ page }) => {
+-  await page.getByRole('button', { name: 'Ajouter une étape à cette journée', exact: true }).click();
++  await page.getByRole('button', { name: 'Ajouter une activité à cette journée', exact: true }).click();
+   const dialog = page.getByRole('dialog');
+   await dialog.getByLabel('Lieu ou activité', { exact: true }).fill('Activité du deuxième jour');
+-  await dialog.getByRole('combobox', { name: /Journée de cette étape/ }).selectOption({ index: 1 });
+-  await dialog.getByRole('button', { name: 'Enregistrer l’étape', exact: true }).click();
++  await dialog.getByRole('combobox', { name: /Journée de cette activité/ }).selectOption({ index: 1 });
++  await dialog.getByRole('button', { name: 'Enregistrer l’activité', exact: true }).click();
+   await expect(page.getByRole('heading', { name: 'Activité du deuxième jour', exact: true })).toBeVisible();
+   await page.getByRole('button', { name: 'Jour 1', exact: true }).click();
+   await expect(page.getByRole('heading', { name: 'Activité du deuxième jour', exact: true })).toHaveCount(0);
+diff --git a/tests/e2e/beta.spec.ts b/tests/e2e/beta.spec.ts
+index cfff12a..18f3128 100644
+--- a/tests/e2e/beta.spec.ts
++++ b/tests/e2e/beta.spec.ts
+@@ -21,7 +21,7 @@ test('voyage multi-pays terminé, confirmation explicite, copie et suppression s
+   await dialog.getByRole('button', { name: 'Créer le carnet', exact: true }).click();
+   await home(page);
+   await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
+-  await expect(page.getByText('0 pays · 0 visites confirmées', { exact: true })).toBeVisible();
++  await expect(page.getByText('0 pays · 0 visite confirmée', { exact: true })).toBeVisible();
+   await page.getByRole('tab', { name: 'Mes voyages', exact: true }).click();
+   await page.getByRole('button', { name: 'Confirmer mes visites', exact: true }).click();
+   await page.getByRole('dialog').getByRole('checkbox', { name: 'France', exact: true }).check();
+@@ -44,7 +44,7 @@ test('voyage multi-pays terminé, confirmation explicite, copie et suppression s
+ test('ancien séjour indépendant, envie, palette et nouveau voyage prérempli', async ({ page }) => {
+   await page.goto('/'); await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
+   await page.getByRole('searchbox', { name: 'Rechercher un pays', exact: true }).fill('Japon');
+-  await page.getByRole('button', { name: /^Japon 0 visites$/ }).click();
++  await page.getByRole('button', { name: /^Japon 0 visite$/ }).click();
+   await page.getByRole('button', { name: 'Ajouter un ancien séjour', exact: true }).click();
+   await page.getByLabel('Souvenir du séjour', { exact: true }).fill('Kyoto avec les amis');
+   await page.getByLabel('Année (facultative)', { exact: true }).fill('2018');
+@@ -56,8 +56,8 @@ test('ancien séjour indépendant, envie, palette et nouveau voyage prérempli',
+   await page.getByRole('combobox', { name: 'Palette', exact: true }).selectOption('ocean');
+   await page.reload(); await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
+   await expect(page.getByRole('combobox', { name: 'Palette', exact: true })).toHaveValue('ocean');
+-  await expect(page.getByText('1 pays · 1 visites confirmées', { exact: true })).toBeVisible();
+-  await page.getByRole('button', { name: /Japon ★ 1 visites/ }).click();
++  await expect(page.getByText('1 pays · 1 visite confirmée', { exact: true })).toBeVisible();
++  await page.getByRole('button', { name: /Japon ★ 1 visite(?!s)/ }).click();
+   await page.getByRole('button', { name: 'Préparer un voyage ici', exact: true }).click();
+   await expect(page.getByRole('dialog').getByRole('checkbox', { name: 'Japon', exact: true })).toBeChecked();
+ });
+@@ -100,7 +100,7 @@ test('souvenirs corrompus conservés et aucune visite ajoutée sur erreur', asyn
+   await page.goto('/'); await expect(page.getByRole('alert')).toContainText('Les souvenirs sont illisibles.');
+   await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
+   await page.getByRole('searchbox', { name: 'Rechercher un pays', exact: true }).fill('France');
+-  await page.getByRole('button', { name: /^France 0 visites$/ }).click(); await page.getByRole('button', { name: 'Ça me tente', exact: true }).click();
++  await page.getByRole('button', { name: /^France 0 visite$/ }).click(); await page.getByRole('button', { name: 'Ça me tente', exact: true }).click();
+   await expect(page.getByRole('alert')).toContainText('Sauvegarde des souvenirs impossible.');
+   expect(await page.evaluate(() => localStorage.getItem('detours-world-v1'))).toBe('{broken memories');
+ });
+diff --git a/tests/e2e/journey.spec.ts b/tests/e2e/journey.spec.ts
+index bf99217..69c0f63 100644
+--- a/tests/e2e/journey.spec.ts
++++ b/tests/e2e/journey.spec.ts
+@@ -35,7 +35,7 @@ test('modifier une étape, la marquer visitée et retrouver les changements apr
+   const dialog = page.getByRole('dialog');
+   await dialog.getByRole('textbox', { name: 'Lieu ou activité', exact: true }).fill('Arrivée à Shenzhen à 16 h');
+   await dialog.getByRole('textbox', { name: 'Détails et informations', exact: true }).fill('Prendre le métro avec les bagages.');
+-  await dialog.getByRole('button', { name: 'Enregistrer l’étape', exact: true }).click();
++  await dialog.getByRole('button', { name: 'Enregistrer l’activité', exact: true }).click();
+   await page.getByRole('button', { name: 'Marquer comme visité : Arrivée à Shenzhen à 16 h', exact: true }).click();
+   await page.reload();
+   await expect(page.getByRole('heading', { name: 'Arrivée à Shenzhen à 16 h', exact: true })).toBeVisible();
+@@ -55,7 +55,7 @@ test('ajouter une ville, une journée et une étape avec son repère', async ({
+   dialog = page.getByRole('dialog');
+   await dialog.getByRole('textbox', { name: 'Le thème de cette journée', exact: true }).fill('Palais et jardins');
+   await dialog.getByRole('button', { name: 'Enregistrer la journée', exact: true }).click();
+-  await page.getByRole('button', { name: 'Ajouter une étape à cette journée', exact: true }).click();
++  await page.getByRole('button', { name: 'Ajouter une activité à cette journée', exact: true }).click();
+   dialog = page.getByRole('dialog');
+   await dialog.getByRole('textbox', { name: 'Lieu ou activité', exact: true }).fill('Cité interdite');
+   await dialog.getByRole('textbox', { name: 'Nom local (facultatif)', exact: true }).fill('故宫博物院');
+@@ -63,7 +63,7 @@ test('ajouter une ville, une journée et une étape avec son repère', async ({
+   await dialog.getByText('Placer un repère sur la carte (facultatif)', { exact: true }).click();
+   await dialog.getByRole('spinbutton', { name: 'Latitude', exact: true }).fill('39.9163');
+   await dialog.getByRole('spinbutton', { name: 'Longitude', exact: true }).fill('116.3972');
+-  await dialog.getByRole('button', { name: 'Enregistrer l’étape', exact: true }).click();
++  await dialog.getByRole('button', { name: 'Enregistrer l’activité', exact: true }).click();
+   await expect(page.getByRole('heading', { name: 'Cité interdite', exact: true })).toBeVisible();
+   await expect(page.locator('.leaflet-marker-icon[title="1. Cité interdite"]')).toBeVisible();
+   await page.reload();
+diff --git a/tests/e2e/language-vocabulary.spec.ts b/tests/e2e/language-vocabulary.spec.ts
+new file mode 100644
+index 0000000..13add19
+--- /dev/null
++++ b/tests/e2e/language-vocabulary.spec.ts
+@@ -0,0 +1,99 @@
++import { test, expect, type Page } from '@playwright/test';
++import { archive, blankTrip } from '../../src/journeys';
++import { LEGACY_CITY_SUBTITLE } from '../../src/lib';
++
++// Lot ship 05: counts agree with their number in all four languages, « activité » names what
++// fills a day, nothing French is stored for a left-empty field, and each view has one title.
++const errors: string[] = [];
++test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', error => errors.push(error.message)); });
++test.afterEach(() => expect(errors).toEqual([]));
++
++const trip = blankTrip({ title: 'Carnet singulier', currency: 'EUR', timezone: 'Europe/Paris' });
++trip.departureDate = '2027-04-02';
++trip.cities = [{ id: 'lyon', name: 'Lyon', chineseName: '', subtitle: LEGACY_CITY_SUBTITLE, color: '#547764', image: '', mapProvider: 'google', notes: [],
++  days: [{ id: 'd1', title: 'Traboules', date: '2027-04-02', steps: [{ id: 's1', title: 'Traboule de la Tour Rose', description: '', address: '', category: 'walk', period: 'Matin' }] }] }];
++const id = trip.journey!.id;
++async function seed(page: Page, language: 'fr' | 'en' | 'zh-CN' | 'es') {
++  const key = 'a-l-est-trip-v2:' + id, raw = JSON.stringify(archive(trip));
++  await page.addInitScript(({ key, raw, language }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, raw); localStorage.setItem('a-l-est-preferences-v1', JSON.stringify({ language, theme: 'light' })); }, { key, raw, language });
++}
++const planning = `/#/carnet/${encodeURIComponent(id)}/planning`;
++
++const singular = {
++  fr: { activity: '· 1 activité', done: '0 / 1 activité vécue', stops: '1 étape', home: ['1 carnet', '1 étape', '1 journée'], hint: 'Une nouvelle étape à imaginer' },
++  en: { activity: '· 1 activity', done: '0 / 1 activity completed', stops: '1 stop', home: ['1 notebook', '1 stop', '1 day'], hint: 'A new stop to explore' },
++  es: { activity: '· 1 actividad', done: '0 / 1 actividad realizada', stops: '1 etapa', home: ['1 cuaderno', '1 etapa', '1 día'], hint: 'Una nueva etapa por imaginar' },
++  'zh-CN': { activity: '· 1 项活动', done: '已完成 0 / 1 项活动', stops: '1 站', home: ['1 本手册', '1 站', '1 天'], hint: '新的旅行篇章' },
++} as const;
++
++for (const [language, text] of Object.entries(singular)) test(`un seul élément s’écrit au singulier (${language})`, async ({ page }) => {
++  await seed(page, language as keyof typeof singular);
++  await page.goto(planning);
++  await expect(page.locator('.day-heading .eyebrow span')).toHaveText(text.activity);
++  await expect(page.locator('.city-heading .progress-chip')).toHaveText(text.done);
++  await expect(page.locator('.sidebar-route-title span').nth(1)).toHaveText(text.stops);
++  // The old French default saved in the city is read as empty: the hint is translated.
++  await expect(page.locator('.city-heading p').first()).toHaveText(text.hint);
++  await page.goto('/#/'); await page.reload();
++  const summary = page.locator('.collection-summary');
++  for (const part of text.home) await expect(summary).toContainText(part);
++  for (const part of text.home.slice(1)) await expect(page.locator('.journey-details').first()).toContainText(part);
++});
++
++test('une ville ajoutée sans description n’enregistre aucun texte français', async ({ page }) => {
++  await seed(page, 'en');
++  await page.goto(planning);
++  await page.getByRole('button', { name: 'Add a city' }).first().click();
++  const dialog = page.getByRole('dialog');
++  await dialog.locator('input[name="name"]').fill('Kyoto');
++  await dialog.locator('button[type="submit"]').click();
++  await expect(dialog).toHaveCount(0);
++  const cities = await page.evaluate(key => JSON.parse(localStorage.getItem(key)!).state.cities, 'a-l-est-trip-v2:' + id);
++  expect(cities.at(-1)).toMatchObject({ name: 'Kyoto', subtitle: '' });
++  // Editing the city with the old default shows an empty field, and saving stores it empty.
++  await page.locator('.city-tab', { hasText: 'Lyon' }).click();
++  await page.getByRole('button', { name: 'Edit Lyon' }).first().click();
++  const edit = page.getByRole('dialog');
++  await expect(edit.locator('input[name="subtitle"]')).toHaveValue('');
++  await edit.locator('button[type="submit"]').click();
++  await expect(edit).toHaveCount(0);
++  await expect.poll(() => page.evaluate(key => JSON.parse(localStorage.getItem(key)!).state.cities[0].subtitle, 'a-l-est-trip-v2:' + id)).toBe('');
++});
++
++test('date de journée : majuscule au premier mot seulement', async ({ page }) => {
++  await seed(page, 'fr');
++  await page.goto(planning);
++  const date = page.locator('.day-date');
++  await expect(date).toHaveText('Vendredi 2 avril 2027');
++  expect(await date.evaluate(el => getComputedStyle(el).textTransform)).toBe('none');
++});
++
++test('chaque vue a un seul titre, celui de son entrée de menu', async ({ page }) => {
++  await seed(page, 'fr');
++  const views = { planning: 'Mon planning', overview: 'Vue d’ensemble', map: 'La carte du voyage', bonus: 'Mes envies & bonus', transport: 'Mes transports', notebook: 'Mon carnet pratique', practical: 'Mes outils sur place', now: 'Maintenant' };
++  for (const [view, title] of Object.entries(views)) {
++    await page.goto(`/#/carnet/${encodeURIComponent(id)}/${view}`); await page.reload();
++    await expect(page.locator('#main h1')).toHaveText(title);
++    await expect(page.locator('#main h2').filter({ hasText: new RegExp(`^${title}$`) })).toHaveCount(0);
++  }
++  // The former « ? » promised help and only opened the practical notebook: it now says so.
++  await expect(page.locator('.help-btn')).toHaveAccessibleName('Ouvrir mon carnet pratique');
++});
++
++test('recherche, import et textes d’aide : nombres et mots de tous les jours', async ({ page }) => {
++  await seed(page, 'fr');
++  await page.goto(planning);
++  await page.getByRole('textbox', { name: 'Rechercher dans le carnet' }).fill('Tour Rose');
++  await expect(page.getByText('1 résultat affiché', { exact: true })).toBeVisible();
++  await page.goto(`/#/carnet/${encodeURIComponent(id)}/notebook`); await page.reload();
++  const offline = page.locator('.offline-status');
++  await expect(offline).toBeVisible();
++  for (const jargon of ['polices', 'vues différées', 'Contours locaux', 'version de production', 'ressources de la version']) await expect(offline).not.toContainText(jargon);
++  await page.goto('/#/'); await page.reload();
++  const backup = page.locator('.backup-panel');
++  await expect(backup).not.toContainText('caches réseau');
++  await backup.getByText('En savoir plus', { exact: true }).click();
++  await expect(backup).toContainText('Le fichier ne contient ni ton compte');
++  await page.getByRole('button', { name: 'Créer depuis un planning' }).first().click();
++  await expect(page.locator('#planning-source-limit')).toHaveText(/^0 \/ 50[\u202f\u00a0]000 caractères$/);
++});
+diff --git a/tests/e2e/multi-trip.spec.ts b/tests/e2e/multi-trip.spec.ts
+index 5ee8e71..1760e31 100644
+--- a/tests/e2e/multi-trip.spec.ts
++++ b/tests/e2e/multi-trip.spec.ts
+@@ -101,7 +101,7 @@ test('deux onglets sur le même carnet, brouillon ouvert et changement distant c
+   await page.getByRole('button',{name:'Ajouter l’exemple Chine',exact:true}).click();
+   await page.getByRole('button',{name:'Modifier le titre de la journée',exact:true}).click();await page.getByRole('dialog').getByLabel('Le thème de cette journée',{exact:true}).fill('Mon titre en cours');
+   const second=await context.newPage();await second.goto('/');await second.getByRole('button',{name:'Ouvrir Chine 2027',exact:true}).click();
+-  await second.getByRole('button',{name:'Modifier Arrivée à Shenzhen',exact:true}).click();await second.getByRole('dialog').getByLabel('Lieu ou activité',{exact:true}).fill('Arrivée modifiée ailleurs');await second.getByRole('dialog').getByRole('button',{name:'Enregistrer l’étape',exact:true}).click();
++  await second.getByRole('button',{name:'Modifier Arrivée à Shenzhen',exact:true}).click();await second.getByRole('dialog').getByLabel('Lieu ou activité',{exact:true}).fill('Arrivée modifiée ailleurs');await second.getByRole('dialog').getByRole('button',{name:'Enregistrer l’activité',exact:true}).click();
+   await expect.poll(async()=>(await activeState(second)).cities[0].days[0].steps[0].title).toBe('Arrivée modifiée ailleurs');
+   await page.getByRole('dialog').getByRole('button',{name:'Enregistrer la journée',exact:true}).click();await page.reload();
+   await expect(page.getByRole('heading',{name:'Mon titre en cours',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'Arrivée modifiée ailleurs',exact:true})).toBeVisible();
+diff --git a/tests/e2e/places.spec.ts b/tests/e2e/places.spec.ts
+index 6f9d19d..3b0090d 100644
+--- a/tests/e2e/places.spec.ts
++++ b/tests/e2e/places.spec.ts
+@@ -31,7 +31,7 @@ test('explicit candidate/field confirmation, original correction, remote credits
+  let state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).state,key);expect(state.cities[0].days[0].steps[0].title).toBe('My Eiffel title');expect(state.cities[0].days[0].steps[0].chineseName).toBe('Personal correction');expect(state.cities[0].days[0].steps[0].coordinates).toEqual([1,2]);
+  await expect(page.locator('#step-s1 .place-summary')).toContainText('Test Author');await expect(page.locator('#step-s1 .place-summary a').filter({hasText:'CC BY-SA 4.0'})).toHaveAttribute('href','https://creativecommons.org/licenses/by-sa/4.0/');
+  // Personal form edits preserve the overlay, and clearing coordinates still works.
+- await page.getByRole('button',{name:'Modifier My Eiffel title',exact:true}).click();await page.getByLabel('Lieu ou activité',{exact:true}).fill('My edited title');await page.getByRole('button',{name:'Enregistrer l’étape',exact:true}).click();await page.reload();await expect(page.locator('#step-s1 .place-summary')).toContainText('Q243');
++ await page.getByRole('button',{name:'Modifier My Eiffel title',exact:true}).click();await page.getByLabel('Lieu ou activité',{exact:true}).fill('My edited title');await page.getByRole('button',{name:'Enregistrer l’activité',exact:true}).click();await page.reload();await expect(page.locator('#step-s1 .place-summary')).toContainText('Q243');
+  const promise=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const exported=await readFile((await (await promise).path())!,'utf8');const restored=parseTrip(exported);expect(restored.state.cities[0].days[0].steps[0].place?.values.photo?.author).toBe('Test Author');
+  await context.setOffline(true);await expect(page.locator('#step-s1')).toContainText('My edited title');await page.locator('#step-s1').getByRole('button',{name:'Retirer l’association',exact:true}).click();await expect(page.locator('#step-s1 .place-summary')).toHaveCount(0);state=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).state,key);expect(state.cities[0].days[0].steps[0].coordinates).toEqual([1,2]);
+  expect(requests.join(' ')).not.toContain('PRIVATE_SENTINEL');expect(requests.join(' ')).not.toContain('Personal');
+diff --git a/tests/e2e/planning-lot01.spec.ts b/tests/e2e/planning-lot01.spec.ts
+index 95fc0f1..46055a8 100644
+--- a/tests/e2e/planning-lot01.spec.ts
++++ b/tests/e2e/planning-lot01.spec.ts
+@@ -37,7 +37,7 @@ test('nearly empty recognition gives an explicit factual summary and source link
+  const dialog=page.getByRole('dialog');await dialog.getByLabel('Ton programme',{exact:true}).fill('Nous aimerions voyager sans programme précis.');
+  await dialog.getByRole('button',{name:'Reconnaître mon programme',exact:true}).click();
+  await expect(dialog.getByText('Aucune activité proposée.',{exact:false})).toBeVisible();
+- await expect(dialog.locator('.planning-summary').first()).toContainText('0 journées · 0 propositions');
++ await expect(dialog.locator('.planning-summary').first()).toContainText('0 journée · 0 proposition');
+  await dialog.locator('.planning-passages summary').first().click();await dialog.getByRole('link',{name:'Corriger la proposition',exact:true}).click();
+  await expect(dialog.getByLabel('Ville, région ou lieu de séjour',{exact:true})).toBeFocused();
+ });
+diff --git a/tests/e2e/travel-delight.spec.ts b/tests/e2e/travel-delight.spec.ts
+index 88041a3..2323637 100644
+--- a/tests/e2e/travel-delight.spec.ts
++++ b/tests/e2e/travel-delight.spec.ts
+@@ -119,7 +119,7 @@ test('move undo preserves order and a subsequent step edit prevents stale undo',
+   await page.getByRole('button', { name: 'Descendre Musée', exact: true }).click();
+   await page.getByRole('button', { name: 'Modifier Musée', exact: true }).click();
+   await page.getByRole('dialog').locator('input[name="title"]').fill('Musée modifié');
+-  await page.getByRole('dialog').getByRole('button', { name: 'Enregistrer l’étape', exact: true }).click();
++  await page.getByRole('dialog').getByRole('button', { name: 'Enregistrer l’activité', exact: true }).click();
+   await expect(page.locator('.travel-toast').getByRole('button', { name: 'Annuler', exact: true })).toHaveCount(0);
+ });
+ 
+diff --git a/tests/e2e/world-languages.spec.ts b/tests/e2e/world-languages.spec.ts
+index e7d7b89..fbebadd 100644
+--- a/tests/e2e/world-languages.spec.ts
++++ b/tests/e2e/world-languages.spec.ts
+@@ -25,7 +25,7 @@ for (const [language, nativeLabel, title] of [
+     await expect(page.getByLabel(translate('Ma note pour {city}', language, { city: 'Shenzhen' }), { exact: true })).toHaveValue(note);
+     await expect(page.getByRole('heading', { name: 'Arrivée à Shenzhen', exact: true })).toBeVisible();
+     expect(await page.evaluate(() => localStorage.getItem('a-l-est-trip-v2:china-legacy'))).toBe(before);
+-    await page.getByRole('button', { name: t('Ajouter une étape à cette journée'), exact: true }).click();
++    await page.getByRole('button', { name: t('Ajouter une activité à cette journée'), exact: true }).click();
+     await expect(page.getByRole('dialog').getByLabel(t('Lieu ou activité'), { exact: true })).toBeVisible();
+     await page.keyboard.press('Escape');
+     const nav = page.getByRole('navigation', { name: t('Navigation principale'), exact: true });
+@@ -51,7 +51,7 @@ for (const [language, nativeLabel, title] of [
+     expect(printed).toContain(new Date('2027-03-12T12:00:00Z').toLocaleDateString(localeFor(language), { dateStyle: 'medium', timeZone: 'UTC' }));
+     await nav.getByRole('button', { name: t('Mon planning'), exact: true }).click();
+     const date = new Date('2027-03-12T12:00:00Z').toLocaleDateString(localeFor(language), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+-    await expect(page.locator('.day-date')).toHaveText(date);
++    await expect(page.locator('.day-date')).toHaveText(date.charAt(0).toLocaleUpperCase(localeFor(language)) + date.slice(1));
+     await nav.getByRole('button', { name: t('La carte du voyage'), exact: true }).click();
+     await expect(page.locator('.leaflet-container').first()).toBeVisible();
+     await nav.getByRole('button', { name: t('Mes envies & bonus') }).click();
+diff --git a/tests/e2e/worst-case-layout.spec.ts b/tests/e2e/worst-case-layout.spec.ts
+index d0c5a56..95fdb51 100644
+--- a/tests/e2e/worst-case-layout.spec.ts
++++ b/tests/e2e/worst-case-layout.spec.ts
+@@ -61,7 +61,7 @@ test('les actions d’une journée au titre sans espace restent visibles et cliq
+ test('les champs libres d’une étape ont une longueur maximale', async ({ page }) => {
+   await seed(page);
+   await page.goto(`/#/carnet/${encodeURIComponent(trip.journey!.id)}/planning`);
+-  await page.getByRole('button', { name: 'Ajouter une étape à cette journée' }).first().click();
++  await page.getByRole('button', { name: 'Ajouter une activité à cette journée' }).first().click();
+   const form = page.locator('form:has(input[name="address"])');
+   for (const [name, max] of [['chineseName', 200], ['address', 300], ['period', 80], ['description', 4000]] as const) {
+     const field = form.locator(`[name="${name}"]`);
+diff --git a/tests/locale.test.mjs b/tests/locale.test.mjs
+index a1a9142..1038253 100644
+--- a/tests/locale.test.mjs
++++ b/tests/locale.test.mjs
+@@ -65,3 +65,36 @@ test('la langue conserve les textes personnels et interpole les valeurs sans les
+   assert.equal(translate('Carte de {city} ↗', 'en', { city: '<Shanghai>' }), 'Map of <Shanghai> ↗');
+   assert.equal(translate('Carte de {city} ↗', 'fr', { city: 'Shanghai' }), 'Carte de Shanghai ↗');
+ });
++
++// Lot ship 05: counts follow each language's plural rules, and the source keeps « activité » for what fills a day.
++import { translatePlural, upperFirst } from '../src/locale-utils.ts';
++import { citySubtitle, LEGACY_CITY_SUBTITLE } from '../src/lib.ts';
++test('pluriels : « 1 étape », « 1 journée », « 1 résultat » dans les quatre langues', () => {
++  const forms = [['{count} étape', '{count} étapes'], ['{count} journée', '{count} journées'], ['{count} résultat affiché', '{count} résultats affichés'], ['{count} activité', '{count} activités']];
++  const expected = {
++    fr: [['0 étape', '1 étape', '2 étapes'], ['0 journée', '1 journée', '2 journées'], ['0 résultat affiché', '1 résultat affiché', '2 résultats affichés'], ['0 activité', '1 activité', '2 activités']],
++    en: [['0 stops', '1 stop', '2 stops'], ['0 days', '1 day', '2 days'], ['0 results shown', '1 result shown', '2 results shown'], ['0 activities', '1 activity', '2 activities']],
++    es: [['0 etapas', '1 etapa', '2 etapas'], ['0 días', '1 día', '2 días'], ['0 resultados mostrados', '1 resultado mostrado', '2 resultados mostrados'], ['0 actividades', '1 actividad', '2 actividades']],
++    'zh-CN': [['0 站', '1 站', '2 站'], ['0 天', '1 天', '2 天'], ['显示 0 条结果', '显示 1 条结果', '显示 2 条结果'], ['0 项活动', '1 项活动', '2 项活动']],
++  };
++  for (const [language, rows] of Object.entries(expected))
++    rows.forEach((row, i) => row.forEach((text, count) => assert.equal(translatePlural(count, ...forms[i], language), text, `${language} ${count}`)));
++  // Other placeholders are kept, and an explicit count value wins over the plural selector.
++  assert.equal(translatePlural(3, '{done} / {count} activité vécue', '{done} / {count} activités vécues', 'en', { done: 1 }), '1 / 3 activities completed');
++  assert.equal(translatePlural(1, '{count} / {total} activité repérée · autres adresses dans le planning', '{count} / {total} activités repérées · autres adresses dans le planning', 'fr', { count: 0, total: 1 }), '0 / 1 activité repérée · autres adresses dans le planning');
++});
++test('chaque forme plurielle a ses trois traductions', () => {
++  const pairs = [['{count} étape', '{count} étapes'], ['{count} résultat affiché', '{count} résultats affichés'], ['{count} journée préparée', '{count} journées préparées'], ['{done} / {count} activité vécue', '{done} / {count} activités vécues'], ['{count} activité', '{count} activités'], ['carnet', 'carnets'], ['{count} carnet ajouté.', '{count} carnets ajoutés.'], ['{count} ville', '{count} villes'], ['{count} datée', '{count} datées'], ['{done} / {count} activité faite', '{done} / {count} activités faites'], ['{count} visite', '{count} visites'], ['{count} photo', '{count} photos']];
++  for (const language of ['en', 'zh-CN', 'es']) for (const pair of pairs) for (const source of pair) if (!(language === 'en' && source.includes('photo'))) assert.notEqual(translate(source, language), source, `${language}: ${source}`);
++});
++test('dates : seule la première lettre prend une majuscule', () => {
++  assert.equal(upperFirst('vendredi 2 avril 2027', 'fr-FR'), 'Vendredi 2 avril 2027');
++  assert.equal(upperFirst('viernes, 2 de abril de 2027', 'es-ES'), 'Viernes, 2 de abril de 2027');
++  assert.equal(upperFirst('2027年4月2日星期五', 'zh-CN'), '2027年4月2日星期五');
++  assert.equal(upperFirst('', 'fr-FR'), '');
++});
++test('l’ancien sous-titre par défaut, enregistré en français, se lit comme vide', () => {
++  assert.equal(citySubtitle({ subtitle: LEGACY_CITY_SUBTITLE }), '');
++  assert.equal(citySubtitle({ subtitle: 'Jardins et ruelles' }), 'Jardins et ruelles');
++  assert.equal(citySubtitle({ subtitle: '' }), '');
++});

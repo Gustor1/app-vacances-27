@@ -156,3 +156,10 @@ test('old draft sessions and additive review decisions round-trip without changi
  assert.throws(()=>saveSession(storage,{...old,reviewedQuotes:['invented quote']}));
  assert.deepEqual(loadSession(storage,'local'),updated);
 });
+
+test('lot ship 06: countries chosen at review reach the trip; unknown codes are refused', () => {
+  const storage=new MemoryStorage(),s={ ...prepared(), countries:['JP'] };saveSession(storage,s);
+  assert.deepEqual(commitImport(storage,loadSession(storage,'local')).journey.countries,['JP']);
+  const bad=new MemoryStorage();assert.throws(()=>saveSession(bad,{ ...prepared(), countries:['XX'] }),/Brouillon illisible/);
+  bad.setItem(DRAFT_KEY,JSON.stringify({ ...prepared(), countries:['XX'] }));assert.throws(()=>loadSession(bad,'local'),/Brouillon illisible/);
+});

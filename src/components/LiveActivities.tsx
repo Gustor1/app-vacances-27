@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { CheckCircle2, Compass, Moon, RefreshCw, Sun, Sunrise, Sunset, WifiOff } from 'lucide-react';
 import { useLocale } from '../i18n';
 import { useCloud } from '../cloud/CloudProvider';
-import { localeFor } from '../locale-utils';
+import { localeFor } from '../locale-core';
 import { dayPhase, detourSummary, formatZoneGap, journalCounts, localHour, sunProgress, zoneOffsetMinutes } from '../live-activities';
 import type { City, Day, StoredState } from '../types';
 import './LiveActivities.css';
@@ -25,7 +25,7 @@ const phaseLabel = { dawn: 'Le jour se lève', day: 'En pleine journée', evenin
 const PhaseIcon = { dawn: Sunrise, day: Sun, evening: Sunset, night: Moon } as const;
 
 export default function LiveActivities({ state, city, day, timezone }: { state: StoredState; city: City; day: Day; timezone: string }) {
-  const { t, language } = useLocale();
+  const { t, tp, language } = useLocale();
   const cloud = useCloud();
   const now = useMinuteClock();
   const locale = localeFor(language);
@@ -54,18 +54,18 @@ export default function LiveActivities({ state, city, day, timezone }: { state: 
       <article className={`panel live-card live-sync live-sync-${syncState}`}>
         <div className="live-row"><span className="live-chip live-green" aria-hidden="true">{syncState === 'offline' ? <WifiOff size={16}/> : syncState === 'ready' ? <CheckCircle2 size={16}/> : <RefreshCw size={16} className={syncState === 'working' ? 'live-spin' : ''}/>}</span><div className="live-titles"><p className="live-eyebrow">{t('Carnet')} · {state.journey?.title || city.name}</p><p className="live-title" role="status">{syncTitle}</p></div><span className="live-bars" aria-hidden="true">{[0, 1, 2, 3].map(i => <i key={i}/>)}</span></div>
         <div className="live-track" aria-hidden="true"><i/></div>
-        <p className="live-foot">{t('Dans ce carnet : étapes {steps} · hébergements {stays}', { steps: counts.steps, stays: counts.stays })}</p>
+        <p className="live-foot">{t('Dans ce carnet : activités {steps} · hébergements {stays}', { steps: counts.steps, stays: counts.stays })}</p>
         {syncState === 'offline' && <p className="live-sub live-small">{t('Internet indisponible. Les changements peuvent rester enregistrés ici en attendant l’envoi.')}</p>}
       </article>
 
       <article className="panel live-card live-detour">
-        <div className="live-row"><span className="live-chip live-green" aria-hidden="true"><Compass size={17}/></span><div className="live-titles"><p className="live-eyebrow">{t('Le détour du jour')}</p><p className="live-title">{detour.total ? detour.detours ? t('Faites avant leur tour : {count}', { count: detour.detours }) : t('Dans l’ordre prévu, pour l’instant') : t('Aucune étape prévue pour cette journée.')}</p></div><p className="live-hero live-green"><span key={detour.done} className="live-roll">{detour.done}</span><small>/{detour.total}</small></p></div>
-        {detour.total > 0 && <svg className="live-path" viewBox="0 0 200 44" role="img" aria-label={`${detour.done} / ${detour.total} ${t('étapes vécues')}`}>
+        <div className="live-row"><span className="live-chip live-green" aria-hidden="true"><Compass size={17}/></span><div className="live-titles"><p className="live-eyebrow">{t('Le détour du jour')}</p><p className="live-title">{detour.total ? detour.detours ? t('Faites avant leur tour : {count}', { count: detour.detours }) : t('Dans l’ordre prévu, pour l’instant') : t('Aucune activité prévue pour cette journée.')}</p></div><p className="live-hero live-green"><span key={detour.done} className="live-roll">{detour.done}</span><small>/{detour.total}</small></p></div>
+        {detour.total > 0 && <svg className="live-path" viewBox="0 0 200 44" role="img" aria-label={`${tp(detour.total, '{done} / {count} activité vécue', '{done} / {count} activités vécues', { done: detour.done })}`}>
           <path d={`M${xs(0)} 30H${xs(Math.max(0, n - 1))}`} className="live-planned"/>
           {livedPath && <path key={livedPath} d={livedPath} pathLength={1} className="live-lived"/>}
           {detour.steps.map(step => <g key={step.id} transform={`translate(${xs(step.index).toFixed(1)} ${step.detour ? 12 : 30})`} className={`live-node ${step.done ? 'is-done' : ''} ${step.detour ? 'is-detour' : ''}`}><title>{step.title}</title>{step.detour && <circle r="8" className="live-node-halo"/>}<circle r={step.done ? 4.5 : 3.5}/></g>)}
         </svg>}
-        <p className="live-foot live-legend"><i className="live-key-planned" aria-hidden="true"/>{t('prévu')}<i className="live-key-lived" aria-hidden="true"/>{t('vécu')}<span className="live-spacer"/>{t('D’après l’ordre où tu coches les étapes.')}</p>
+        <p className="live-foot live-legend"><i className="live-key-planned" aria-hidden="true"/>{t('prévu')}<i className="live-key-lived" aria-hidden="true"/>{t('vécu')}<span className="live-spacer"/>{t('D’après l’ordre où tu coches les activités.')}</p>
       </article>
     </div>
   </section>;

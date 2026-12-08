@@ -198,7 +198,7 @@ try {
 
   assert.equal(await recognized.page.evaluate(key=>localStorage.getItem(key),existingKey),existingRaw);
   const localDownloading=recognized.page.waitForEvent('download');
-  await recognized.page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();
+  await recognized.page.locator('.page-intro .action-menu-trigger').click();await recognized.page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();
   const localDownload=await localDownloading, localExport=await readFile(await localDownload.path(),'utf8');
   const localTarget=await profile(); await readyOffline(localTarget.context,localTarget.page);
   await localTarget.page.getByLabel('Choisir une sauvegarde JSON',{exact:true}).setInputFiles({name:'lot01.json',mimeType:'application/json',buffer:Buffer.from(localExport)});

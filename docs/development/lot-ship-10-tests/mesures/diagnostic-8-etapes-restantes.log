@@ -1,0 +1,46 @@
+Vérification locale : profils jetables, URL Supabase factice, sorties C:\Users\eliot\AppData\Local\Temp\detours-verify-3lAd08
+
+Contrôle : assistant compilé hors ligne
+Assistant compiled offline passed: local search, preview, actual mutation, double click, reload, export and imported copy; no assistant external requests.
+
+Contrôle : mascotte navigateur
+
+Running 11 tests using 1 worker
+
+  ok  1 tests\e2e\floating-mascot.spec.ts:5:1 › animated companions: three characters, narrow hitbox, drag, preferences and real trip shortcuts (5.2s)
+  ok  2 tests\e2e\floating-mascot.spec.ts:53:1 › touch drag, cancellation, reduced motion and viewport resizing (834ms)
+  ok  3 tests\e2e\floating-mascot.spec.ts:82:39 › companion and menu stay reachable at every edge (home) (2.0s)
+  ok  4 tests\e2e\floating-mascot.spec.ts:82:39 › companion and menu stay reachable at every edge (notebook) (3.0s)
+  ok  5 tests\e2e\mascot.spec.ts:17:64 › mascot fr: genuine states, themes, widths, zoom, keyboard and accessible text (2.5s)
+  ok  6 tests\e2e\mascot.spec.ts:17:64 › mascot en: genuine states, themes, widths, zoom, keyboard and accessible text (2.5s)
+  ok  7 tests\e2e\mascot.spec.ts:17:64 › mascot zh-CN: genuine states, themes, widths, zoom, keyboard and accessible text (2.5s)
+  ok  8 tests\e2e\mascot.spec.ts:17:64 › mascot es: genuine states, themes, widths, zoom, keyboard and accessible text (2.5s)
+  ok  9 tests\e2e\mascot.spec.ts:51:1 › toggle is immediate, durable, keyboard accessible and leaves the import untouched (3.2s)
+  ok 10 tests\e2e\mascot.spec.ts:68:1 › failed image and failed preference write leave all ordinary actions available (2.0s)
+  ok 11 tests\e2e\mascot.spec.ts:82:1 › account switch resets personal visibility and welcome without touching another scope (1.4s)
+
+  11 passed (29.6s)
+
+Contrôle : mascotte compilée hors ligne
+Mascot compiled offline, preference and readiness checks passed.
+
+Contrôle : lieux compilés hors ligne
+Places compiled offline passed: reload, credits, export, remote photo opt-in, unavailable search, removal and originals.
+
+Contrôle : PWA mobile compilée
+PWA mobile compiled passed: 40 layouts, icons served/cached, manifest/installability, four languages, offline edit/close/reopen/reconnect; build 84ba5cb53c2f21a5100d947d279a2c970c1e7cf4e7d2387742e0dbaee34d7b1b.
+
+Contrôle : mise à jour Chrome et WebKit
+chromium: update detected and applied; cache upgraded and new worker controls the page.
+chromium: resume detects release through the old HTML cache; manual update preserves journals; new release works offline.
+webkit: update detected and applied; cache upgraded and new worker controls the page.
+webkit: resume, manual update, journals and cache verified. Offline emulation excluded (Playwright #42775).
+
+Contrôle : titre installation Chrome avec ancien manifeste en cache
+Chrome installation manifest: stale worker reproduced, corrected name online/offline, app identity and notebook preserved.
+
+Contrôle : planning compilé, carte, hors ligne et restauration
+Planning import production smoke passed: real local file recognition while offline (days, dates, times, activities, suggestion), explicit demonstration for one Louvre map marker, disabled remote extraction, keyboard/source choice, corrected preview, durable creation, unknown places without invented coordinates/dates, reload, worker/offline planning and map, real downloaded archive restored equivalently in another profile, 320/390/1440px, zero runtime errors.
+Temporary screenshots: C:\Users\eliot\AppData\Local\Temp\detours-planning-import-OOtZXE
+Rapport : C:\Users\eliot\AppData\Local\Temp\detours-verify-3lAd08\validation.json — RÉUSSI
+exit 0

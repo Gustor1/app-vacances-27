@@ -9,4 +9,3 @@
 .assistant-check { display:flex; align-items:center; gap:10px; overflow-wrap:anywhere; }
 .guided-assistant button { min-height:44px; white-space:normal; }
 @media(max-width:600px) { .assistant-diff {grid-template-columns:1fr;} }
-.assistant-entry { display:flex; justify-content:flex-end; margin-bottom:16px; }

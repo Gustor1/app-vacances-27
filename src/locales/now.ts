@@ -9,7 +9,7 @@ De ce lieu au suivant|From this place to the next|从此处前往下一站|De es
 Le mode choisi concerne le trajet, pas la recherche du lieu.|The selected mode applies to the route, not the place search.|所选方式用于路线，不影响地点搜索。|El modo elegido se aplica a la ruta, no a la búsqueda del lugar.
 Choisis ton trajet et ton mode de transport dans Amap.|Choose your route and travel mode in Amap.|请在高德地图中选择路线和出行方式。|Elige la ruta y el modo de transporte en Amap.
 Maintenant|Now|现在|Ahora
-Voir Maintenant|Open Now|查看现在|Ver Ahora
+Voir Maintenant|Open Now|查看现在|Ver ahora
 Les informations du carnet, au bon endroit|Your journal essentials in one place|旅行笔记中的实用信息|Lo esencial de tu cuaderno en un lugar
 Sans suivi de position. Choisis la journée que tu veux consulter.|No location tracking. Choose the day to consult.|不跟踪位置。请选择要查看的日程。|Sin seguimiento de ubicación. Elige el día que quieres consultar.
 Date choisie|Selected date|所选日期|Fecha elegida

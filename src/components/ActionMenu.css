@@ -1,0 +1,12 @@
+/* Lot ship 07: « ⋯ » menu for secondary actions. */
+.action-menu{position:relative;display:inline-flex;flex-shrink:0}
+.action-menu-trigger{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;transition-property:background-color,border-color;transition-duration:.15s}
+.action-menu-trigger:hover,.action-menu-trigger[aria-expanded=true]{background:var(--selected-surface)}
+.action-menu-trigger:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.action-menu-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:60;display:grid;min-width:220px;max-width:min(300px,calc(100vw - 32px));padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 10px 30px rgb(0 0 0/.14)}
+html:root:root body .action-menu-panel > button{margin:0;height:auto;max-width:none;white-space:normal;letter-spacing:normal;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:inherit;font-size:calc(14rem / 14);text-align:start;cursor:pointer}
+.action-menu-panel > button:hover{background:var(--selected-surface)}
+.action-menu-panel > button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.action-menu-panel > hr{width:100%;margin:4px 0;border:0;border-top:1px solid var(--line)}
+.action-menu-panel > button.danger{color:var(--danger,#943c28)}
+@media (prefers-reduced-motion:reduce){.action-menu-trigger{transition:none}}
