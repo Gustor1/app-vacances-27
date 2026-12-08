@@ -1,0 +1,254 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index 8a3170f..5391617 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -282,11 +282,11 @@ export default function App({ seed, onHome, onImport, externalError, accountCont
+     </nav>
+     {toast && <ActionToast key={`${toast}:${undoMove?.after.map(step => step.id).join(',') || ''}`} message={t(toast)} duration={undoMove && toast === t('Activité déplacée.') ? 8000 : 3500} action={moveCanUndo && toast === t('Activité déplacée.') ? { label: t('Annuler'), run: undoLastMove } : undefined} onClose={() => { setToast(''); setUndoMove(null); }}/>}
+     {modal && <Modal title={modal.type === 'city' ? modal.city ? t('Modifier {name}', { name: modal.city.name }) : t('Une nouvelle ville, un nouveau chapitre') : modal.type === 'step' ? modal.step ? t('Modifier cette étape') : t('Ajouter une étape') : modal.type === 'day' ? modal.day ? t('Modifier cette journée') : t('Une nouvelle journée') : modal.type === 'bonus' ? modal.bonus.title : modal.type === 'bonus-editor' ? modal.bonus ? t('Modifier mon adresse') : t('Ajouter une adresse personnelle') : modal.type === 'confirm' ? modal.title : sourceLabel} wide={modal.type === 'source' || modal.type === 'document'} onClose={() => setModal(null)}>
+-      {modal.type === 'city' && <form onSubmit={cityForm} onInput={fieldEdited} noValidate className="editor-form"><div className="form-row"><label className="field">{t("Ville, région ou lieu de séjour")}<EditInput name="name" required maxLength={100} defaultValue={modal.city?.name} placeholder={t("Ex. Kyoto, Bretagne…")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" defaultValue={modal.city?.chineseName} placeholder={t("Dans l’écriture locale")}/></label></div><label className="field">{t("En quelques mots")}<EditInput name="subtitle" defaultValue={modal.city?.subtitle} placeholder={t("Entre jardins secrets et lumières de la ville")}/></label><label className="field">{t("Position dans le voyage")}<EditSelect name="position" defaultValue={modal.city?state.cities.findIndex(c=>c.id===modal.city?.id):state.cities.length}>{Array.from({length:state.cities.length+(modal.city?0:1)},(_,index)=><option value={index} key={index}>{t("Étape")} {index+1}{state.cities[index] && state.cities[index].id!==modal.city?.id ? t(' · avant {city}', { city: state.cities[index].name }) : ''}</option>)}</EditSelect></label><label className="field">{t("Nombre de nuits (facultatif)")}<EditInput name="nights" type="number" min="0" step="1" defaultValue={modal.city?.nights}/></label><label className="field">{t("Fuseau de cette étape (facultatif)")}<EditInput name="timezone" data-validate="timezone" list="city-timezones" autoComplete="off" spellCheck={false} defaultValue={modal.city?.timezone} placeholder={journey.timezone}/><datalist id="city-timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label><label className="field">{t("Pense-bête de la ville")}<EditTextarea category="notes" name="notes" rows={4} defaultValue={modal.city?.notes.join('\n')} placeholder={t("Une information par ligne…")}/></label><p className="muted small">{t("Centre de l’étape sur la carte (facultatif), en coordonnées WGS84. Sans coordonnées, aucun repère n’est inventé.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.city?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.city?.coordinates?.[1]}/></label></div><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer la ville")}</EditButton></div></form>}
++      {modal.type === 'city' && <form onSubmit={cityForm} onInput={fieldEdited} noValidate className="editor-form"><div className="form-row"><label className="field">{t("Ville, région ou lieu de séjour")}<EditInput name="name" required maxLength={100} defaultValue={modal.city?.name} placeholder={t("Ex. Kyoto, Bretagne…")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" maxLength={200} defaultValue={modal.city?.chineseName} placeholder={t("Dans l’écriture locale")}/></label></div><label className="field">{t("En quelques mots")}<EditInput name="subtitle" maxLength={200} defaultValue={modal.city?.subtitle} placeholder={t("Entre jardins secrets et lumières de la ville")}/></label><label className="field">{t("Position dans le voyage")}<EditSelect name="position" defaultValue={modal.city?state.cities.findIndex(c=>c.id===modal.city?.id):state.cities.length}>{Array.from({length:state.cities.length+(modal.city?0:1)},(_,index)=><option value={index} key={index}>{t("Étape")} {index+1}{state.cities[index] && state.cities[index].id!==modal.city?.id ? t(' · avant {city}', { city: state.cities[index].name }) : ''}</option>)}</EditSelect></label><label className="field">{t("Nombre de nuits (facultatif)")}<EditInput name="nights" type="number" min="0" step="1" defaultValue={modal.city?.nights}/></label><label className="field">{t("Fuseau de cette étape (facultatif)")}<EditInput name="timezone" maxLength={64} data-validate="timezone" list="city-timezones" autoComplete="off" spellCheck={false} defaultValue={modal.city?.timezone} placeholder={journey.timezone}/><datalist id="city-timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label><label className="field">{t("Pense-bête de la ville")}<EditTextarea category="notes" name="notes" rows={4} maxLength={4000} defaultValue={modal.city?.notes.join('\n')} placeholder={t("Une information par ligne…")}/></label><p className="muted small">{t("Centre de l’étape sur la carte (facultatif), en coordonnées WGS84. Sans coordonnées, aucun repère n’est inventé.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.city?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.city?.coordinates?.[1]}/></label></div><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer la ville")}</EditButton></div></form>}
+       {modal.type === 'day' && <form className="editor-form" onSubmit={dayForm} onInput={fieldEdited} noValidate><label className="field">{t("Le thème de cette journée")}<EditInput name="title" required maxLength={140} defaultValue={modal.day?.title} placeholder={t("Balades, bonnes tables et coucher de soleil")}/></label><label className="field">{t("Date de cette journée (facultative)")}<EditInput type="date" name="date" max="9999-12-30" min="0001-01-01" defaultValue={modal.day?.date}/></label><p className="muted">{t("Les dates sont choisies par journée. Deux villes peuvent partager la même date lors d’un transfert.")}</p><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit">{t("Enregistrer la journée")}</EditButton></div></form>}
+-      {modal.type === 'step' && <form className="editor-form" onSubmit={stepForm} onInput={fieldEdited} noValidate><label className="field">{t("Lieu ou activité")}<EditInput name="title" required maxLength={180} defaultValue={modal.step?.title} placeholder={t("Ex. Jardin de l’Humble Administrateur")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" defaultValue={modal.step?.chineseName} placeholder={t("Dans l’écriture locale")}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" defaultValue={modal.step?.address} placeholder={t("Rue, numéro et succursale")}/></label><div className="form-row"><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.step?.category || 'visit'}>{Object.entries(categoryLabels).filter(([id]) => id !== 'photo').map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</EditSelect></label><label className="field">{t("Moment ou horaire")}<EditInput name="period" defaultValue={modal.step?.period} placeholder={t("Ex. En fin d’après-midi")}/></label></div><label className="field">{t("Journée de cette étape")}<EditSelect name="targetDay" defaultValue={modal.day.id}>{city.days.map((d,index)=><option value={d.id} key={d.id}>{t("Jour")} {index+1} · {d.title}</option>)}</EditSelect></label><label className="field">{t("Détails et informations")}<EditTextarea name="description" rows={4} defaultValue={modal.step?.description} placeholder={t("Adresse, trajet, chose à ne pas oublier…")}/></label><div className="form-row"><label className="checkbox-label"><EditInput type="checkbox" name="optional" defaultChecked={modal.step?.optional}/> {t("Facultatif")}</label><label className="checkbox-label"><EditInput type="checkbox" name="booking" defaultChecked={modal.step?.booking}/> {t("À réserver")}</label></div><details className="coordinate-details"><summary>{t("Placer un repère sur la carte (facultatif)")}</summary><p className="muted small">{t("Coordonnées WGS84 uniquement. Sans coordonnées, la recherche cartographique reste disponible.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.step?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.step?.coordinates?.[1]}/></label></div></details><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer l’étape")}</EditButton></div></form>}
++      {modal.type === 'step' && <form className="editor-form" onSubmit={stepForm} onInput={fieldEdited} noValidate><label className="field">{t("Lieu ou activité")}<EditInput name="title" required maxLength={180} defaultValue={modal.step?.title} placeholder={t("Ex. Jardin de l’Humble Administrateur")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" maxLength={200} defaultValue={modal.step?.chineseName} placeholder={t("Dans l’écriture locale")}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" maxLength={300} defaultValue={modal.step?.address} placeholder={t("Rue, numéro et succursale")}/></label><div className="form-row"><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.step?.category || 'visit'}>{Object.entries(categoryLabels).filter(([id]) => id !== 'photo').map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</EditSelect></label><label className="field">{t("Moment ou horaire")}<EditInput name="period" maxLength={80} defaultValue={modal.step?.period} placeholder={t("Ex. En fin d’après-midi")}/></label></div><label className="field">{t("Journée de cette étape")}<EditSelect name="targetDay" defaultValue={modal.day.id}>{city.days.map((d,index)=><option value={d.id} key={d.id}>{t("Jour")} {index+1} · {d.title}</option>)}</EditSelect></label><label className="field">{t("Détails et informations")}<EditTextarea name="description" rows={4} maxLength={4000} defaultValue={modal.step?.description} placeholder={t("Adresse, trajet, chose à ne pas oublier…")}/></label><div className="form-row"><label className="checkbox-label"><EditInput type="checkbox" name="optional" defaultChecked={modal.step?.optional}/> {t("Facultatif")}</label><label className="checkbox-label"><EditInput type="checkbox" name="booking" defaultChecked={modal.step?.booking}/> {t("À réserver")}</label></div><details className="coordinate-details"><summary>{t("Placer un repère sur la carte (facultatif)")}</summary><p className="muted small">{t("Coordonnées WGS84 uniquement. Sans coordonnées, la recherche cartographique reste disponible.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.step?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.step?.coordinates?.[1]}/></label></div></details><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer l’étape")}</EditButton></div></form>}
+       {modal.type === 'bonus' && <div className="bonus-detail"><span className="tag">{t(categoryLabels[modal.bonus.category])} · {city.name}</span>{modal.bonus.chineseName && <p className="detail-chinese">{modal.bonus.chineseName}<button className="icon-btn" aria-label={t("Copier le nom local")} onClick={() => copy(modal.bonus.chineseName!)}><Copy size={15}/></button></p>}<p>{modal.bonus.description}</p>{modal.bonus.address && <div className="detail-address"><MapPin size={18}/><span>{modal.bonus.address}</span><button className="icon-btn" aria-label={t("Copier l’adresse")} onClick={() => copy(modal.bonus.address!)}><Copy size={14}/></button></div>}{modal.bonus.budget && <p><strong>{t("Budget :")}</strong> {modal.bonus.budget}</p>}{modal.bonus.tip && <div className="notice">{modal.bonus.tip}</div>}<div className="detail-actions"><a className="btn btn-primary" href={amapLink(preferredMapCity(city,provider), modal.bonus)} target="_blank" rel="noreferrer"><Navigation size={16}/> {t("Ouvrir dans {map}", {map:mapLabel})} <ExternalLink size={14}/></a><EditButton category="preparation" className="btn btn-secondary" onClick={() => toggleFavorite(modal.bonus.id)}><Heart size={16} fill={state.favorites.includes(modal.bonus.id) ? 'currentColor' : 'none'}/>{state.favorites.includes(modal.bonus.id) ? t('Dans mes favoris') : t('Garder cette envie')}</EditButton></div><div className="bonus-plan-add"><label className="field">{t("Ajouter à mon programme")}<select value={day?.id || ''} onChange={e => setDayId(e.target.value)} aria-label={t("Journée pour ce bonus")}>{!city.days.length && <option value="">{t("Aucune journée pour cette ville")}</option>}{city.days.map((d, i) => <option key={d.id} value={d.id}>{t("Jour {count}", { count: i + 1 })} · {d.title}</option>)}</select></label><EditButton className="btn btn-secondary" disabled={!day} onClick={() => addBonusToDay(modal.bonus)}><Plus size={16}/> {t("Ajouter")}</EditButton></div>{state.customBonus?.some(b=>b.id===modal.bonus.id) && <div className="personal-bonus-actions"><EditButton className="btn btn-secondary" onClick={()=>setModal({type:'bonus-editor',bonus:modal.bonus})}><Pencil size={16}/> {t("Modifier mon adresse")}</EditButton><EditButton className="btn btn-secondary" onClick={()=>setModal({type:'confirm',title:t('Supprimer cette adresse personnelle ?'),description:t('Elle sera retirée de tes bonus et favoris. Les étapes déjà ajoutées au planning sont conservées.'),action:()=>{setState(s=>({...s,customBonus:s.customBonus?.filter(b=>b.id!==modal.bonus.id),favorites:s.favorites.filter(id=>id!==modal.bonus.id)}));setModal(null);}})}><Trash2 size={16}/> {t("Supprimer")}</EditButton></div>}{safeExternalUrl(modal.bonus.sourceUrl) && <a className="text-btn source-link" href={safeExternalUrl(modal.bonus.sourceUrl)} target="_blank" rel="noreferrer">{t("Source citée dans tes notes")} <ExternalLink size={12}/></a>}</div>}
+-      {modal.type === 'bonus-editor' && <form className="editor-form" onSubmit={bonusForm} onInput={fieldEdited} noValidate><label className="field">{t("Ville")}<EditSelect name="cityId" defaultValue={modal.bonus?.cityId||city.id}>{state.cities.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</EditSelect></label><label className="field">{t("Nom de l’adresse")}<EditInput name="title" required defaultValue={modal.bonus?.title}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" defaultValue={modal.bonus?.chineseName}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" defaultValue={modal.bonus?.address}/></label><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.bonus?.category||'food'}>{['food','photo','visit','shopping'].map(id=><option key={id} value={id}>{t(categoryLabels[id as Bonus['category']])}</option>)}</EditSelect></label><label className="field">{t("Pourquoi y aller ?")}<EditTextarea name="description" rows={3} defaultValue={modal.bonus?.description}/></label><label className="field">{t("Budget indicatif")}<EditInput name="budget" defaultValue={modal.bonus?.budget} placeholder={t("Facultatif, à renseigner")}/></label><label className="field">{t("Conseil personnel")}<EditTextarea category="notes" name="tip" rows={2} defaultValue={modal.bonus?.tip}/></label><FormIssues issues={shownIssues}/><div className="form-actions"><EditButton className="btn btn-secondary" type="button" onClick={()=>setModal(null)}>{t("Annuler")}</EditButton><EditButton className="btn btn-primary" type="submit">{t("Enregistrer l’adresse")}</EditButton></div></form>}
++      {modal.type === 'bonus-editor' && <form className="editor-form" onSubmit={bonusForm} onInput={fieldEdited} noValidate><label className="field">{t("Ville")}<EditSelect name="cityId" defaultValue={modal.bonus?.cityId||city.id}>{state.cities.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</EditSelect></label><label className="field">{t("Nom de l’adresse")}<EditInput name="title" required maxLength={180} defaultValue={modal.bonus?.title}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" maxLength={200} defaultValue={modal.bonus?.chineseName}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" maxLength={300} defaultValue={modal.bonus?.address}/></label><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.bonus?.category||'food'}>{['food','photo','visit','shopping'].map(id=><option key={id} value={id}>{t(categoryLabels[id as Bonus['category']])}</option>)}</EditSelect></label><label className="field">{t("Pourquoi y aller ?")}<EditTextarea name="description" rows={3} maxLength={4000} defaultValue={modal.bonus?.description}/></label><label className="field">{t("Budget indicatif")}<EditInput name="budget" maxLength={80} defaultValue={modal.bonus?.budget} placeholder={t("Facultatif, à renseigner")}/></label><label className="field">{t("Conseil personnel")}<EditTextarea category="notes" name="tip" rows={2} maxLength={2000} defaultValue={modal.bonus?.tip}/></label><FormIssues issues={shownIssues}/><div className="form-actions"><EditButton className="btn btn-secondary" type="button" onClick={()=>setModal(null)}>{t("Annuler")}</EditButton><EditButton className="btn btn-primary" type="submit">{t("Enregistrer l’adresse")}</EditButton></div></form>}
+       {modal.type === 'document' && <SourceDocument document={modal.document}/>}
+       {modal.type === 'source' && <SourceDocument kind={modal.kind}/>}
+       {modal.type === 'confirm' && <div className="confirm-dialog"><p>{modal.description}</p><div className="form-actions"><button className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" onClick={modal.action}>{t("Confirmer")}</EditButton></div></div>}
+diff --git a/src/components/JourneysApp.tsx b/src/components/JourneysApp.tsx
+index 71c1632..a92e826 100644
+--- a/src/components/JourneysApp.tsx
++++ b/src/components/JourneysApp.tsx
+@@ -86,6 +86,7 @@ export default function JourneysApp() {
+   const [syncTripId,setSyncTripId]=useState<string|null>(null);
+   useEffect(()=>{const receive=(event:Event)=>setSyncTripId((event as CustomEvent<string>).detail);window.addEventListener('detours-resolve-trip',receive);return()=>window.removeEventListener('detours-resolve-trip',receive);},[]);
+   const [statusFilter, setStatusFilter] = useState('all');
++  const [query, setQuery] = useState('');
+   const [countryFilter, setCountryFilter] = useState('all');
+   const [sharingFilter, setSharingFilter] = useState('all');
+   const [selectedCountries, setSelectedCountries] = useState<string[]>([]);
+@@ -129,10 +130,13 @@ export default function JourneysApp() {
+   const displayTrips = [...collection.trips, ...cloud.summaries.filter(s => !s.deleted && !(localStorage instanceof AccountStorage && localStorage.record(tripKey(s.id))?.revoked) && !collection.trips.some(t => t.journey!.id === s.id)).map(s => ({ version: 1 as const, journey: s.journey, departureDate: s.departureDate, cities: [], notes: {}, favorites: [], done: [], bookings: [] }))];
+   const role = (id: string) => cloud.summaries.find(s => s.id === id)?.role || (localStorage instanceof AccountStorage ? localStorage.record(tripKey(id))?.role : null) || 'owner';
+   const writable = (id: string) => role(id) === 'owner' || (role(id) === 'editor' && import.meta.env.VITE_ENABLE_COLLABORATION === 'true');
+-  const visibleTrips = displayTrips.filter(trip => (statusFilter === 'all' || (trip.journey!.status || 'idea') === statusFilter) && (countryFilter === 'all' || trip.journey!.countries?.includes(countryFilter)) && (sharingFilter === 'all' || (sharingFilter === 'mine') === (role(trip.journey!.id) === 'owner')));
++  // Lot ship 04: past a dozen notebooks, finding one by its title or destination beats scrolling.
++  const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(language).trim();
++  const needle = fold(query);
++  const visibleTrips = displayTrips.filter(trip => (!needle || fold(trip.journey!.title + ' ' + (trip.journey!.destinations || '')).includes(needle)) && (statusFilter === 'all' || (trip.journey!.status || 'idea') === statusFilter) && (countryFilter === 'all' || trip.journey!.countries?.includes(countryFilter)) && (sharingFilter === 'all' || (sharingFilter === 'mine') === (role(trip.journey!.id) === 'owner')));
+   const timingTrips = eligibleTimingTrips(visibleTrips, id => role(id) === 'owner' || !!world.participation?.includes(id), instant);
+   const timingIds = timingTrips.map(trip => trip.journey!.id).join('\n');
+-  useEffect(() => { setFeaturedId(''); }, [cloud.scope, timingIds, statusFilter, countryFilter, sharingFilter]);
++  useEffect(() => { setFeaturedId(''); }, [cloud.scope, timingIds, statusFilter, countryFilter, sharingFilter, needle]);
+   const featured = timingTrips.find(trip => trip.journey!.id === featuredId) || selectTimingTrip(timingTrips, instant);
+   function openTimed(id: string, view: 'now' | 'overview' | 'planning') {
+     try { sessionStorage.setItem(`a-l-est-navigation-v2:${id}`, JSON.stringify({ view, cityId: '', dayId: '' })); } catch { /* Ordinary opening still works. */ }
+@@ -242,13 +246,13 @@ export default function JourneysApp() {
+       {collection.problems.map(problem => <div key={problem.key} className="notice warning-notice" role="alert"><p>{problem.message} {t('La source est conservée. Aucun carnet existant n’a été remplacé.')}</p>{problem.raw && <button className="btn btn-secondary" onClick={() => downloadText(problem.raw!, 'a-l-est-source-a-recuperer.json')}><Download size={16}/>{t('Télécharger le fichier original')}</button>}</div>)}
+       {collection.divergence && <section className="panel"><h2>{t('Changements d’une ancienne version')}</h2><p>{t('Un ancien onglet a modifié le carnet Chine. Tes carnets actuels sont conservés ; importe la source comme un carnet supplémentaire pour comparer les versions.')}</p><button className="btn btn-secondary" onClick={() => downloadText(localStorage.getItem(STORAGE_KEY) || '', 'a-l-est-ancien-carnet.json')}>{t('Télécharger le fichier original')}</button></section>}
+       <section id={`${tabsId}-world-panel`} role="tabpanel" aria-labelledby={`${tabsId}-world-tab`} tabIndex={0} hidden={tab !== 'world'}>{tab === 'world' && <Suspense fallback={<p role="status">{t('Chargement…')}</p>}><WorldView world={world} trips={displayTrips.filter(tr => role(tr.journey!.id) === 'owner' || world.participation?.includes(tr.journey!.id) || world.visits.some(v => v.journeyId === tr.journey!.id))} onChange={next => void changeWorld(next).catch(() => {})} onPrepare={code => edit('new', code)} onOpen={open}/></Suspense>}</section><section id={`${tabsId}-trips-panel`} role="tabpanel" aria-labelledby={`${tabsId}-trips-tab`} tabIndex={0} hidden={tab !== 'trips'}>{tab === 'trips' && <>
+-      <div className="journeys-filters"><label className="field">{t('Statut')}<select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="all">{t('Tous les statuts')}</option>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</select></label><label className="field">{t('Pays')}<select value={countryFilter} onChange={e => setCountryFilter(e.target.value)}><option value="all">{t('Tous les pays')}</option>{countries.map(c => ({ ...c, name: countryName(c.code, language) })).sort((a, b) => a.name.localeCompare(b.name, language)).map(c => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>{cloud.session && <label className="field">{t('Accès')}<select value={sharingFilter} onChange={e => setSharingFilter(e.target.value)}><option value="all">{t('Tous les carnets')}</option><option value="mine">{t('Mes voyages')}</option><option value="shared">{t('Partagés avec moi')}</option></select></label>}</div>
++      <div className="journeys-filters">{(displayTrips.length > 12 || query) && <label className="field journeys-search">{t('Rechercher un carnet')}<input type="search" value={query} maxLength={100} autoComplete="off" spellCheck={false} onChange={e => setQuery(e.target.value)}/></label>}<label className="field">{t('Statut')}<select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="all">{t('Tous les statuts')}</option>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</select></label><label className="field">{t('Pays')}<select value={countryFilter} onChange={e => setCountryFilter(e.target.value)}><option value="all">{t('Tous les pays')}</option>{countries.map(c => ({ ...c, name: countryName(c.code, language) })).sort((a, b) => a.name.localeCompare(b.name, language)).map(c => <option key={c.code} value={c.code}>{c.name}</option>)}</select></label>{cloud.session && <label className="field">{t('Accès')}<select value={sharingFilter} onChange={e => setSharingFilter(e.target.value)}><option value="all">{t('Tous les carnets')}</option><option value="mine">{t('Mes voyages')}</option><option value="shared">{t('Partagés avec moi')}</option></select></label>}</div>
+       {!featured && timingTrips.length > 1 && <TimingChoice trips={timingTrips} selected={featuredId} onSelect={setFeaturedId}/>}
+       {featured && <TripTimingCard trip={featured} trips={timingTrips} instant={instant} selected={featuredId} onSelect={setFeaturedId} onOpen={openTimed}/>}
+       {visibleTrips.length ? <div className="journeys-grid">{visibleTrips.map(trip => {
+         const journey = trip.journey!, days = trip.cities.reduce((sum, city) => sum + city.days.length, 0);
+         return <article className="journey-card panel" key={journey.id}><button className="journey-cover" aria-label={t('Ouvrir {title}', { title: journey.title })} onClick={() => open(journey.id)}><img src={journey.cover} alt="" loading="lazy" decoding="async" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = '/travel-landscape.svg'; }}/><span className="journey-cover-tag"><Compass size={14}/>{journey.destinations || t('À imaginer')}</span></button><div className="journey-card-body"><span className="journey-status">{t(statuses[journey.status || 'idea'])}{role(journey.id) !== 'owner' ? ' · ' + t('Partagés avec moi') : ''}</span><TimingBadge trip={trip} instant={instant}/><button className="journey-title" onClick={() => open(journey.id)}><h2>{journey.title}</h2><ArrowRight size={20}/></button><p className="muted">{journey.description || t('Les beaux détours commencent ici.')}</p><div className="journey-details"><span><MapPin size={14}/>{t('{count} étapes', { count: trip.cities.length })}</span><span><CalendarDays size={14}/>{t('{count} journées', { count: days })}</span>{trip.departureDate && <time dateTime={trip.departureDate}>{formatCivilDate(trip.departureDate, language)}</time>}</div><p className="journey-countries">{(journey.countries || []).map(code => countryName(code, language)).join(' · ')}</p><div className="journey-card-actions"><button type="button" className="text-btn" onClick={() => openMemories(journey.id)}><Images size={14}/>{t('Mes souvenirs')}</button>{writable(journey.id) && collection.trips.some(tr => tr.journey!.id === journey.id) && <><button className="text-btn" onClick={() => { edit(readTrip(localStorage, trip.journey!.id)); }}><Pencil size={14}/>{t('Modifier le voyage')}</button><button className="text-btn" onClick={() => { if (persist(duplicateTrip(readTrip(localStorage, journey.id)))) setMessage(t('Copie indépendante créée, avec les dates, réservations et dépenses.')); }}><Copy size={14}/>{t('Dupliquer')}</button></>}</div>{role(journey.id) !== 'owner' && <><button className="text-btn" aria-pressed={world.participation?.includes(journey.id) || false} onClick={() => void changeWorld({ ...world, participation: world.participation?.includes(journey.id) ? world.participation.filter(id => id !== journey.id) : [...world.participation || [], journey.id] }).catch(() => {})}>{t(world.participation?.includes(journey.id) ? 'Ma participation est confirmée' : 'Je participe à ce voyage')}</button><p className="muted small">{t('Participer ne confirme aucune visite. Les séjours réellement effectués se confirment séparément.')}</p></>}<div className="journey-card-actions">{collection.trips.some(tr => tr.journey!.id === journey.id) && <><button className="text-btn" onClick={() => persist(returnTrip(readTrip(localStorage, journey.id), journey.title + ' — ' + t('Nouveau départ')))}>{t('Repartir ici')}</button><button className="text-btn" onClick={() => setSharing(readTrip(localStorage, journey.id))}>{t('Partager et historique')}</button>{role(journey.id) === 'owner' && <><button className="text-btn" onClick={() => setDeleting(trip)}>{t('Supprimer')}</button></>}</>}{journey.endDate && journey.endDate < dateInTimezone(validTimezone(journey.timezone) ? journey.timezone : 'UTC') && ['planning', 'ongoing'].includes(journey.status || '') && role(journey.id) === 'owner' && collection.trips.some(tr => tr.journey!.id === journey.id) && <button className="text-btn" onClick={() => edit({ ...trip, journey: { ...journey, status: 'completed' } })}>{t('Ce voyage est-il terminé ?')}</button>}{journey.status === 'completed' && collection.trips.some(tr => tr.journey!.id === journey.id) && <button className="text-btn" onClick={() => { setClosing(trip); setConfirmed(world.visits.filter(v => v.stayId === journey.id).map(v => v.country)); }}>{t('Confirmer mes visites')}</button>}</div></div></article>;
+-      })}</div> : <section className="journeys-empty panel">{!displayTrips.length && !collection.problems.length && !collection.recoveries.length && !collection.divergence && <FirstNotebookMascot/>}<BookOpen size={44} strokeWidth={1.2}/><h2>{t(displayTrips.length ? 'Aucun voyage pour ces filtres.' : 'Ton prochain voyage commence ici.')}</h2><p>{t('Crée ton carnet, puis ajoute tes étapes, journées et bonnes adresses. Tu peux aussi importer une sauvegarde existante.')}</p><button className="btn btn-primary" onClick={() => edit('new')}><Plus size={16}/>{t('Créer mon premier carnet')}</button></section>}
++      })}</div> : <section className="journeys-empty panel">{!displayTrips.length && !collection.problems.length && !collection.recoveries.length && !collection.divergence && <FirstNotebookMascot/>}<BookOpen size={44} strokeWidth={1.2}/><h2>{needle ? t('Aucun carnet ne correspond à « {query} ».', { query: query.trim() }) : t(displayTrips.length ? 'Aucun voyage pour ces filtres.' : 'Ton prochain voyage commence ici.')}</h2>{needle ? <button type="button" className="btn btn-secondary" onClick={() => setQuery('')}>{t('Effacer la recherche')}</button> : <><p>{t('Crée ton carnet, puis ajoute tes étapes, journées et bonnes adresses. Tu peux aussi importer une sauvegarde existante.')}</p><button className="btn btn-primary" onClick={() => edit('new')}><Plus size={16}/>{t('Créer mon premier carnet')}</button></>}</section>}
+       <section className="journeys-import panel"><div><p className="eyebrow">{t('À GARDER, À RETROUVER')}</p><h2>{t('Tes carnets voyagent avec toi.')}</h2><p className="muted">{t('Importe un ancien carnet ou une collection JSON. Chaque import ajoute une copie indépendante.')}</p><p className="muted small">{t('Pour un PDF texte ou Word (.docx), utilise « Créer depuis un planning ».')}</p></div><div className="journeys-import-actions"><button className="btn btn-secondary" onClick={() => fileInput.current?.click()}><Upload size={16}/>{t('Importer un fichier')}</button>{collection.trips.length > 0 && <button className="btn btn-secondary" onClick={exportCollection}><Download size={16}/>{t('Exporter mes voyages')}</button>}<button className="text-btn" onClick={() => persist(chinaTrip(), true)}>{t('Ajouter l’exemple Chine')}<ArrowRight size={14}/></button>{collection.legacyCopy && <button className="text-btn" onClick={() => downloadText(collection.legacyCopy!, 'a-l-est-avant-migration-v1.json')}>{t('Sauvegarde avant migration')}</button>}{collection.legacyRecovery && <button className="text-btn" onClick={()=>{let raw=collection.legacyRecovery!;try {const value=JSON.parse(raw);if(typeof value.raw==='string')raw=value.raw;}catch { /* Preserve an unparsed legacy source for download. */ }downloadText(raw,'a-l-est-ancienne-copie.json');}}>{t('Ancienne copie de secours')}</button>}</div></section>
+       {collection.recoveries.length > 0 && <section className="panel journeys-recovery"><h2>{t('Carnets supprimés : copies de récupération')}</h2><p className="muted">{t('Télécharge une copie, puis importe-la pour créer une nouvelle préparation. Tes souvenirs ne changent pas.')}</p><div className="journeys-recovery-list">{collection.recoveries.map(copy => { let title = copy.id; try { title = parseTrip(copy.raw).state.journey!.title; } catch { /* An unreadable recovery remains downloadable. */ } return <article className="journeys-recovery-item" key={copy.id}><h3>{title}</h3><button className="text-btn" onClick={() => downloadText(copy.raw, 'detours-carnet-supprime-' + copy.id + '.json')}><Download size={14}/>{t('Télécharger la copie de récupération')}</button></article>; })}</div></section>}
+       </>}</section><BackupPanel onChanged={refresh} remoteMissing={displayTrips.filter(trip => !collection.trips.some(local => local.journey!.id === trip.journey!.id)).length}/><footer className="page-footer"><span><BrandMark small/>{t('Le monde, au gré des envies.')}</span><span>{t(cloud.session ? 'Carnets privés par défaut' : 'Carnets sauvegardés sur cet appareil')}</span></footer>
+diff --git a/src/locales/audit-corrections.ts b/src/locales/audit-corrections.ts
+index 3c71622..a0c0c9a 100644
+--- a/src/locales/audit-corrections.ts
++++ b/src/locales/audit-corrections.ts
+@@ -100,6 +100,8 @@ const rows = [
+ ["Fuseau inconnu. Exemple : Europe/Paris ou Asia/Tokyo.", "Unknown time zone. Example: Europe/Paris or Asia/Tokyo.", "未知时区。例如：Europe/Paris 或 Asia/Tokyo。", "Zona horaria desconocida. Ejemplo: Europe/Paris o Asia/Tokyo."],
+ ["Code de devise inconnu. Exemple : EUR, JPY ou USD.", "Unknown currency code. Example: EUR, JPY or USD.", "未知货币代码。例如：EUR、JPY 或 USD。", "Código de moneda desconocido. Ejemplo: EUR, JPY o USD."],
+ ["Cette modification n’a pas pu être enregistrée. Vérifie les champs puis réessaie.", "This change couldn’t be saved. Check the fields, then try again.", "此修改未能保存。请检查各字段后重试。", "No se pudo guardar este cambio. Revisa los campos y vuelve a intentarlo."],
++["Rechercher un carnet", "Search notebooks", "搜索手册", "Buscar un cuaderno"],
++["Aucun carnet ne correspond à « {query} ».", "No notebook matches “{query}”.", "没有与“{query}”匹配的手册。", "Ningún cuaderno coincide con «{query}»."],
+ ["Devise proposée selon ton appareil, toujours modifiable.", "Currency suggested from your device, always editable.", "根据你的设备建议的货币，可随时修改。", "Moneda propuesta según tu dispositivo, siempre modificable."]
+ ];
+ export const auditCorrectionsDictionary = (index: number): Record<string,string> => Object.fromEntries(rows.map(row => [row[0],row[index+1]]));
+diff --git a/src/theme.css b/src/theme.css
+index ba64fd8..d9c4fe7 100644
+--- a/src/theme.css
++++ b/src/theme.css
+@@ -113,3 +113,9 @@ html:root:root[data-theme=dark] form [aria-invalid=true][aria-invalid=true][aria
+ @media (forced-colors:active){form [aria-invalid=true][aria-invalid=true][aria-invalid=true]{outline:2px solid Mark}}
+ /* Lot ship 03: these hard-coded greens (#63734f, #66764f, #64746b) had no dark variant and stayed under 4.5:1. The per-theme --muted token is checked for every palette. */
+ html:root:root[data-theme] :is(.day-date, .day-heading .eyebrow span, .overview-city h2 small){color:var(--muted)}
++/* Lot ship 04: text a person types or pastes (a URL as a title, a long address) wraps instead of widening the page. Actions keep their size next to it. */
++html:root:root :is(#main, #journeys-main) :is(h1,h2,h3,h4,h5,p,li,dd,dt,address,td,th,figcaption,summary,label){overflow-wrap:anywhere}
++html:root:root .day-heading > :not(.inline-actions){min-width:0;flex:1 1 auto}
++html:root:root .day-heading .inline-actions{flex-shrink:0}
++html:root:root .overview-day-main > .overview-day-link{min-width:0;overflow-wrap:anywhere}
++html:root:root .city-heading > .progress-chip{flex-shrink:0}
+diff --git a/tests/e2e/worst-case-data.ts b/tests/e2e/worst-case-data.ts
+new file mode 100644
+index 0000000..4698886
+--- /dev/null
++++ b/tests/e2e/worst-case-data.ts
+@@ -0,0 +1,43 @@
++import { archive, blankTrip } from '../../src/journeys';
++import type { City, Step } from '../../src/types';
++
++/** Lot ship 04: the audit's "worst case" kept as a fixture. Every value is something a
++ * real person can paste or type: a URL as a title, emojis, Arabic and Chinese, markup. */
++export const unbroken = 'https://www.exemple-de-reservation.invalid/voyages/itineraire-complet-avec-parametres?jour=1&ville=Kyoto&activite=temple-kiyomizu-dera&reference=ABCDEFGHIJKLMNOPQRSTUV';
++export const markup = '<img src=x onerror="window.__xss=1">Musée';
++export const longWords = 'Promenade 🌸🏯🍵🎌🗺️ dans les jardins du pavillon d’or Kinkaku-ji puis traversée complète du quartier historique de Higashiyama jusqu’au sanctuaire Yasaka';
++export const arabic = 'جولة في المدينة القديمة وزيارة المتحف الوطني';
++export const chinese = '从清水寺出发沿着二年坂和三年坂一路走到八坂神社和祇园花见小路';
++
++const step = (id: string, i: number): Step => ({
++  id, title: [unbroken, longWords, markup, arabic, chinese][i % 5], description: i % 2 ? unbroken.repeat(2) : longWords,
++  address: i % 3 ? unbroken : `${arabic} ${chinese}`, chineseName: chinese, category: (['visit', 'food', 'walk', 'shopping', 'transport', 'hotel'] as const)[i % 6], period: i % 4 ? 'Matin' : unbroken.slice(0, 60),
++});
++
++export function worstTrip() {
++  const trip = blankTrip({ title: unbroken.slice(0, 140), currency: 'JPY', timezone: 'Asia/Tokyo' });
++  trip.departureDate = '2027-04-01';
++  trip.journey!.destinations = unbroken; trip.journey!.description = longWords;
++  trip.cities = Array.from({ length: 31 }, (_, c): City => ({
++    id: `c${c}`, name: c === 0 ? unbroken.slice(0, 100) : c === 1 ? markup : c === 2 ? arabic : `Ville ${c + 1} 🏙️ ${chinese.slice(0, c % 10)}`,
++    chineseName: chinese, subtitle: unbroken, color: '#547764', image: '', mapProvider: 'google', notes: [unbroken, longWords], nights: 2, timezone: 'Asia/Tokyo',
++    days: Array.from({ length: c === 0 ? 3 : 1 }, (_, d) => ({
++      id: `c${c}d${d}`, title: unbroken, date: `2027-04-${String(Math.min(28, c + d + 1)).padStart(2, '0')}`,
++      steps: Array.from({ length: c === 0 && d === 0 ? 300 : 3 }, (_, s) => step(`c${c}d${d}s${s}`, s)),
++    })),
++  }));
++  trip.transfers = Array.from({ length: 30 }, (_, i) => ({ id: `t${i}`, fromCityId: `c${i}`, toCityId: `c${i + 1}`, label: unbroken.slice(0, 160), mode: (['train', 'plane', 'bus', 'car', 'other'] as const)[i % 5], departure: '2027-04-02T08:00', arrival: '2027-04-02T11:30', fromStation: unbroken, toStation: `${arabic} ${chinese}`, reference: unbroken.slice(0, 200), notes: unbroken, booked: i % 2 === 0 }));
++  trip.stays = trip.cities.slice(0, 5).map(city => ({ cityId: city.id, name: unbroken.slice(0, 200), chineseName: chinese, address: unbroken, checkIn: '2027-04-01', checkOut: '2027-04-03', notes: unbroken }));
++  trip.customBonus = Array.from({ length: 20 }, (_, i) => ({ id: `b${i}`, cityId: 'c0', title: [unbroken, markup, arabic, longWords][i % 4], chineseName: chinese, category: (['food', 'photo', 'visit', 'shopping'] as const)[i % 4], description: unbroken, address: unbroken, budget: unbroken.slice(0, 40), tip: unbroken }));
++  trip.documents = [{ id: 'doc', title: unbroken, content: `${unbroken}\n${longWords}` }];
++  trip.packing = [{ id: 'p', label: unbroken.slice(0, 200), packed: false }];
++  trip.notes = { general: unbroken, c0: unbroken };
++  return trip;
++}
++
++/** 150 notebooks for the home list, titles from short to unbroken. */
++export function manyTrips() {
++  return Array.from({ length: 150 }, (_, i) => { const t = blankTrip({ title: i % 3 === 0 ? `${unbroken.slice(0, 120)}-${i}` : i % 3 === 1 ? `${markup} ${i}` : `${arabic} ${i}` }); t.journey!.destinations = unbroken; return t; });
++}
++
++export const seedScript = (trips: ReturnType<typeof blankTrip>[]) => trips.map(t => ({ key: 'a-l-est-trip-v2:' + t.journey!.id, raw: JSON.stringify(archive(t)) }));
+diff --git a/tests/e2e/worst-case-layout.spec.ts b/tests/e2e/worst-case-layout.spec.ts
+new file mode 100644
+index 0000000..d0c5a56
+--- /dev/null
++++ b/tests/e2e/worst-case-layout.spec.ts
+@@ -0,0 +1,109 @@
++import { test, expect, type Page } from '@playwright/test';
++import { manyTrips, seedScript, worstTrip } from './worst-case-data';
++
++// Lot ship 04: the audit's worst-case data (unbroken URL-like titles, emojis, Arabic,
++// Chinese, markup, 300 activities, 31 cities, 150 notebooks) never makes the page scroll
++// sideways, never pushes a control off screen, and is never interpreted as markup.
++test.describe.configure({ timeout: 120_000 });
++const errors: string[] = [];
++test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', error => errors.push(error.message)); page.on('dialog', dialog => { errors.push('dialog: ' + dialog.message()); void dialog.dismiss(); }); });
++test.afterEach(() => expect(errors).toEqual([]));
++
++const trip = worstTrip();
++async function seed(page: Page, withMany = false) {
++  const rows = seedScript(withMany ? [trip, ...manyTrips()] : [trip]);
++  await page.addInitScript(rows => { if (!localStorage.getItem('worst-seeded')) { for (const { key, raw } of rows) localStorage.setItem(key, raw); localStorage.setItem('worst-seeded', '1'); } }, rows);
++}
++/** Sideways overflow of the page, and the elements reaching past the viewport outside any
++ * container that scrolls or clips horizontally on purpose. */
++const overflow = (page: Page) => page.evaluate(() => {
++  const width = document.documentElement.clientWidth, offenders: string[] = [];
++  const clipped = (el: Element) => { for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) { const x = getComputedStyle(e).overflowX; if (x !== 'visible') return true; } return false; };
++  for (const el of document.querySelectorAll('body *')) {
++    const r = el.getBoundingClientRect(); if (!r.width || r.right <= width + 1 || clipped(el)) continue;
++    if (getComputedStyle(el).position === 'fixed') continue;
++    offenders.push(`${el.tagName.toLowerCase()}.${[...el.classList].slice(0, 2).join('.')} → ${Math.round(r.right)}px`);
++  }
++  return { scrollWidth: document.documentElement.scrollWidth, width, offenders: [...new Set(offenders)].slice(0, 8) };
++});
++
++const views = ['planning', 'overview', 'transport', 'bonus', 'notebook', 'practical', 'now', 'map'];
++for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
++  test(`aucun défilement horizontal avec les données extrêmes (${viewport.width} px)`, async ({ page }) => {
++    await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' });
++    await seed(page);
++    for (const view of views) {
++      await page.goto(`/#/carnet/${encodeURIComponent(trip.journey!.id)}/${view}`); await page.reload();
++      await expect(page.locator('#main h1')).toBeVisible();
++      await page.waitForTimeout(300);
++      const result = await overflow(page);
++      expect.soft(result, view).toEqual({ scrollWidth: result.width, width: result.width, offenders: [] });
++    }
++    expect(await page.evaluate(() => (window as unknown as { __xss?: number }).__xss)).toBeUndefined();
++  });
++}
++
++test('les actions d’une journée au titre sans espace restent visibles et cliquables', async ({ page }) => {
++  await page.setViewportSize({ width: 390, height: 844 });
++  await seed(page);
++  await page.goto(`/#/carnet/${encodeURIComponent(trip.journey!.id)}/planning`);
++  const heading = page.locator('.day-heading');
++  await expect(heading).toBeVisible();
++  for (const button of await heading.getByRole('button').all()) {
++    const box = (await button.boundingBox())!;
++    expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(390);
++  }
++  // Next to a city name without spaces, the progress chip keeps a readable width.
++  const chip = (await page.locator('.city-heading .progress-chip').first().boundingBox())!;
++  expect(chip.width).toBeGreaterThanOrEqual(90);
++});
++
++test('les champs libres d’une étape ont une longueur maximale', async ({ page }) => {
++  await seed(page);
++  await page.goto(`/#/carnet/${encodeURIComponent(trip.journey!.id)}/planning`);
++  await page.getByRole('button', { name: 'Ajouter une étape à cette journée' }).first().click();
++  const form = page.locator('form:has(input[name="address"])');
++  for (const [name, max] of [['chineseName', 200], ['address', 300], ['period', 80], ['description', 4000]] as const) {
++    const field = form.locator(`[name="${name}"]`);
++    await expect(field).toHaveAttribute('maxlength', String(max));
++    await field.fill('x'.repeat(max + 50));
++    expect((await field.inputValue()).length).toBe(max);
++  }
++});
++
++test('au-delà de 12 carnets, une recherche retrouve un carnet par son titre', async ({ page }) => {
++  await seed(page, true);
++  await page.goto('/#/');
++  const search = page.getByRole('searchbox', { name: 'Rechercher un carnet' });
++  const cards = page.locator('.journeys-grid .journey-card');
++  await expect(search).toBeVisible();
++  await expect(cards).toHaveCount(151);
++  await search.fill('MUSEE 4');            // accents and case ignored: "Musée 4", "Musée 40"…
++  await expect(cards.first()).toContainText('Musée 4');
++  expect(await cards.count()).toBeGreaterThan(0);
++  for (const title of await cards.locator('h2').allTextContents()) expect(title).toMatch(/Musée 4/);
++  await search.fill('zzzz introuvable');
++  await expect(page.getByRole('heading', { name: 'Aucun carnet ne correspond à « zzzz introuvable ».' })).toBeVisible();
++  await page.getByRole('button', { name: 'Effacer la recherche' }).click();
++  await expect(search).toHaveValue('');
++  await expect(cards).toHaveCount(151);
++});
++
++test('avec peu de carnets, pas de champ de recherche', async ({ page }) => {
++  await seed(page);
++  await page.goto('/#/');
++  await expect(page.locator('#journeys-main h1')).toBeVisible();
++  await expect(page.getByRole('searchbox', { name: 'Rechercher un carnet' })).toHaveCount(0);
++});
++
++for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
++  test(`accueil avec 150 carnets sans défilement horizontal (${viewport.width} px)`, async ({ page }) => {
++    await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' });
++    await seed(page, true);
++    await page.goto('/#/');
++    await expect(page.locator('#journeys-main h1')).toBeVisible();
++    await page.waitForTimeout(300);
++    const result = await overflow(page);
++    expect(result).toEqual({ scrollWidth: result.width, width: result.width, offenders: [] });
++  });
++}

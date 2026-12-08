@@ -35,10 +35,22 @@ try {
   server.update();
   await page.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
   await expect.poll(() => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting), { timeout: 30000 }).toBe(true);
+  // Once no window is open, Chromium may stop the worker and drop it from context.serviceWorkers(),
+  // which left nothing to ask and made the old check fail at random. A blank tab, which is not a
+  // window of the app, follows the worker versions through DevTools instead: the waiting version
+  // reaches "activated" only after its activate handler has deleted the old caches.
+  const blank = await context.newPage(), inspector = await context.newCDPSession(blank);
+  const versions = new Map();
+  inspector.on('ServiceWorker.workerVersionUpdated', ({ versions: updated }) => { for (const version of updated) versions.set(version.versionId, version.status); });
+  await inspector.send('ServiceWorker.enable');
+  await expect.poll(() => [...versions.values()].includes('installed'), { timeout: 15000 }).toBe(true);
+  const waiting = [...versions].filter(([, status]) => status === 'installed').map(([id]) => id);
   await page.close();
-  await expect.poll(async () => (await Promise.all(context.serviceWorkers().map(worker => worker.evaluate(async () => !(await caches.keys()).includes('a-l-est-previous-test')).catch(() => false)))).some(Boolean), { timeout: 15000 }).toBe(true);
+  await expect.poll(() => waiting.some(id => versions.get(id) === 'activated'), { timeout: 15000 }).toBe(true);
+  await blank.close();
   page = await context.newPage();
   await page.goto(server.url);
+  assert.equal(await page.evaluate(async () => (await caches.keys()).includes('a-l-est-previous-test')), false, 'activating the update removes the previous cache');
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.reload();

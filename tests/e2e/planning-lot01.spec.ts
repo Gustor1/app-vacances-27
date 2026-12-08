@@ -37,7 +37,7 @@ test('nearly empty recognition gives an explicit factual summary and source link
  const dialog=page.getByRole('dialog');await dialog.getByLabel('Ton programme',{exact:true}).fill('Nous aimerions voyager sans programme précis.');
  await dialog.getByRole('button',{name:'Reconnaître mon programme',exact:true}).click();
  await expect(dialog.getByText('Aucune activité proposée.',{exact:false})).toBeVisible();
- await expect(dialog.locator('.planning-summary').first()).toContainText('0 journées · 0 propositions');
+ await expect(dialog.locator('.planning-summary').first()).toContainText('0 journée · 0 proposition');
  await dialog.locator('.planning-passages summary').first().click();await dialog.getByRole('link',{name:'Corriger la proposition',exact:true}).click();
  await expect(dialog.getByLabel('Ville, région ou lieu de séjour',{exact:true})).toBeFocused();
 });

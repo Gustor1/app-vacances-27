@@ -1,10 +1,14 @@
 import { test, expect } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { translate, type Language } from '../../src/locale-utils';
+import { archive, blankTrip } from '../../src/journeys';
 
 test.beforeEach(async ({ context }) => { await context.route('https://**/*', route => route.abort()); });
 
 test('the approved bird is loaded and selection menus use the softened light field surface', async ({ page }) => {
+  // Lot ship 07: the home filters appear from 2 notebooks.
+  const rows = [blankTrip({ title: 'Palette un' }), blankTrip({ title: 'Palette deux' })].map(trip => ['a-l-est-trip-v2:' + trip.journey!.id, JSON.stringify(archive(trip))]);
+  await page.addInitScript(rows => { for (const [key, raw] of rows) if (!localStorage.getItem(key)) localStorage.setItem(key, raw); }, rows);
   await page.emulateMedia({ colorScheme: 'light' }); await page.goto('/');
   const logo = page.locator('.brand-icon');
   await expect(logo).toBeVisible();

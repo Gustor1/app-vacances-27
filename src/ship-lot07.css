@@ -1,0 +1,62 @@
+/* Lot ship 07 — clearer screens. Loaded last; the `html:root:root body` prefix outranks the
+   earlier `html:root:root` layers without !important. Sizes are in rem against the 14px root,
+   written as px/14 so they follow the reader's text size. */
+:root{--text-min:calc(12rem / 14);--text-action:calc(13rem / 14);--danger:#943c28}
+:root[data-theme=dark]{--danger:#f0a48c}
+
+/* n°21: no reading text below 12px; card and toolbar actions at 13px or more. Leaflet's
+   attribution and decorative hero stamps keep their own size. */
+html:root:root body :is(.brand small,.eyebrow,.day-heading .eyebrow,.page-intro .eyebrow,.journey-status,.journey-cover-tag,.collection-summary span,.page-footer span,.nav-caption,.local-status,.category,.note-saved,.trip-map-route-note,.progress-chip,.city-tab-number,.hero-pill,.route-stop small,.day-heading small,.muted.small,.journeys-import .muted.small,.timeline small,.sidebar-route-title span,.step-meta span,.hero-caption,.journey-details span,.journey-details time,.journey-countries,.journey-back span,.city-tab small,.day-heading .eyebrow span,.day-footer span,.trip-map-footer span,.trip-map-city-label span,.segmented button,.memory-box-lid small,.memory-privacy,.count-badge,.budget-tag,.breadcrumb strong,.hero-stats span){font-size:var(--text-min)}
+/* Tab labels at 12px; each column is at least as wide as its label (Spanish « Herramientas »). */
+html:root:root body .mobile-bottom-nav button span{font-size:var(--text-min);white-space:nowrap}
+html:root:root body .mobile-bottom-nav{grid-template-columns:repeat(5,minmax(max-content,1fr))}
+html:root:root body :is(.text-btn,.journey-card .text-btn,.trip-collaboration .text-btn,.intro-actions .btn,.intro-actions .daily-shortcut,.trip-collaboration .btn){font-size:var(--text-action)}
+html:root:root body .brand small{letter-spacing:.08em}
+
+/* n°22: iOS Safari zooms the page on fields under 16px; touch screens and phones get 16px. */
+@media (pointer:coarse),(max-width:760px){
+  html:root:root body :is(.search-box input,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){font-size:16px}
+}
+
+/* n°27, n°32: title on the left, its few actions on the right, on one line. */
+html:root:root body .page-intro{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:.75rem}
+html:root:root body .page-intro > div:first-child{flex:1 1 auto;min-width:0}
+html:root:root body .page-intro > .intro-actions{flex:0 0 auto;width:auto;justify-content:flex-end;flex-wrap:nowrap;margin-left:auto}
+@media (max-width:359px){html:root:root body .page-intro{flex-wrap:wrap}html:root:root body .page-intro > .intro-actions{margin-left:0}}
+html:root:root body .trip-collaboration-line{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .9rem}
+html:root:root body .trip-collaboration .trip-sync-row{display:inline-flex;align-items:center;flex-wrap:wrap;gap:.25rem .6rem;padding:0;border:0;margin:0;font-size:var(--text-min)}
+html:root:root body .trip-collaboration .trip-sync-row > span{display:inline-flex;align-items:center;gap:.3rem}
+html:root:root body .trip-collaboration .trip-access-badge{margin-bottom:0}
+
+/* n°37: status at the top left, the « ⋯ » menu at the top right of each card. */
+html:root:root body .journey-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem}
+html:root:root body .journey-card-top .journey-status{margin-bottom:.6rem}
+html:root:root body .journey-card-menu{margin:-.35rem -.35rem 0 0}
+html:root:root body .journey-card-actions:empty{display:none}
+/* The open menu must not be clipped by the card: the cover keeps the rounded corners. */
+html:root:root body .journey-card{overflow:visible}
+html:root:root body .journey-card > .journey-cover{overflow:hidden;border-radius:24px 24px 0 0}
+html:root:root body .journey-card:has(.action-menu-panel){position:relative;z-index:20}
+
+/* n°36: below 360px, panel buttons take the full width and the filters stack. */
+@media (max-width:359px){
+  html:root:root body :is(.journeys-main .panel .btn,.backup-panel .btn){width:100%;max-width:100%;white-space:normal}
+  html:root:root body .journeys-filters{display:grid;grid-template-columns:minmax(0,1fr)}
+  html:root:root body .journeys-filters select{width:100%;min-width:0}
+}
+
+/* n°42: a double click on a button does not select its label. Only buttons. */
+:is(button,.btn,[role=tab]){-webkit-user-select:none;user-select:none}
+
+/* n°43: the « no dated day » message gets the same inner margin as other panels. */
+html:root:root body .now-empty{padding:1rem 1.25rem;line-height:1.5}
+
+/* Pre-existing: the two creation buttons touched each other. */
+html:root:root body .journeys-intro .planning-actions{display:flex;flex-wrap:wrap;gap:.6rem}
+
+/* Larger small caps must still break long unspaced values (a URL in a transport row). */
+html:root:root body .eyebrow{overflow-wrap:anywhere;min-width:0}
+html:root:root body .checklist-row > div{min-width:0}
+/* The city switch of the map scrolls sideways instead of pushing a long city name off screen. */
+html:root:root body .segmented{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+html:root:root body .segmented button{flex:0 0 auto;max-width:14rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

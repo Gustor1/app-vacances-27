@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { notebookMenu } from './menus';
 import { archive, blankTrip, tripKey } from '../../src/journeys';
 import { dateInTimezone } from '../../src/time';
 import { MAP_PREFERENCES_KEY } from '../../src/map-preferences';
@@ -35,7 +36,7 @@ test('choix personnel : Google par défaut, Amap dans toutes les vues, conservat
   await expect(page.locator('#step-first .map-place-link')).toHaveAttribute('href',/^https:\/\/www.google.com/);
   await page.locator('#step-first .map-route-toggle').click();
   await expect(page.locator('#step-first .map-actions').getByRole('link',{name:'Y aller · Amap ↗',exact:true})).toHaveAttribute('href',/^https:\/\/uri.amap.com/);
-  await page.locator('.now-shortcut').click();await page.locator('.now-view .map-route-toggle').click();await expect(page.locator('.now-view .map-actions').getByRole('link',{name:'Y aller · Amap ↗',exact:true})).toHaveAttribute('href',/^https:\/\/uri.amap.com/);
+  await (await notebookMenu(page)).locator('.now-shortcut').click();await page.locator('.now-view .map-route-toggle').click();await expect(page.locator('.now-view .map-actions').getByRole('link',{name:'Y aller · Amap ↗',exact:true})).toHaveAttribute('href',/^https:\/\/uri.amap.com/);
   await page.getByRole('button',{name:'Mes outils sur place',exact:true}).click();await expect(page.locator('.practical-actions a')).toHaveAttribute('href',/^https:\/\/uri.amap.com/);
   await page.getByRole('button',{name:/^Mes envies & bonus/}).click();await expect(page.locator('.bonus-card-footer a')).toHaveAttribute('href',/^https:\/\/uri.amap.com/);
   await page.getByRole('button',{name:'Mes transports',exact:true}).click();const stations=page.locator('.transfer-actions a');await expect(stations).toHaveCount(2);for(const link of await stations.all()) await expect(link).toHaveAttribute('href',/^https:\/\/uri.amap.com/);

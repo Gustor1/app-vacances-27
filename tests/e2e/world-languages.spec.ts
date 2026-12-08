@@ -14,18 +14,18 @@ for (const [language, nativeLabel, title] of [
     await expect(page).toHaveTitle(/^Détours —/);
     await expect(page.locator('.brand')).toContainText('détours');
     const note = 'Mi nota personnelle 中文 · 14 h';
-    await page.getByLabel('Ma note pour Shenzhen', { exact: true }).fill(note);
-    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('a-l-est-trip-v2:china-legacy')!).state.notes.shenzhen)).toBe(note);
+    await page.getByLabel('Ma note pour Pékin', { exact: true }).fill(note);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('a-l-est-trip-v2:china-legacy')!).state.notes.beijing)).toBe(note);
     const before = await page.evaluate(() => localStorage.getItem('a-l-est-trip-v2:china-legacy'));
     await page.getByRole('button', { name: 'Préférences', exact: true }).click();
     await page.getByRole('dialog').getByRole('radio', { name: nativeLabel, exact: true }).check();
     await expect(page.getByRole('dialog').getByText(t('Langue de l’interface'), { exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.locator('html')).toHaveAttribute('lang', language);
-    await expect(page.getByLabel(translate('Ma note pour {city}', language, { city: 'Shenzhen' }), { exact: true })).toHaveValue(note);
-    await expect(page.getByRole('heading', { name: 'Arrivée à Shenzhen', exact: true })).toBeVisible();
+    await expect(page.getByLabel(translate('Ma note pour {city}', language, { city: 'Pékin' }), { exact: true })).toHaveValue(note);
+    await expect(page.getByRole('heading', { name: 'Arrivée à Pékin', exact: true })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('a-l-est-trip-v2:china-legacy'))).toBe(before);
-    await page.getByRole('button', { name: t('Ajouter une étape à cette journée'), exact: true }).click();
+    await page.getByRole('button', { name: t('Ajouter une activité à cette journée'), exact: true }).click();
     await expect(page.getByRole('dialog').getByLabel(t('Lieu ou activité'), { exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
     const nav = page.getByRole('navigation', { name: t('Navigation principale'), exact: true });
@@ -51,7 +51,7 @@ for (const [language, nativeLabel, title] of [
     expect(printed).toContain(new Date('2027-03-12T12:00:00Z').toLocaleDateString(localeFor(language), { dateStyle: 'medium', timeZone: 'UTC' }));
     await nav.getByRole('button', { name: t('Mon planning'), exact: true }).click();
     const date = new Date('2027-03-12T12:00:00Z').toLocaleDateString(localeFor(language), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-    await expect(page.locator('.day-date')).toHaveText(date);
+    await expect(page.locator('.day-date')).toHaveText(date.charAt(0).toLocaleUpperCase(localeFor(language)) + date.slice(1));
     await nav.getByRole('button', { name: t('La carte du voyage'), exact: true }).click();
     await expect(page.locator('.leaflet-container').first()).toBeVisible();
     await nav.getByRole('button', { name: t('Mes envies & bonus') }).click();
@@ -77,7 +77,7 @@ for (const [language, nativeLabel, title] of [
     await expect(page.locator('html')).toHaveAttribute('lang', language);
     await page.getByRole('button', { name: translate('Ouvrir {title}', language, { title: 'Chine 2027' }), exact: true }).click();
     await nav.getByRole('button', { name: t('Mon planning'), exact: true }).click();
-    await expect(page.getByLabel(translate('Ma note pour {city}', language, { city: 'Shenzhen' }), { exact: true })).toHaveValue(note);
+    await expect(page.getByLabel(translate('Ma note pour {city}', language, { city: 'Pékin' }), { exact: true })).toHaveValue(note);
   });
 
   test(`${nativeLabel}: 320px navigation, preferences and both themes fit`, async ({ page }) => {

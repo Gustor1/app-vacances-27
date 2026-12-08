@@ -1,9 +1,9 @@
 {
   "date": "2026-10-07",
-  "projectId": "prj_GdllwjlfvjDogyKdH2ABRJay350a",
-  "teamId": "team_lVeovobBaIvDqajTP8FZ3UvH",
-  "deploymentId": "dpl_5eJ8rPHjpNyCbnhnaCXRquSQ6NMF",
-  "url": "https://app-vacances-27-d47z8bjxa-eliottle.vercel.app",
+  "projectId": "<identifiant retiré>",
+  "teamId": "<identifiant retiré>",
+  "deploymentId": "<identifiant retiré>",
+  "url": "<adresse de déploiement retirée>",
   "target": "preview",
   "readyState": "READY",
   "source": "validated local dist; no Git push",

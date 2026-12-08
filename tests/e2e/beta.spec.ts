@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { cardMenu } from './menus';
 import { archive, blankTrip } from '../../src/journeys';
 import { emptyWorld } from '../../src/world';
 
@@ -21,18 +22,18 @@ test('voyage multi-pays terminé, confirmation explicite, copie et suppression s
   await dialog.getByRole('button', { name: 'Créer le carnet', exact: true }).click();
   await home(page);
   await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
-  await expect(page.getByText('0 pays · 0 visites confirmées', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 pays · 0 visite confirmée', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Mes voyages', exact: true }).click();
   await page.getByRole('button', { name: 'Confirmer mes visites', exact: true }).click();
   await page.getByRole('dialog').getByRole('checkbox', { name: 'France', exact: true }).check();
   await page.getByRole('dialog').getByRole('checkbox', { name: 'Japon', exact: true }).check();
   await page.getByRole('button', { name: 'Confirmer les pays visités', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Dupliquer', exact: true }).click();
+  await (await cardMenu(page)).getByRole('button',{name:'Dupliquer',exact:true}).click();
   await expect(page.locator('.journey-card')).toHaveCount(2);
   const original = page.locator('.journey-card').filter({ has: page.getByRole('heading', { name: 'Été France Japon', exact: true }) });
-  await original.getByRole('button', { name: 'Supprimer', exact: true }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await (await cardMenu(original)).getByRole('button',{name:'Supprimer',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer le carnet', exact: true }).click();
   await expect(page.locator('.journey-card')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Télécharger la copie de récupération', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
@@ -44,7 +45,7 @@ test('voyage multi-pays terminé, confirmation explicite, copie et suppression s
 test('ancien séjour indépendant, envie, palette et nouveau voyage prérempli', async ({ page }) => {
   await page.goto('/'); await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
   await page.getByRole('searchbox', { name: 'Rechercher un pays', exact: true }).fill('Japon');
-  await page.getByRole('button', { name: /^Japon 0 visites$/ }).click();
+  await page.getByRole('button', { name: /^Japon 0 visite$/ }).click();
   await page.getByRole('button', { name: 'Ajouter un ancien séjour', exact: true }).click();
   await page.getByLabel('Souvenir du séjour', { exact: true }).fill('Kyoto avec les amis');
   await page.getByLabel('Année (facultative)', { exact: true }).fill('2018');
@@ -53,11 +54,11 @@ test('ancien séjour indépendant, envie, palette et nouveau voyage prérempli',
   await page.getByRole('button', { name: 'Ça me tente', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Ça me tente', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
-  await page.getByRole('combobox', { name: 'Palette', exact: true }).selectOption('ocean');
+  await page.getByRole('combobox', { name: 'Couleurs de la carte', exact: true }).selectOption('ocean');
   await page.reload(); await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
-  await expect(page.getByRole('combobox', { name: 'Palette', exact: true })).toHaveValue('ocean');
-  await expect(page.getByText('1 pays · 1 visites confirmées', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: /Japon ★ 1 visites/ }).click();
+  await expect(page.getByRole('combobox', { name: 'Couleurs de la carte', exact: true })).toHaveValue('ocean');
+  await expect(page.getByText('1 pays · 1 visite confirmée', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Japon ★ 1 visite(?!s)/ }).click();
   await page.getByRole('button', { name: 'Préparer un voyage ici', exact: true }).click();
   await expect(page.getByRole('dialog').getByRole('checkbox', { name: 'Japon', exact: true })).toBeChecked();
 });
@@ -67,7 +68,7 @@ test('partage local sans notes sensibles ; menu de compte conforme à la configu
   trip.notes.general = 'REF-PASSPORT-SECRET'; trip.documents = [{ id: 'd', title: 'Réservation', content: 'REF-PASSPORT-SECRET' }];
   await page.goto('/');
   await page.getByLabel('Choisir une sauvegarde JSON').setInputFiles({ name: 'planning.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(archive(trip))) });
-  await home(page); await page.getByRole('button', { name: 'Partager et historique', exact: true }).click();
+  await home(page); await (await cardMenu(page)).getByRole('button',{name:'Partager et historique',exact:true}).click();
   await page.getByText('Voir exactement le contenu partagé', { exact: true }).click();
   await expect(page.locator('.share-preview')).not.toContainText('REF-PASSPORT-SECRET');
   await expect(page.getByRole('button', { name: 'Créer un lien privé valable 72 h', exact: true })).toHaveCount(0);
@@ -100,7 +101,7 @@ test('souvenirs corrompus conservés et aucune visite ajoutée sur erreur', asyn
   await page.goto('/'); await expect(page.getByRole('alert')).toContainText('Les souvenirs sont illisibles.');
   await page.getByRole('tab', { name: 'Mon monde', exact: true }).click();
   await page.getByRole('searchbox', { name: 'Rechercher un pays', exact: true }).fill('France');
-  await page.getByRole('button', { name: /^France 0 visites$/ }).click(); await page.getByRole('button', { name: 'Ça me tente', exact: true }).click();
+  await page.getByRole('button', { name: /^France 0 visite$/ }).click(); await page.getByRole('button', { name: 'Ça me tente', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Sauvegarde des souvenirs impossible.');
   expect(await page.evaluate(() => localStorage.getItem('detours-world-v1'))).toBe('{broken memories');
 });

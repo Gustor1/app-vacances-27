@@ -1,7 +1,8 @@
 {
-  "name": "carnet-chine-2027",
+  "name": "detours",
   "version": "1.0.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
@@ -16,6 +17,7 @@
     "verify:local": "node scripts/verify-local.mjs",
     "measure:local": "node scripts/measure-l8.mjs",
     "test:build-identity": "node scripts/check-build.mjs",
+    "package:release": "node scripts/package-release.mjs",
     "test:network:supabase": "node scripts/test-supabase.mjs",
     "test:network:rates": "node scripts/smoke-converter-live.mjs"
   },

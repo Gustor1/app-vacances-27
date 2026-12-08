@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase, cloudConfigError } from './client';
+import { cloudConfigured, cloudConfigError, cloudWanted, loadClient, loadedClient } from './client';
 import { AccountStorage, localTripStorage, type Role, type TripStorage } from './storage';
 import { acceptRemote, syncRecord, type RemoteRecord, type SaveResult } from './engine';
 import { WORLD_KEY } from '../world';
@@ -9,18 +9,24 @@ import type { Journey } from '../types';
 import { ACCOUNT_HINT_KEY, readAccountHint, type AccountHint } from './session-cache';
 
 export type TripSummary = { id: string; journey: Journey; departureDate: string; revision: number; privateRevision: number; deleted: boolean; role: Role; cityCount: number; fullSharing?: boolean };
-type CloudContext = { session: Session | null; ready: boolean; configured: boolean; storage: TripStorage; summaries: TripSummary[]; error: string; sync: () => Promise<void>; download: (id: string) => Promise<void>; leave: (id: string) => Promise<void>; scope: string; signIn: () => Promise<void>; signOut: () => Promise<void>; pending: number; status: string; online: boolean; working: boolean; revision: number; rpc: <T>(name: string, args?: Record<string, unknown>) => Promise<T> };
+type CloudContext = { session: Session | null; ready: boolean; configured: boolean; storage: TripStorage; summaries: TripSummary[]; error: string; sync: () => Promise<void>; download: (id: string) => Promise<void>; leave: (id: string) => Promise<void>; scope: string; signIn: () => Promise<boolean>; signOut: () => Promise<void>; pending: number; status: string; online: boolean; working: boolean; revision: number; rpc: <T>(name: string, args?: Record<string, unknown>) => Promise<T> };
 const Context = createContext<CloudContext | null>(null);
 async function cloudRpc<T>(name: string, args: Record<string, unknown>, token: string): Promise<T> {
-  if (!supabase) throw new Error('La synchronisation n’est pas configurée.');
+  const supabase = await loadClient();
   const { data, error } = await supabase.rpc(name, args).setHeader('Authorization', `Bearer ${token}`);
   if (error) throw error;
   return data as T;
 }
+/** Any HTTP answer from the sign-in host, even an error, means it can be reached. */
+async function reachable(url: string): Promise<boolean> {
+  try { await fetch(new URL('/auth/v1/health', url).href, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(6000) }); return true; } catch { return false; }
+}
 export function CloudProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  const [hint, setHint] = useState<AccountHint | null>(() => supabase ? readAccountHint(localStorage) : null);
-  const [ready, setReady] = useState(!supabase || (!!hint && !new URLSearchParams(location.search).has('code')));
+  const [hint, setHint] = useState<AccountHint | null>(() => cloudConfigured ? readAccountHint(localStorage) : null);
+  // Lot ship 09: without an account on this device, the cloud library is not loaded at all.
+  const [wanted, setWanted] = useState(() => cloudWanted(localStorage, location.href, !!hint));
+  const [ready, setReady] = useState(!cloudConfigured || !wanted || (!!hint && !new URLSearchParams(location.search).has('code')));
   const [error, setError] = useState(cloudConfigError);
   const [summaries, setSummaries] = useState<TripSummary[]>([]);
   const [revision, setRevision] = useState(0);
@@ -43,15 +49,26 @@ export function CloudProvider({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const accessEpoch = useRef(new Map<string, number>());
   useEffect(() => {
-    if (!supabase) return;
-    let mounted = true;
-    const remember = (next: Session | null) => { setSession(next); if (next) { const value: AccountHint = { version: 1, id: next.user.id, email: next.user.email }; setHint(value); try { localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify(value)); } catch { /* Session still works; export remains available. */ } } else setHint(readAccountHint(localStorage)); };
-    supabase.auth.getSession().then(({ data, error }) => { if (!mounted) return; if (error) setError('Connexion nécessaire. Tes changements locaux sont conservés.'); remember(data.session); setReady(true); }).catch(() => { if (!mounted) return; setError('Connexion nécessaire. Tes changements locaux sont conservés.'); setReady(true); });
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => { if (!mounted) return; remember(next); setReady(true); });
-    const receive = (event: StorageEvent) => { if (event.key === ACCOUNT_HINT_KEY) setHint(readAccountHint(localStorage)); };
+    if (!cloudConfigured) return;
+    // Another tab can sign in: this tab then needs the library too.
+    const receive = (event: StorageEvent) => { if (event.key === ACCOUNT_HINT_KEY) { const next = readAccountHint(localStorage); setHint(next); if (next) setWanted(true); } };
     window.addEventListener('storage', receive);
-    return () => { mounted = false; data.subscription.unsubscribe(); window.removeEventListener('storage', receive); };
+    return () => window.removeEventListener('storage', receive);
   }, []);
+  useEffect(() => {
+    if (!cloudConfigured || !wanted) return;
+    let mounted = true;
+    let unsubscribe = () => {};
+    const remember = (next: Session | null) => { setSession(next); if (next) { const value: AccountHint = { version: 1, id: next.user.id, email: next.user.email }; setHint(value); try { localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify(value)); } catch { /* Session still works; export remains available. */ } } else setHint(readAccountHint(localStorage)); };
+    const failed = () => { if (!mounted) return; setError('Connexion nécessaire. Tes changements locaux sont conservés.'); setReady(true); };
+    loadClient().then(supabase => {
+      if (!mounted) return;
+      supabase.auth.getSession().then(({ data, error }) => { if (!mounted) return; if (error) setError('Connexion nécessaire. Tes changements locaux sont conservés.'); remember(data.session); setReady(true); }).catch(failed);
+      const { data } = supabase.auth.onAuthStateChange((_event, next) => { if (!mounted) return; remember(next); setReady(true); });
+      unsubscribe = () => data.subscription.unsubscribe();
+    }, failed);
+    return () => { mounted = false; unsubscribe(); };
+  }, [wanted]);
   const download = useCallback(async (id: string) => {
     if (!(storage instanceof AccountStorage)) return;
     const epochKey = storage.physicalKey(tripKey(id));
@@ -107,7 +124,7 @@ export function CloudProvider({ children }: { children: ReactNode }) {
         const knownDeleted = !!(record.conflict?.remoteDeleted || record.deleted);
         if (summary && (summary.revision !== knownRevision || summary.privateRevision !== knownPrivateRevision || summary.deleted !== knownDeleted)) await download(id);
       }
-      const { data: world, error: worldError } = await supabase!.from('detours_world').select('content,revision').eq('user_id', session.user.id).setHeader('Authorization', 'Bearer ' + session.access_token).maybeSingle();
+      const { data: world, error: worldError } = await (await loadClient()).from('detours_world').select('content,revision').eq('user_id', session.user.id).setHeader('Authorization', 'Bearer ' + session.access_token).maybeSingle();
       if (worldError) throw worldError;
       if (activeStorage.current !== storage) return;
       if (world) acceptRemote(storage, WORLD_KEY, { content: world.content, revision: world.revision, private_revision: 0, deleted: false, role: 'owner' });
@@ -162,22 +179,31 @@ export function CloudProvider({ children }: { children: ReactNode }) {
   const pending = records.filter(([, r]) => r.pending && !r.revoked).length;
   const conflict = records.some(([, r]) => r.conflict);
   const status = !accountId ? 'Enregistré sur cet appareil' : conflict ? 'Conflit à résoudre' : pending ? working && online && session ? 'Synchronisation en cours…' : 'En attente d’envoi' : !session || error.startsWith('Connexion nécessaire') ? 'Connexion nécessaire' : working ? 'Synchronisation en cours…' : error || !syncedOnce ? 'Synchronisation à vérifier' : 'Synchronisé';
-  return <Context.Provider value={{ session, ready, configured: !!supabase, storage, summaries, error, sync, download, leave, scope, pending, status, online, working, revision, rpc,
+  return <Context.Provider value={{ session, ready, configured: cloudConfigured, storage, summaries, error, sync, download, leave, scope, pending, status, online, working, revision, rpc,
     signIn: async () => {
-      if (!supabase) return;
-      if (!navigator.onLine) { setError('Connexion nécessaire. Tes changements locaux sont conservés.'); return; }
+      if (!cloudConfigured) return false;
+      if (!navigator.onLine) { setError('Connexion impossible hors ligne. Tes changements locaux sont conservés.'); return false; }
+      let supabase: Awaited<ReturnType<typeof loadClient>>;
+      try { supabase = await loadClient(); } catch { setError('Connexion Google impossible. Réessaie.'); return false; }
       const previous = readAccountHint(localStorage);
       // An OAuth return can represent another person: do not briefly expose the
       // old cache while the new session is being exchanged.
-      try { localStorage.removeItem(ACCOUNT_HINT_KEY); } catch { setError('Connexion Google impossible. Réessaie.'); return; }
-      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL } });
-      if (error) { if (previous) localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify(previous)); setError('Connexion Google impossible. Réessaie.'); }
+      try { localStorage.removeItem(ACCOUNT_HINT_KEY); } catch { setError('Connexion Google impossible. Réessaie.'); return false; }
+      const restoreHint = () => { if (previous) localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify(previous)); };
+      // Lot ship 06: get the address first and check that the sign-in service answers, so an
+      // unreachable server leaves a message here instead of a browser error page.
+      const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.origin + import.meta.env.BASE_URL, skipBrowserRedirect: true } });
+      if (error || !data?.url) { restoreHint(); setError('Connexion Google impossible. Réessaie.'); return false; }
+      if (!await reachable(data.url)) { restoreHint(); setError('Le service de connexion ne répond pas. Réessaie plus tard ; tes carnets restent sur cet appareil.'); return false; }
+      window.location.assign(data.url);
+      return true;
     },
     signOut: async () => {
       // Clear the hint before Auth emits SIGNED_OUT, including in other tabs.
       const previous = readAccountHint(localStorage);
       try { localStorage.removeItem(ACCOUNT_HINT_KEY); } catch { setError('Déconnexion impossible. Réessaie.'); return; }
-      const { error } = await supabase!.auth.signOut({ scope: 'local' });
+      const supabase = loadedClient() ?? await loadClient().catch(() => null);
+      const { error } = supabase ? await supabase.auth.signOut({ scope: 'local' }) : { error: null };
       if (error) { if (previous) { localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify(previous)); setHint(previous); } setError('Déconnexion impossible. Réessaie.'); return; }
       setHint(null); setSession(null); setSummaries([]); setError('');
     },

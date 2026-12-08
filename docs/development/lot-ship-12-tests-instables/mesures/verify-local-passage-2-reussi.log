@@ -1,0 +1,806 @@
+
+> carnet-chine-2027@1.0.0 verify:local
+> node scripts/verify-local.mjs
+
+Vérification locale : profils jetables, URL Supabase factice, sorties C:\Users\eliot\AppData\Local\Temp\detours-verify-PpCYWk
+
+Contrôle : types produit
+
+Contrôle : types tests/configurations
+
+Contrôle : lint
+
+Contrôle : tests unitaires
+✔ real verified write, idempotent retry, recovery, roundtrip and guarded undo: note (56.22ms)
+✔ real verified write, idempotent retry, recovery, roundtrip and guarded undo: field (12.4954ms)
+✔ real verified write, idempotent retry, recovery, roundtrip and guarded undo: move (7.5069ms)
+✔ real verified write, idempotent retry, recovery, roundtrip and guarded undo: lighten (13.9003ms)
+✔ allowed fields change only their named field, keep private data and reject overlay confusion (3.8612ms)
+✔ closed vocabulary, malformed types, forbidden powers and bounded values fail before writing (8.8236ms)
+✔ reserved, pending booking, anchor and prepared activities are preserved (2.3771ms)
+✔ move keeps identity, notes, requirements, favorites and every preparation untouched (1.5868ms)
+✔ lightening is a single coherent archive with initial plan, booked steps and prior alternatives intact (1.8527ms)
+✔ ambiguous names and hostile source are literal searchable data and never grant rights (1.599ms)
+✔ tomorrow uses each destination calendar near midnight, ambiguity retained, DST and undated excluded (1.4954ms)
+✔ revision conflict before apply, after apply and before undo never overwrites third-party changes (8.7906ms)
+✔ reader, changed account/trip, late response, changed fields and revoked/deleted records reject mutations (15.9485ms)
+✔ a verified note follows existing private/shared projection; no assistant conversation is stored (1.108ms)
+✔ quota before recovery or trip write preserves original and supports explicit offline retry (10.1195ms)
+✔ interrupted acknowledgement after atomic write reconciles once without duplicate notes or alternatives (7.484ms)
+✔ tampered proposal and unreadable/deleted trip fail without resurrection (2.3659ms)
+✔ all assistant messages have four language entries (0.2882ms)
+✔ sauvegarde complète : tous les champs et relations dans un espace vierge, sans jetons (101.2636ms)
+✔ un carnet et une collection dépassant 5 Mo restent segmentés et restaurables, limites anciennes inchangées (609.9784ms)
+✔ segment coupé à une paire Unicode, octets exacts et corruption rejetée avant toute écriture (41.0926ms)
+✔ quota avant journal ne modifie rien ; interruption après carnet reprend sans duplication (20.1927ms)
+✔ collision, souvenirs et préférences existants conservés ; changement concurrent bloque (23.3937ms)
+✔ modification après interruption ne se fait pas écraser ; autre opération bloquée (13.9561ms)
+✔ v1/v2 compatibles ; compte exporté seul, aucun droit ou file restauré (15.894ms)
+✔ octets autour des limites historiques et v3, journal compact sous quota (233.2715ms)
+✔ quatre langues couvrent les messages de sauvegarde et leurs variables (0.7126ms)
+✔ un accusé de réception arrivé après un départ ne réactive jamais la capsule (35.7722ms)
+✔ une capsule distante inchangée ne redéclenche pas la synchronisation (0.4781ms)
+✔ résolution commune : choix complets requis et les deux sources restent récupérables (11.3607ms)
+✔ un changement de périmètre conserve le travail en attente sans réexposer une catégorie masquée (1.8025ms)
+✔ session expirée : identité de cache conservée sans jeton ; déconnexion enlève seulement l’indice, jamais les carnets (0.9437ms)
+✔ toutes les traductions bêta gardent les variables et les quatre langues (5.2718ms)
+✔ pays stables, statuts validés, anciens exports restent lisibles sans pays inventés (10.7709ms)
+✔ visites multi-pays idempotentes, annulation, import et duplication ne comptent pas des carnets (2.0929ms)
+✔ ancien séjour, suppression de carnet et restauration préservent les identités (0.6888ms)
+✔ repartir garde les adresses, enlève dates, réservations, références et dépenses (5.9356ms)
+✔ Google Maps encode accents, chinois, coordonnées validées, départ actuel et étape suivante ; Amap garde ses requêtes (0.792ms)
+✔ projection partagée retire notes, références, documents, argent et champs futurs ; copie lecteur sans privés (4.9306ms)
+✔ fusion distante : champs indépendants, champ identique, suppression/modification et ordre concurrent (0.4253ms)
+✔ cache par compte et file atomique survivent au rechargement ; quota ne dissocie pas données et file (1.0815ms)
+✔ coupure pendant l’envoi et nouvelle édition : requête idempotente, nouvelle édition reste en attente (1.7797ms)
+✔ conflit conserve les versions, aucune réécriture silencieuse ; tombstone ne ressuscite jamais (4.4125ms)
+✔ droits retirés conservent un export isolé mais ne permettent aucun renvoi (0.6596ms)
+✔ réinvitation réouvre le planning serveur, sauvegarde le travail refusé et un lecteur reste protégé localement (1.5667ms)
+✔ confirmations sur deux appareils ont les mêmes identités ; participer ne crée aucune visite (0.2077ms)
+✔ dates calendaires réelles, années bissextiles et limites (0.8444ms)
+✔ lendemain UTC : changements de mois, année et DST sans décalage (5.187ms)
+✔ échappement des champs et identifiants stables sans injection (0.9481ms)
+✔ pliage RFC 5545 à 75 octets UTF-8 sans casser les caractères chinois ou emoji (0.5825ms)
+✔ ICS exporte uniquement les jours explicitement datés et inclut les notes chinoises et Amap (1.2549ms)
+✔ un champ importé ne crée jamais un événement et une date invalide est ignorée (0.6795ms)
+✔ departure checks only prove explicit bookings, requirements and pairwise complete intervals; no optional-empty or start-only false positives (8.9903ms)
+✔ dismissals reevaluate date/timezone or relevant data, not notes; stale issue cannot suppress new evidence (19.3641ms)
+✔ city-only saved ideas honor favorites, exclusions, completion, unknown durations and duplicates without coordinates (1.1685ms)
+✔ undo preserves concurrent notes/bookings/completion/timing and unrelated changes; concurrent same idea shares deterministic identity (1.6157ms)
+✔ validated optional device data roundtrips backups/duplicates, stays outside all projections, safe card is a whitelist (6.1448ms)
+✔ account/device checks survive acknowledgement, remote refresh and interrupted upload; reader and other accounts isolated (14.0763ms)
+✔ le carnet importe les 17 jours, les 6 villes documentées et Shanghai à compléter (4.1257ms)
+✔ les adresses ouvrent Amap avec la bonne requête chinoise encodée (1.1365ms)
+✔ les liens externes malveillants et les faux domaines Amap sont écartés (0.1789ms)
+✔ un import altéré est rejeté avant de remplacer le carnet (5.7177ms)
+✔ les listes personnelles se sauvegardent sans perdre les notes (12.8163ms)
+✔ les précisions du document bonus sont reliées aux activités réservables (0.2198ms)
+✔ without any protected write, a holder reads at once (0.8395ms)
+✔ a holder waits until the previous write reaches its own storage (64.0046ms)
+✔ a write that never arrives makes the wait give up (71.882ms)
+✔ a strict holder refuses a copy it could not refresh, and realigns the tokens (46.5575ms)
+✔ an ordinary holder still writes after a timeout, and renews the token after its write (32.9463ms)
+✔ a holder that wrote nothing leaves the token alone (0.3685ms)
+✔ without IndexedDB, the lock behaves as before (0.5588ms)
+✔ the local token key never ends like a notebook key (0.1265ms)
+✔ migration complète, source brute et récupération conservées ; reprise idempotente (46.9313ms)
+✔ absence de source : aucune création implicite ; source invalide ou quota : récupération intacte (13.4737ms)
+✔ la migration ne réussit pas sans relecture de la sauvegarde (5.6551ms)
+✔ Chine, Japon et France sont indépendants ; un carnet vide ne reçoit aucun contenu Chine (12.8798ms)
+✔ duplication remappe toutes les relations sans perdre dates, coches ou montants (8.1651ms)
+✔ imports anciens, nouveaux et collection : copies supplémentaires ; format inconnu rejeté (32.1119ms)
+✔ heures locales : deux fuseaux, passage saisonnier, heure inexistante et répétée (2.9148ms)
+✔ devises : aucune conversion implicite, conversion explicite et overflow signalé (4.6105ms)
+✔ lot ship 06: a single-zone country proposes its time zone, a multi-zone one proposes nothing (14.0733ms)
+✔ Live Activities : décalage des fuseaux et heure locale de l’étape (28.7935ms)
+✔ Live Activities : le détour du jour suit l’ordre de coche, pas la position (2.3854ms)
+✔ Live Activities : compteurs du carnet et traductions complètes (2.309ms)
+✔ requête groupée : codes demandés, date réelle et conversions incomplètes (34.2117ms)
+✔ total personnel est recalculé depuis les originaux sans modifier les conversions enregistrées (19.6604ms)
+✔ cache public corrompu, date impossible ou horodatage futur ne donne jamais un faux taux (0.469ms)
+✔ préférence personnelle valide et isolée par compte, aucun changement du carnet partagé (0.5013ms)
+✔ les préférences tolèrent un stockage absent, corrompu ou des options inconnues (1.7216ms)
+✔ les traductions préservent chaque variable dynamique (5.2027ms)
+✔ dates civiles localisées sans déplacement de jour, dates invalides gardées telles quelles (27.5712ms)
+✔ les quatre langues sont mémorisées et choisissent le bon format de date (0.3042ms)
+✔ chinois et espagnol couvrent le catalogue anglais sans modifier les valeurs personnelles (0.7506ms)
+✔ la langue conserve les textes personnels et interpole les valeurs sans les retraduire (0.4313ms)
+✔ pluriels : « 1 étape », « 1 journée », « 1 résultat » dans les quatre langues (1.0864ms)
+✔ chaque forme plurielle a ses trois traductions (0.2909ms)
+✔ dates : seule la première lettre prend une majuscule (1.6133ms)
+✔ l’ancien sous-titre par défaut, enregistré en français, se lit comme vide (0.2074ms)
+✔ model proposal validates against source with generated fields never marked user (2.3212ms)
+✔ invented title, booking, coordinates and unknown fields are rejected visibly (2.3441ms)
+✔ malformed, fenced, ungrounded and overlong responses are refused (0.2502ms)
+✔ chat transport unwraps assistant content without treating prompt as output (1.8051ms)
+✔ scoring detects merged activities, wrong assignment, false booking and lost alternative (0.9721ms)
+✔ corpus and prompt remain frozen, all anchors have source and four languages covered (18.1539ms)
+✔ worker termination is idempotent for a real child terminated by signal (14.1741ms)
+✔ préférence cartes : Google par défaut même avec une ancienne ville Amap, sans mutation (1.1355ms)
+✔ Google listing searches use name, address and city even with coordinates; all entry points agree (3.192ms)
+✔ directions preserve valid coordinates, modes and previous stop, omitting an unspecified origin (0.5938ms)
+✔ explicit Google listing ignores Amap preference and URL; generic links and directions preserve Amap (0.3148ms)
+✔ mascot preference validates booleans and keeps old, corrupt and future data harmless (1.8575ms)
+✔ personal mascot settings never enter trip records or another account (0.4796ms)
+✔ every mascot message and preference has all four language versions (0.6058ms)
+✔ devise proposée pour un pays connu, choix explicite pour plusieurs pays ou pays ambigu (0.8251ms)
+✔ chaque dépense garde son taux, les changements de taux ne modifient que les montants non convertis (35.2219ms)
+✔ les anciens taux sont figés sans inventer de date, y compris le budget original (0.3052ms)
+✔ changement de référence aller-retour garde les originaux et toutes les conversions (7.9251ms)
+✔ arrondis par devise et par dépense, totals incomplets et débordements restent signalés (0.6673ms)
+✔ source des taux vérifiée, erreurs et réponses invalides ne deviennent jamais des conversions (21.1254ms)
+✔ les sauvegardes et projections conservent et valident les taux datés (2.0467ms)
+✔ Now uses each city’s civil day and allows overlapping days without device zone (2.2036ms)
+✔ Now selects first unfinished ordered step, confirmed reservations and day-local notes (0.3136ms)
+✔ Now keeps entered hotel address, flags dates, and chooses only booked departures for this city/day (2.7655ms)
+✔ Now dictionaries cover all messages without missing translations (0.6094ms)
+✔ demo preserves old journal identity separately and routes China to Amap, France to Google (2.3057ms)
+✔ disabled, missing key, unknown model and invalid settings never make a request (2.4366ms)
+✔ fixed endpoint, no redirect, key only in header, exact original text and strict public provenance (48.4371ms)
+✔ transport oracle covers all frozen languages and is explicitly distinct from real model quality (35.6054ms)
+✔ hostile source stays in one data message and never becomes tools or extra roles (0.3723ms)
+✔ chosen MiniMax profile matches documented sampling and the frozen experiment output budget (0.3014ms)
+✔ public validator rejects version without altering source (0.3144ms)
+✔ public validator rejects coordinates without altering source (0.3441ms)
+✔ public validator rejects field without altering source (0.212ms)
+✔ structurally valid invented city is refused by additional source guard (0.5087ms)
+✔ structurally valid invented date is refused by additional source guard (1.3695ms)
+✔ structurally valid invented booking is refused by additional source guard (1.3487ms)
+✔ structurally valid invented address is refused by additional source guard (0.2956ms)
+✔ negative reservation and valid literal date/time normalization are handled conservatively (1.9248ms)
+✔ an explicitly confirmed booking is permitted without changing external evidence into user evidence (0.9343ms)
+✔ CLI refuses live execution without model choice or key, without creating a live run (411.363ms)
+✔ wrong assignment and lost alternatives fail business metrics even if structure is valid (0.9149ms)
+✔ omissions, merges, false bookings and missing notes are not hidden by JSON validity (0.5192ms)
+✔ invalid JSON and Markdown fences remain visible errors, not repaired responses (1.1705ms)
+✔ HTTP 401 is sanitized, counted and never retried (1.3094ms)
+✔ HTTP 403 is sanitized, counted and never retried (0.4153ms)
+✔ HTTP 402 is sanitized, counted and never retried (0.324ms)
+✔ HTTP 429 is sanitized, counted and never retried (0.4298ms)
+✔ HTTP 500 is sanitized, counted and never retried (0.6774ms)
+✔ HTTP 503 is sanitized, counted and never retried (0.307ms)
+✔ refusal, tool response, truncated output and malformed envelope do not become plannings (1.2319ms)
+✔ provider token counters are retained, absent or malformed counters are unavailable (1.4534ms)
+✔ body byte limits, UTF-8 errors and API-key echo are rejected safely (1.7924ms)
+✔ double submission makes one call, cancellation rejects late fetch and allows another request (3.4829ms)
+✔ pre-cancelled requests consume no attempt and timeout rejects fetch that ignores abort (12.5073ms)
+✔ timeout includes reading a delayed response body (16.0689ms)
+✔ in-process budget is bounded and durable reservation runs before each fetch (1.8357ms)
+✔ journal persists interruption, refuses replay, and a lock excludes simultaneous runs (12.8761ms)
+✔ 100 durable attempts cannot be reset by a new client or fresh process state (4.3107ms)
+✔ existing review correction, reload and idempotent creation preserve the previous notebook (15.2068ms)
+✔ live analysis separates raw fidelity, guard rejection, transport failure and unknown consumption (1.917ms)
+✔ an unreturned safety case cannot be interpreted as a successful zero-hallucination check (0.2469ms)
+✔ hors ligne : manifeste de la version ouverte et ressources relues sans réseau (45.8841ms)
+✔ hors ligne : un chunk différé absent ou un fichier corrompu ne passe pas pour disponible (34.118ms)
+✔ hors ligne : manifeste altéré ou cache absent ne confirme aucune préparation (2.8083ms)
+✔ contrôle daté : métadonnées bornées et isolées par compte/carnet, aucune source copiée (4.8747ms)
+✔ synchronisation : copie, file, requête active, conflit, compte absent et échec local distincts (0.2787ms)
+✔ offline checklist and recovery translations are complete (0.49ms)
+✔ palette preferences are additive, recover from invalid data and preserve each valid appearance (3.9095ms)
+✔ signature light: text, selection, links, filled actions, control edges and focus remain readable (1.0371ms)
+✔ signature dark: text, selection, links, filled actions, control edges and focus remain readable (2.7392ms)
+✔ porcelaine light: text, selection, links, filled actions, control edges and focus remain readable (0.2752ms)
+✔ porcelaine dark: text, selection, links, filled actions, control edges and focus remain readable (6.2016ms)
+✔ eucalyptus light: text, selection, links, filled actions, control edges and focus remain readable (0.3291ms)
+✔ eucalyptus dark: text, selection, links, filled actions, control edges and focus remain readable (0.2184ms)
+✔ sauge light: text, selection, links, filled actions, control edges and focus remain readable (0.383ms)
+✔ sauge dark: text, selection, links, filled actions, control edges and focus remain readable (1.5004ms)
+✔ ocean light: text, selection, links, filled actions, control edges and focus remain readable (0.4538ms)
+✔ ocean dark: text, selection, links, filled actions, control edges and focus remain readable (1.8361ms)
+✔ glacier light: text, selection, links, filled actions, control edges and focus remain readable (3.2909ms)
+✔ glacier dark: text, selection, links, filled actions, control edges and focus remain readable (0.3175ms)
+✔ foret light: text, selection, links, filled actions, control edges and focus remain readable (0.1766ms)
+✔ foret dark: text, selection, links, filled actions, control edges and focus remain readable (0.1588ms)
+✔ bordeaux light: text, selection, links, filled actions, control edges and focus remain readable (0.6529ms)
+✔ bordeaux dark: text, selection, links, filled actions, control edges and focus remain readable (0.7841ms)
+✔ corail light: text, selection, links, filled actions, control edges and focus remain readable (0.2328ms)
+✔ corail dark: text, selection, links, filled actions, control edges and focus remain readable (0.1276ms)
+✔ abricot light: text, selection, links, filled actions, control edges and focus remain readable (0.2515ms)
+✔ abricot dark: text, selection, links, filled actions, control edges and focus remain readable (0.3767ms)
+✔ soleil light: text, selection, links, filled actions, control edges and focus remain readable (0.1788ms)
+✔ soleil dark: text, selection, links, filled actions, control edges and focus remain readable (0.3136ms)
+✔ violet light: text, selection, links, filled actions, control edges and focus remain readable (0.2289ms)
+✔ violet dark: text, selection, links, filled actions, control edges and focus remain readable (0.4155ms)
+✔ noir light: text, selection, links, filled actions, control edges and focus remain readable (0.2265ms)
+✔ noir dark: text, selection, links, filled actions, control edges and focus remain readable (0.1721ms)
+✔ generated startup assets agree with the palette catalog (8.4592ms)
+✔ pre-React bootstrap resolves custom palettes and survives unavailable or malformed storage without writes (12.5581ms)
+✔ deux onglets conservent notes distinctes, visites et changements imbriqués (7.3876ms)
+✔ collections créées simultanément et hébergements de villes différentes sont fusionnés (5.4442ms)
+✔ une suppression ou un nouvel ordre local ne supprime pas les nouveaux éléments distants (0.395ms)
+✔ le nouveau catalogue complète les journées et corrige les champs non personnalisés (4.9609ms)
+✔ les suppressions personnelles restent supprimées après mise à jour du catalogue (1.2773ms)
+✔ une ville retirée du catalogue reste conservée si elle contient des dépenses personnelles (0.9869ms)
+✔ les sauvegardes rejettent dates impossibles, ids vides et nouvelles collections malformées (4.1608ms)
+✔ Amap conserve une adresse de succursale précise et la recherche tolère les accents (0.3778ms)
+✔ search only sends explicit public terms/language, candidates remain distinct, bounded cache and malformed response (28.2821ms)
+✔ targeted entity/Commons lookup validates coordinates, URLs, dimensions and full credits without injecting markup (6.3617ms)
+✔ 429/503 honor Retry-After seconds and dates, no automatic retries; timeout/cancel/malformed and bounded concurrency (29.3096ms)
+✔ accepted coordinates preserve personal title/originals; export/restore/duplicate, private projection and removal are reversible (24.7998ms)
+✔ account/device associations never enter uploads and survive acknowledgement, remote updates, retry and late concurrent removal (23.2484ms)
+✔ real DOCX preserves headings, list items, table cells, Unicode and link text without following links (32.1464ms)
+✔ real excessive, forged, active, fake and entity packages reject without truncation (14.6768ms)
+✔ XML cannot expand entities; depth is bounded; text limit is UTF-16 without truncation (0.7453ms)
+✔ old and corrected document drafts round-trip in scope, preserving exact original extraction and no binary (3.2091ms)
+✔ external templates are static, localized, and document errors have four interface languages (0.6715ms)
+✔ extraction client is unavailable without an explicit build flag; no simulated result (1.2639ms)
+✔ endpoint fails closed when enablement, auth or quota adapter is absent (30.3387ms)
+✔ authentication, source bounds and atomic quota precede a provider call (7.5953ms)
+✔ provider receives only source plus extraction instructions, bounded strict output and no tools (3.102ms)
+✔ invalid, hallucinated, incomplete, oversized outputs and provider errors are rejected without retries (4.8086ms)
+✔ cancellation and bounded provider timeout abort fetch and create no draft response (43.2394ms)
+✔ timeout bounds authentication and quota adapters even when they ignore cancellation (32.0731ms)
+✔ planning file reads UTF-8 text and Markdown without altering source, accents, newlines or BOM (1.8319ms)
+✔ planning file rejects unsupported and renamed binary documents (1.2048ms)
+✔ planning file rejects invalid UTF-8 and UTF-16 instead of replacing undecodable bytes (0.2964ms)
+✔ planning file enforces byte and character limits without truncation or premature reads (4.0394ms)
+✔ planning file reports empty content and read failures explicitly (0.2288ms)
+✔ three annotated programmes preserve dates, nights, suggestions and conflicts (34.9834ms)
+✔ untrusted JSON, invented source values, HTML and impossible values do not gain authority (1.1969ms)
+✔ explicit date choice and correction do not infer dates or hourly periods (0.3246ms)
+✔ incomplete manual corrections persist but cannot commit; invented descriptions reject (1.0774ms)
+✔ fully user-authored preview works without source; provider still requires source (1.2674ms)
+✔ explicitly excluded invalid hotel dates do not block the remaining itinerary (0.6965ms)
+✔ broad citations cannot silently discard unstructured source or invent approximate coordinates (0.7864ms)
+✔ confirmation summary includes all four preserved Paris notes before creation (0.1792ms)
+✔ recovery refuses a trip with mismatched journal content but reopens subsequent legitimate edits (8.1886ms)
+✔ durable session and repeated confirmation create a single independent trip (4.5959ms)
+✔ a stale confirmation cannot overwrite newer review corrections from another tab (4.5216ms)
+✔ a resumed prepared candidate keeps its saved review and source in the receipt (2.5924ms)
+✔ quota or interruption preserves source and stable identity, including after trip write (3.3929ms)
+✔ two accounts and local space are isolated, imported account trips do not enqueue sync (4.361ms)
+✔ old draft sessions and additive review decisions round-trip without changing source (0.7322ms)
+✔ lot ship 06: countries chosen at review reach the trip; unknown codes are refused (1.736ms)
+✔ lot01 defect 07 (16.3424ms)
+✔ lot01 defect 08 (5.5303ms)
+✔ lot01 defect 12 (1.0025ms)
+✔ lot01 defect 15 (0.9829ms)
+✔ lot01 defect 17 (7.1635ms)
+✔ lot01 defect 19 (0.44ms)
+✔ lot01 defect 20 (4.6779ms)
+✔ lot01 defect 23 (3.6384ms)
+✔ lot01 defect 33 (0.4692ms)
+✔ compact programmes stay visible for review without rewriting their source or decisions (3.018ms)
+✔ review separates explicit notes from unprocessed material and links incomplete assignments (0.7585ms)
+✔ lowercase words without a following structural day do not become cities (0.2126ms)
+✔ emoji and quoted text retain exact source provenance (0.2346ms)
+✔ ASCII arrows do not split hyphenated names or ordinary minus signs (1.1128ms)
+✔ quote removal is restricted to line starts (0.3376ms)
+✔ weekday inside an activity does not define a new day (0.2804ms)
+✔ abbreviated dates need an explicit year and a literal dot (0.6009ms)
+✔ table inheritance stops at a new day or conflicting explicit date (0.3332ms)
+✔ PDF footer filtering preserves numbered activities and cautious continuation (0.5027ms)
+✔ a named confirmed hotel stays a stay while a budget estimate stays in notes (1.1046ms)
+✔ compacted long notes never disappear from the review behind a heading (6.1284ms)
+✔ a conditional alternative is never proposed as a confirmed ordinary activity (0.5089ms)
+✔ ambiguous numeric date after a day label leads to a review passage until user correction (0.2745ms)
+✔ new personal notes are not mistaken for unprocessed source quotes (0.2395ms)
+✔ a long promoted passage stays durable without truncating source or inventing a title (0.7435ms)
+✔ a named hotel with only an estimated price remains a proposed stay (0.1995ms)
+✔ unselected hotel estimates stay notes inside bullets and table cells too (0.397ms)
+✔ local recognition: French Markdown (21.1909ms)
+✔ local recognition: English numbered list (1.5099ms)
+✔ local recognition: Spanish accents (0.8122ms)
+✔ local recognition: Chinese date and period (4.4765ms)
+✔ local recognition: French natural date (0.5088ms)
+✔ local recognition: English month first (0.4816ms)
+✔ local recognition: midnight and noon (0.4128ms)
+✔ local recognition: undated relative days (0.5281ms)
+✔ local recognition: no inferred year (0.4137ms)
+✔ local recognition: ambiguous numeric date (0.5143ms)
+✔ local recognition: invalid calendar date (0.3816ms)
+✔ local recognition: period is not a clock time (0.44ms)
+✔ local recognition: suggestions remain optional (1.3714ms)
+✔ local recognition: positive reservation statement (0.9716ms)
+✔ local recognition: English negative reservation (0.3951ms)
+✔ local recognition: Chinese negative reservation (0.694ms)
+✔ local recognition: multiple city blocks (0.3895ms)
+✔ local recognition: plain city before day (0.9377ms)
+✔ local recognition: missing city stays empty (0.2608ms)
+✔ local recognition: Markdown table (0.968ms)
+✔ local recognition: table day and city columns (0.5567ms)
+✔ local recognition: indented multiline descriptions (0.6493ms)
+✔ local recognition: unknown prose retained (0.3518ms)
+✔ local recognition: CRLF and Unicode bullets (0.3396ms)
+✔ local recognition: bold day and bullet title (0.3821ms)
+✔ local recognition: clock range retains end in description (0.268ms)
+✔ local recognition: instructions are ordinary source text (0.2459ms)
+✔ local recognition: unknown headings retained (0.3936ms)
+✔ local recognition: no structure produces reviewable empty draft (0.446ms)
+✔ local recognition: Chinese table (1.5482ms)
+✔ local recognition: partial date headings retain missing year (0.5683ms)
+✔ local recognition: ambiguous numeric date headings keep their structure (0.7041ms)
+✔ local recognition: numbered day headings (0.3754ms)
+✔ local recognition: period subheadings apply to activities (0.545ms)
+✔ local recognition: plain period subtitles and explicit item override (0.8144ms)
+✔ local recognition: plain city blocks repeat (0.3754ms)
+✔ local recognition: clock-led activity containing a date is not a day (0.7197ms)
+✔ local recognition: numbered activity containing a date is not a day (0.2827ms)
+✔ local recognition: future reservation is not confirmed (0.3641ms)
+✔ local recognition: past reservation cancelled is not confirmed (0.2842ms)
+✔ local recognition: reservation uncertainty and restricted access are not bookings (0.4114ms)
+✔ local recognition: uppercase twelve hour clocks (1.1771ms)
+✔ recognized clock and date survive conversion; unknown source survives without full-source document (31.3396ms)
+✔ normalization never authorizes unrelated dates or times from a broad citation (0.7673ms)
+✔ missing city cannot become a trip before user correction (0.6877ms)
+✔ invalid and oversized source fails before parsing (0.2023ms)
+✔ bundled original planning preserves its six destinations, seventeen days and ninety-two activities (6.479ms)
+✔ provider booking claims reject the same uncertain evidence as local recognition (1.4855ms)
+✔ stress evaluator never counts two names merged in one title as two activities (11.4002ms)
+✔ stress evaluator detects swapped days despite correct activity counts (3.0464ms)
+✔ stress evaluator preserves intentional repeated visits on different days (0.6737ms)
+✔ stress evaluator catches false times, extra activities and wrong cities (0.889ms)
+✔ stress corpus has 36 unique readable sources and source-grounded expectations (0.6516ms)
+✔ public minimum and full JSON adapt deterministically with external paths, never user evidence (31.642ms)
+✔ bad format/version, backup, fields, bounds, dates, hours and unsafe schemes fail with paths (7.7334ms)
+✔ unmapped transfers, Unicode and literal markup remain text without expense creation (1.8159ms)
+✔ structured correction, quota/interruption/replay, intentional copy, export and account scope preserve data (34.7523ms)
+✔ every downloaded kit and example is generated from the exact runtime contract (8.6938ms)
+✔ le budget ne fusionne jamais euros et yuans sans taux renseigné (1.3875ms)
+✔ les dates impossibles et les montants invalides sont rejetés (1.3102ms)
+✔ les conversions dépassant les nombres finis ne produisent pas de faux total (0.1986ms)
+✔ le parsing des montants reste strict et accepte la virgule française (0.1939ms)
+✔ L6 : données absentes restent incomplètes ; conflit uniquement avec heures et durées suffisantes (15.0084ms)
+✔ L6 urban : adoption, réservations, dépenses, Maintenant et retour au plan initial (4.3415ms)
+✔ L6 excursion : adoption, réservations, dépenses, Maintenant et retour au plan initial (0.9552ms)
+✔ L6 transfer : adoption, réservations, dépenses, Maintenant et retour au plan initial (1.2536ms)
+✔ L6 : archives, projection explicite, duplication et retour préservent les relations (22.0264ms)
+✔ L6 : références supprimées nettoyées, ancien carnet accepté, valeurs invalides refusées (1.0517ms)
+✔ L6 : concurrence indépendante conservée et sélection divergente signalée (0.9597ms)
+✔ L6 : traductions complètes et variables préservées (0.4619ms)
+Fixture rls-check-f997d22a-b8f4-49e0-9943-34d3eee4dad5: tombstone verified, members removed, invitations cancelled; retained server history.
+Fixture rls-check-252f8762-64ef-4f75-9ffa-088302842759: tombstone verified, members removed, invitations cancelled; retained server history.
+✔ gate : un échec conserve son code et empêche les contrôles suivants (2.527ms)
+✔ build : identité nouvelle acceptée, bundle ancien, manifeste altéré et chemin dangereux refusés (1.9956ms)
+✔ build servi : URL absolue sans baseURL, entrée et octets vérifiés (1.7445ms)
+✔ distant simulé : échec après création/invitation nettoie seulement la fixture (1.2099ms)
+✔ distant simulé : nettoyage impossible conserve les deux erreurs et refuse conflit ou identité étrangère (1.0347ms)
+✔ distant simulé : réponse perdue nettoyée si la création est prouvée ; collision jamais supprimée (0.5724ms)
+✔ distant simulé : sans création, pas de nettoyage ; identifiant arbitraire refusé (0.2932ms)
+✔ encoded image budgets reject unknown formats, truncated data and oversized pixels before decoding (1.7542ms)
+✔ scope keys cannot collide, including crafted separators and account switches (0.178ms)
+✔ versioned note package rejects malformed or duplicate entries and preserves existing values (1.093ms)
+✔ historical trip/full backup formats still restore and the media exclusion travels inside every new backup (31.9287ms)
+✔ all memory messages are translated with matching interpolation (0.7998ms)
+✔ order undo preserves concurrent changes outside the affected steps and is idempotent (25.8027ms)
+✔ concurrent edits, deletion, invalid order and read-only context cannot be overwritten (3.7823ms)
+✔ interrupted readback can retry without repeating the write or losing the recovery (1.405ms)
+✔ account access changes and other account data remain protected (1.9102ms)
+✔ calendar boundaries include both departure and return, including a one-day stay (17.7468ms)
+✔ leap dates, year boundary, DST and zones use civil days (1.0617ms)
+✔ missing, invalid, open-ended and explicit statuses never invent dates or mutate (0.7139ms)
+✔ selection ranks ongoing by recent start, future by earliest start, past by recent end; stable ties and shared participation (4.5114ms)
+✔ all countdown messages have three translated dictionaries (0.2997ms)
+✔ a ring crossing the antimeridian twice becomes two closed pieces, one per side (0.8253ms)
+✔ a ring that runs once around the globe is closed along its pole (0.1493ms)
+✔ the bundled world map has no edge-to-edge jump left and keeps every country (35.3753ms)
+ℹ tests 362
+ℹ suites 0
+ℹ pass 362
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1348.7108
+
+Contrôle : build Vite
+vite v7.3.6 building client environment for production...
+transforming...
+✓ 2266 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) C:/Users/eliot/Documents/app-vacances-27/src/mascots/sprites.js is dynamically imported by C:/Users/eliot/Documents/app-vacances-27/src/components/FloatingMascot.tsx but also statically imported by C:/Users/eliot/Documents/app-vacances-27/src/components/MascotPicker.tsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/index.html                                         1.04 kB │ gzip:   0.55 kB
+dist/assets/ETHK-B5-H-1MLb5v9x.bcmap                    4.43 kB
+dist/assets/HKscs-B5-H-CXbBbq6g.bcmap                   4.44 kB
+dist/assets/GBT-H-DL9h-WkS.bcmap                        7.27 kB
+dist/assets/GBT-EUC-H-BTsQIL1M.bcmap                    7.29 kB
+dist/assets/GBTpc-EUC-H-DnIh5WJ3.bcmap                  7.30 kB
+dist/assets/GBKp-EUC-H-CElrnV5g.bcmap                  14.69 kB
+dist/assets/GBK-EUC-H-CAORqCkf.bcmap                   14.69 kB
+dist/assets/FoxitSymbol-BVtbc20u.pfb                   16.73 kB
+dist/assets/KSC-Johab-H-CGtV3MPT.bcmap                 16.79 kB
+dist/assets/FoxitFixed-Dyd5Nipw.pfb                    17.60 kB
+dist/assets/FoxitFixedBold-D5TuYRwj.pfb                18.06 kB
+dist/assets/FoxitFixedItalic-DqjQkmbS.pfb              18.75 kB
+dist/assets/FoxitFixedBoldItalic-BqlXQ_Yv.pfb          19.15 kB
+dist/assets/FoxitSerifBold-DZZ4CclT.pfb                19.40 kB
+dist/assets/FoxitSerif-qbgiDIe-.pfb                    19.47 kB
+dist/assets/GBK2K-H-Cv55KPk8.bcmap                     19.66 kB
+dist/assets/FoxitSerifBoldItalic-DSQtwd_X.pfb          20.73 kB
+dist/assets/FoxitSerifItalic-CQs5lx9Y.pfb              21.23 kB
+dist/assets/Adobe-Korea1-UCS2-BEQZuOdo.bcmap           23.29 kB
+dist/assets/UniJIS-UCS2-H-2DbZ0MaQ.bcmap               25.44 kB
+dist/assets/UniKS-UCS2-H-YeUc7k1L.bcmap                25.78 kB
+dist/assets/UniKS-UTF16-H-B0dvB-Td.bcmap               26.33 kB
+dist/assets/UniKS-UTF32-H-olR_LtmR.bcmap               26.45 kB
+dist/assets/UniKS-UTF8-H-CbpebD-y.bcmap                27.79 kB
+dist/assets/FoxitDingbats-BaQLufoW.pfb                 29.51 kB
+dist/assets/Adobe-GB1-UCS2-BA083yIo.bcmap              33.97 kB
+dist/assets/docx.worker-Cj-8v7mF.js                    36.83 kB
+dist/assets/UniJIS-UTF16-H-BlDDPdCK.bcmap              39.44 kB
+dist/assets/UniJIS2004-UTF16-H-KXixH-HI.bcmap          39.53 kB
+dist/assets/UniJISX0213-UTF32-H-BavAhZjb.bcmap         40.52 kB
+dist/assets/UniJIS-UTF32-H-BIQPWkjv.bcmap              40.54 kB
+dist/assets/UniJISX02132004-UTF32-H-DAH-AgUq.bcmap     40.61 kB
+dist/assets/UniJIS2004-UTF32-H-CXrD-9YE.bcmap          40.63 kB
+dist/assets/Adobe-Japan1-UCS2-BL-4M2vS.bcmap           40.95 kB
+dist/assets/Adobe-CNS1-UCS2-fO900upv.bcmap             41.19 kB
+dist/assets/UniJIS-UTF8-H-CGusholx.bcmap               41.70 kB
+dist/assets/UniJIS2004-UTF8-H-BkOctZjn.bcmap           41.78 kB
+dist/assets/UniGB-UCS2-H-D7xzRvZN.bcmap                43.37 kB
+dist/assets/UniGB-UTF16-H-DKjbEwc0.bcmap               44.09 kB
+dist/assets/UniGB-UTF32-H-Behfouj5.bcmap               45.74 kB
+dist/assets/UniGB-UTF8-H-EROft1ro.bcmap                46.84 kB
+dist/assets/UniCNS-UCS2-H-DWzv8UhH.bcmap               48.28 kB
+dist/assets/UniCNS-UTF16-H-Bw0JKgCq.bcmap              50.42 kB
+dist/assets/UniCNS-UTF32-H-IE_GrH2i.bcmap              52.68 kB
+dist/assets/UniCNS-UTF8-H-BbLcFh6Q.bcmap               53.63 kB
+dist/assets/LiberationSans-BoldItalic-Bj53-jFw.ttf    135.12 kB
+dist/assets/LiberationSans-Bold-BPt4bU5Z.ttf          137.05 kB
+dist/assets/LiberationSans-Regular-cbskN6YR.ttf       139.51 kB
+dist/assets/LiberationSans-Italic-5QhGB3P9.ttf        162.04 kB
+dist/assets/pdf.worker.min-CjEcRF4W.mjs             1,264.34 kB
+dist/assets/pico-CqwbONyM.png                       1,975.27 kB
+dist/assets/mochi-DzQVK6bR.png                      2,071.38 kB
+dist/assets/bivouac-CFATfYUK.png                    2,086.08 kB
+dist/assets/WorldLineArt-CBC9QQH_.css                   0.96 kB │ gzip:   0.38 kB
+dist/assets/PlanningImport-B1n2JwKN.css                 2.30 kB │ gzip:   0.71 kB
+dist/assets/map-CIGW-MKW.css                           15.61 kB │ gzip:   6.46 kB
+dist/assets/App-DmToTTwU.css                           28.28 kB │ gzip:   6.34 kB
+dist/assets/index-BMikXREW.css                        184.45 kB │ gzip:  35.08 kB
+dist/assets/world-geography-B2Py0VDU.js                 1.23 kB │ gzip:   0.66 kB
+dist/assets/SourceDocument-DAqFPlO7.js                  1.48 kB │ gzip:   0.86 kB
+dist/assets/documents-BDBdJt5v.js                       2.17 kB │ gzip:   1.03 kB
+dist/assets/markdown-81WzlVMr.js                        3.21 kB │ gzip:   1.32 kB
+dist/assets/index-B4CftUe7.js                           6.03 kB │ gzip:   1.84 kB
+dist/assets/TravelInteractions-CPAnl2HH.js              6.32 kB │ gzip:   2.47 kB
+dist/assets/WorldView-B1ACSVqK.js                      10.21 kB │ gzip:   4.03 kB
+dist/assets/lang-zh-CJwKpcRW.js                        47.40 kB │ gzip:  18.17 kB
+dist/assets/lang-en-CBfdKEOp.js                        49.34 kB │ gzip:  17.22 kB
+dist/assets/lang-es-DWVqenRU.js                        51.54 kB │ gzip:  17.58 kB
+dist/assets/WorldLineArt-XdOCoHh6.js                   65.80 kB │ gzip:  23.93 kB
+dist/assets/PlanningImport-DrunMbDr.js                 83.18 kB │ gzip:  29.20 kB
+dist/assets/map-BBfE2e2Q.js                           149.50 kB │ gzip:  43.29 kB
+dist/assets/index-D_f-vvEH.js                         154.46 kB │ gzip:  46.93 kB
+dist/assets/lang-shared-DCbQhzMj.js                   182.97 kB │ gzip:  66.45 kB
+dist/assets/cloud-vgoSUYDz.js                         218.52 kB │ gzip:  57.42 kB
+dist/assets/react-7_dknjxo.js                         221.87 kB │ gzip:  69.04 kB
+dist/assets/App-Dq_XvTeD.js                           231.71 kB │ gzip:  67.78 kB
+dist/assets/index-BNBKEx-C.js                         342.68 kB │ gzip: 102.24 kB
+dist/assets/document-pdf-CBBfH-Be.js                  573.71 kB │ gzip: 181.38 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.71s
+
+Contrôle : service worker et manifeste
+Offline cache prepared: 122 files (a-l-est-8e92682b50b7).
+
+Contrôle : intégrité du build
+Build verified: 8e92682b50b79088365707cc4f760335c2ebab8b4a7c08b265e2925b60ed2392, 120 assets, entry /assets/index-BNBKEx-C.js
+
+Contrôle : compatibilité SQL L6
+L6 PostgreSQL passed: additive migration repeatable, old/new archives, legacy edits preserve preparation and clean deleted references, invalid timings/references/private fields rejected, owner adoption/return, bookings/expenses intact, unrelated account refused. In-memory database only.
+
+Contrôle : tests navigateur retenus
+
+Running 93 tests using 1 worker
+
+  ok  1 tests\e2e\companion.spec.ts:13:1 › departure corrections, explicit requirements, versioned dismissal, restore and no optional-empty warnings (5.9s)
+  ok  2 tests\e2e\companion.spec.ts:22:63 › companion fr safe show card, saved ideas, preview, exclusion, undo, keyboard and mobile (2.1s)
+  ok  3 tests\e2e\companion.spec.ts:22:63 › companion en safe show card, saved ideas, preview, exclusion, undo, keyboard and mobile (2.0s)
+  ok  4 tests\e2e\companion.spec.ts:22:63 › companion zh-CN safe show card, saved ideas, preview, exclusion, undo, keyboard and mobile (2.1s)
+  ok  5 tests\e2e\companion.spec.ts:22:63 › companion es safe show card, saved ideas, preview, exclusion, undo, keyboard and mobile (2.2s)
+  ok  6 tests\e2e\companion.spec.ts:34:1 › concurrent edits invalidate idea and plan B previews and preserve notes, bookings and original history (2.5s)
+  ok  7 tests\e2e\companion.spec.ts:43:48 › companion shared reader permissions and private exclusions (1.5s)
+  ok  8 tests\e2e\companion.spec.ts:43:48 › companion shared editor permissions and private exclusions (1.5s)
+  ok  9 tests\e2e\fluid-navigation.spec.ts:4:3 › compact connection leaves space for search at 320px (1.1s)
+  ok 10 tests\e2e\fluid-navigation.spec.ts:4:3 › compact connection leaves space for search at 390px (1.1s)
+  ok 11 tests\e2e\fluid-navigation.spec.ts:4:3 › compact connection leaves space for search at 740px (1.0s)
+  ok 12 tests\e2e\fluid-navigation.spec.ts:4:3 › compact connection leaves space for search at 1000px (1.0s)
+  ok 13 tests\e2e\fluid-navigation.spec.ts:27:1 › glass selection travels between mobile buttons and can reverse before settling (1.6s)
+  ok 14 tests\e2e\fluid-navigation.spec.ts:72:1 › reduced motion places selection immediately and desktop navigation stays usable (1.4s)
+  ok 15 tests\e2e\fluid-navigation.spec.ts:89:1 › glass stays inside its dock when an animation starts after the frame timestamp (1.0s)
+  ok 16 tests\e2e\fluid-navigation.spec.ts:110:3 › glass bubble opens a bridge to Carte then closes on the selected button (1.4s)
+  ok 17 tests\e2e\fluid-navigation.spec.ts:110:3 › glass bubble opens a bridge to Bonus then closes on the selected button (1.4s)
+  ok 18 tests\e2e\fluid-navigation.spec.ts:142:1 › the sidebar bubble opens vertically and closes without displacing the buttons (1.4s)
+  ok 19 tests\e2e\full-backup.spec.ts:9:1 › export réel puis restauration vierge retrouve contenus, relations et documents ; réessai sans doublon (2.8s)
+  ok 20 tests\e2e\full-backup.spec.ts:65:1 › corruption et manque de quota préservent les données ; reprise explicite après interruption (1.5s)
+  ok 21 tests\e2e\full-backup.spec.ts:89:1 › collection réelle de plus de 5 Mo restaurée dans Chrome sans doubler le quota (3.1s)
+  ok 22 tests\e2e\full-backup.spec.ts:116:3 › bilan de sauvegarde fr : mobile, clavier et annulation sans écriture (1.8s)
+  ok 23 tests\e2e\full-backup.spec.ts:116:3 › bilan de sauvegarde en : mobile, clavier et annulation sans écriture (1.9s)
+  ok 24 tests\e2e\full-backup.spec.ts:116:3 › bilan de sauvegarde zh-CN : mobile, clavier et annulation sans écriture (2.4s)
+  ok 25 tests\e2e\full-backup.spec.ts:116:3 › bilan de sauvegarde es : mobile, clavier et annulation sans écriture (1.9s)
+  ok 26 tests\e2e\l2-accessibility.spec.ts:6:3 › accueil fr : onglets, clavier, focus et date civile dans un fuseau occidental (1.6s)
+  ok 27 tests\e2e\l2-accessibility.spec.ts:6:3 › accueil en : onglets, clavier, focus et date civile dans un fuseau occidental (1.6s)
+  ok 28 tests\e2e\l2-accessibility.spec.ts:6:3 › accueil zh-CN : onglets, clavier, focus et date civile dans un fuseau occidental (1.6s)
+  ok 29 tests\e2e\l2-accessibility.spec.ts:6:3 › accueil es : onglets, clavier, focus et date civile dans un fuseau occidental (1.6s)
+  ok 30 tests\e2e\live-converter.spec.ts:10:1 › convertisseur connecté et dépenses synchronisées en devise locale et personnelle, taux enregistrés conservés (2.3s)
+  ok 31 tests\e2e\live-converter.spec.ts:25:1 › inversion, arrondis, montants invalides et changement de paire pendant une requête (1.5s)
+  ok 32 tests\e2e\live-converter.spec.ts:34:1 › hors ligne : cache daté disponible et paire manquante signalée, reprise automatique (1.1s)
+  ok 33 tests\e2e\multi-trip.spec.ts:28:1 › installation vierge, voyages vides et première étape sans journée sur mobile (3.6s)
+  ok 34 tests\e2e\multi-trip.spec.ts:43:1 › Chine, Japon et France restent isolés après notes, recherche, export et rechargement (3.7s)
+  ok 35 tests\e2e\multi-trip.spec.ts:57:1 › duplication puis notes, activité, favoris et valise de la copie préservent l’original (1.9s)
+  ok 36 tests\e2e\multi-trip.spec.ts:70:1 › deux onglets ouverts sur des carnets différents ne partagent aucune écriture (3.8s)
+  ok 37 tests\e2e\multi-trip.spec.ts:79:1 › écriture en attente du carnet A après ouverture par import du carnet B (1.5s)
+  ok 38 tests\e2e\multi-trip.spec.ts:91:1 › échec de sauvegarde exportable puis reprise sans perdre la modification précédente (2.1s)
+  ok 39 tests\e2e\multi-trip.spec.ts:101:1 › deux onglets sur le même carnet, brouillon ouvert et changement distant conservé (3.8s)
+  ok 40 tests\e2e\multi-trip.spec.ts:111:1 › nouvelle devise de référence préserve le budget et les montants originaux (1.6s)
+  ok 41 tests\e2e\multi-trip.spec.ts:119:1 › document personnel répertorié, conservé et exporté uniquement dans son carnet (3.1s)
+  ok 42 tests\e2e\places.spec.ts:21:1 › explicit candidate/field confirmation, original correction, remote credits, export/restore and offline removal (3.2s)
+  ok 43 tests\e2e\places.spec.ts:41:62 › places fr keyboard, reduced motion, 320px and 200% zoom (1.7s)
+  ok 44 tests\e2e\places.spec.ts:41:62 › places en keyboard, reduced motion, 320px and 200% zoom (1.7s)
+  ok 45 tests\e2e\places.spec.ts:41:62 › places zh-CN keyboard, reduced motion, 320px and 200% zoom (1.8s)
+  ok 46 tests\e2e\places.spec.ts:41:62 › places es keyboard, reduced motion, 320px and 200% zoom (1.7s)
+  ok 47 tests\e2e\places.spec.ts:51:1 › empty, malformed, 429, cancellation and late response after switching activity (2.9s)
+  ok 48 tests\e2e\places.spec.ts:65:1 › a late entity response cannot associate a different notebook (2.1s)
+  ok 49 tests\e2e\places.spec.ts:74:48 › places account reader respects role and keeps associations personal (1.3s)
+  ok 50 tests\e2e\places.spec.ts:74:48 › places account editor respects role and keeps associations personal (1.7s)
+  ok 51 tests\e2e\planning-documents.spec.ts:9:1 › PDF and DOCX binaries are reviewed locally; corrections and original extraction survive reload (4.9s)
+  ok 52 tests\e2e\planning-documents.spec.ts:33:1 › protected, scanned, corrupt, false-extension and excessive binaries preserve the previous source (6.2s)
+  ok 53 tests\e2e\planning-documents.spec.ts:47:1 › cancellation, timeout and a later file cannot overwrite a newer source (2.1s)
+  ok 54 tests\e2e\planning-documents.spec.ts:68:4 › localized document review and static clipboard at 320px: fr (1.5s)
+  ok 55 tests\e2e\planning-documents.spec.ts:68:4 › localized document review and static clipboard at 320px: en (1.5s)
+  ok 56 tests\e2e\planning-documents.spec.ts:68:4 › localized document review and static clipboard at 320px: zh-CN (1.6s)
+  ok 57 tests\e2e\planning-documents.spec.ts:68:4 › localized document review and static clipboard at 320px: es (1.5s)
+  ok 58 tests\e2e\planning-import.spec.ts:6:1 › manual source, corrections and new notebook survive reload without replacing an existing notebook (3.4s)
+  ok 59 tests\e2e\planning-import.spec.ts:52:1 › ambiguous fixture keeps conflicts visible and exclusion permits creating a notebook (2.0s)
+  ok 60 tests\e2e\planning-import.spec.ts:75:5 › review fits 320px and keyboard focus stays in dialog (fr) (1.4s)
+  ok 61 tests\e2e\planning-import.spec.ts:75:5 › review fits 390px and keyboard focus stays in dialog (fr) (1.4s)
+  ok 62 tests\e2e\planning-import.spec.ts:75:5 › review fits 320px and keyboard focus stays in dialog (en) (1.9s)
+  ok 63 tests\e2e\planning-import.spec.ts:75:5 › review fits 390px and keyboard focus stays in dialog (en) (1.5s)
+  ok 64 tests\e2e\planning-import.spec.ts:75:5 › review fits 320px and keyboard focus stays in dialog (zh-CN) (1.4s)
+  ok 65 tests\e2e\planning-import.spec.ts:75:5 › review fits 390px and keyboard focus stays in dialog (zh-CN) (1.5s)
+  ok 66 tests\e2e\planning-import.spec.ts:75:5 › review fits 320px and keyboard focus stays in dialog (es) (1.5s)
+  ok 67 tests\e2e\planning-import.spec.ts:75:5 › review fits 390px and keyboard focus stays in dialog (es) (1.9s)
+  ok 68 tests\e2e\planning-local.spec.ts:14:1 › a real Markdown file becomes corrected days and activities, survives reload and preserves the existing notebook (3.3s)
+  ok 69 tests\e2e\planning-local.spec.ts:59:1 › pasted source without a city keeps the missing city visible and requires correction before creation (1.6s)
+  ok 70 tests\e2e\planning-local.spec.ts:86:1 › invalid real files preserve the current source and valid replacement needs an explicit choice (3.0s)
+  ok 71 tests\e2e\planning-local.spec.ts:129:3 › local file recognition works in en at 320px without overflow (1.4s)
+  ok 72 tests\e2e\planning-local.spec.ts:129:3 › local file recognition works in zh-CN at 320px without overflow (1.4s)
+  ok 73 tests\e2e\planning-local.spec.ts:129:3 › local file recognition works in es at 320px without overflow (1.4s)
+  ok 74 tests\e2e\planning-lot01.spec.ts:4:1 › unprocessed source can become an activity or a durable note; assignment survives reload (2.8s)
+  ok 75 tests\e2e\planning-lot01.spec.ts:35:1 › nearly empty recognition gives an explicit factual summary and source links (1.2s)
+  ok 76 tests\e2e\planning-lot01.spec.ts:45:1 › a long passage can become a durable activity without truncating its provenance (2.0s)
+  ok 77 tests\e2e\planning-structured.spec.ts:10:1 › real JSON download/import, explicit replacement, correction, reload, confirmation and replay preserve the previous notebook (4.4s)
+  ok 78 tests\e2e\planning-structured.spec.ts:48:1 › invalid JSON, versions, backup, fields and executable URLs do not overwrite a draft; errors export contains no values (1.5s)
+  ok 79 tests\e2e\planning-structured.spec.ts:62:1 › structured quota failure and interrupted write remain recoverable through reload (2.4s)
+  ok 80 tests\e2e\planning-structured.spec.ts:76:3 › downloaded localized kit, keyboard, JSON and 200% reflow: fr (1.2s)
+  ok 81 tests\e2e\planning-structured.spec.ts:76:3 › downloaded localized kit, keyboard, JSON and 200% reflow: en (1.2s)
+  ok 82 tests\e2e\planning-structured.spec.ts:76:3 › downloaded localized kit, keyboard, JSON and 200% reflow: zh-CN (1.3s)
+  ok 83 tests\e2e\planning-structured.spec.ts:76:3 › downloaded localized kit, keyboard, JSON and 200% reflow: es (1.2s)
+  ok 84 tests\e2e\pwa-lot02.spec.ts:4:1 › installation offer received before Preferences, dismissal and installed state (911ms)
+  ok 85 tests\e2e\pwa-lot02.spec.ts:22:3 › storage persistence denied: no startup request, no notebook mutation (1.1s)
+  ok 86 tests\e2e\pwa-lot02.spec.ts:22:3 › storage persistence granted: no startup request, no notebook mutation (1.1s)
+  ok 87 tests\e2e\pwa-lot02.spec.ts:22:3 › storage persistence error: no startup request, no notebook mutation (1.1s)
+  ok 88 tests\e2e\pwa-lot02.spec.ts:22:3 › storage persistence unsupported: no startup request, no notebook mutation (1.1s)
+  ok 89 tests\e2e\pwa-lot02.spec.ts:54:1 › maps external window and return preserve the notebook for Google and Amap (2.4s)
+  ok 90 tests\e2e\world-languages.spec.ts:8:3 › 中文（简体）: library, all views, dates, forms and saved notes (4.7s)
+  ok 91 tests\e2e\world-languages.spec.ts:83:3 › 中文（简体）: 320px navigation, preferences and both themes fit (2.7s)
+  ok 92 tests\e2e\world-languages.spec.ts:8:3 › Español: library, all views, dates, forms and saved notes (4.4s)
+  ok 93 tests\e2e\world-languages.spec.ts:83:3 › Español: 320px navigation, preferences and both themes fit (2.7s)
+
+  93 passed (3.3m)
+
+Contrôle : palettes, logo et préférences
+
+Running 37 tests using 1 worker
+
+  ok  1 tests\e2e\apple-design.spec.ts:3:1 › closing a sheet preserves keyboard navigation and an unsaved trip stays unsaved (3.4s)
+  ok  2 tests\e2e\apple-design.spec.ts:15:1 › a mobile sheet follows a drag, reverses without losing the draft, then dismisses on a flick (2.4s)
+  ok  3 tests\e2e\apple-design.spec.ts:44:1 › reduced motion uses a static sheet and retains all keyboard controls (732ms)
+  ok  4 tests\e2e\brand-palettes.spec.ts:19:1 › the rendered bird and its badge follow all 24 palettes without changing the notebook (10.9s)
+  ok  5 tests\e2e\brand-palettes.spec.ts:67:1 › palette-colored brand survives reload and reaches the notebook footer (2.4s)
+  ok  6 tests\e2e\iphone-glass.spec.ts:5:1 › header fills the viewport and has no seam in both themes, before and after scrolling (1.8s)
+  ok  7 tests\e2e\iphone-glass.spec.ts:32:1 › a real touch opens and closes the glass bridge (1.5s)
+  ok  8 tests\e2e\palette-claire.spec.ts:8:1 › the approved bird is loaded and selection menus use the softened light field surface (797ms)
+  ok  9 tests\e2e\palette-claire.spec.ts:28:1 › bootstrap resolves the palette before React, including an explicit dark preference (642ms)
+  ok 10 tests\e2e\palette-claire.spec.ts:46:1 › theme changes sync between tabs, follow system settings and preserve notebook data (2.6s)
+  ok 11 tests\e2e\palette-claire.spec.ts:70:1 › rendered light surfaces, controls and composed translucent colors meet their contrast targets (1.2s)
+  ok 12 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in fr, including zoom and landscape (3.8s)
+  ok 13 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in en, including zoom and landscape (3.9s)
+  ok 14 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in zh-CN, including zoom and landscape (4.0s)
+  ok 15 tests\e2e\palette-claire.spec.ts:117:3 › light palette reflows preferences, form and import in es, including zoom and landscape (3.8s)
+  ok 16 tests\e2e\palettes-personnalisees.spec.ts:17:1 › all twelve families apply both appearances, keep notebooks intact and remain usable at 390px (8.4s)
+  ok 17 tests\e2e\palettes-personnalisees.spec.ts:59:1 › independent day/night choices survive reload, tab changes and legacy preference writes (2.7s)
+  ok 18 tests\e2e\palettes-personnalisees.spec.ts:78:3 › palette saving throw: session choices work, failure is visible, notebooks and old settings are preserved (1.9s)
+  ok 19 tests\e2e\palettes-personnalisees.spec.ts:78:3 › palette saving silent: session choices work, failure is visible, notebooks and old settings are preserved (1.9s)
+  ok 20 tests\e2e\palettes-personnalisees.spec.ts:97:1 › unknown stored version is retained, defaults stay usable and changing language does not overwrite it (838ms)
+  ok 21 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in fr (1.5s)
+  ok 22 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in en (1.5s)
+  ok 23 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in zh-CN (1.6s)
+  ok 24 tests\e2e\palettes-personnalisees.spec.ts:107:3 › palette collection keyboard, narrow layout and 200% reflow in es (1.5s)
+  ok 25 tests\e2e\palettes-personnalisees.spec.ts:122:1 › automatic appearance follows the system while keeping both choices, including before React loads (708ms)
+  ok 26 tests\e2e\preferences-refresh.spec.ts:4:1 › installation has the correct name and keeps the existing identity (13ms)
+  ok 27 tests\e2e\preferences-refresh.spec.ts:13:1 › mascot previews work while hidden, with keyboard selection and persistence (1.6s)
+  ok 28 tests\e2e\preferences-refresh.spec.ts:48:1 › black palette persists, follows automatic mode and is translated in every language (2.4s)
+  ok 29 tests\e2e\preferences.spec.ts:19:1 › dark preference persists and readable surfaces follow it (2.5s)
+  ok 30 tests\e2e\preferences.spec.ts:33:1 › automatic theme follows device changes but an explicit theme remains stable (1.7s)
+  ok 31 tests\e2e\preferences.spec.ts:47:1 › English navigation and editable forms cover all main views (3.0s)
+  ok 32 tests\e2e\preferences.spec.ts:80:1 › interface language does not translate or rewrite personal notes and source content (2.2s)
+  ok 33 tests\e2e\preferences.spec.ts:93:1 › two tabs synchronise theme and language preferences (2.4s)
+  ok 34 tests\e2e\preferences.spec.ts:108:1 › preferences keyboard Escape returns focus to its trigger (1.2s)
+  ok 35 tests\e2e\preferences.spec.ts:121:3 › mobile navigation and layouts fit 320px in both languages and themes (3.4s)
+  ok 36 tests\e2e\preferences.spec.ts:121:3 › mobile navigation and layouts fit 390px in both languages and themes (3.4s)
+  ok 37 tests\e2e\preferences.spec.ts:151:1 › selected map markers remain selected and their Amap popup follows the language (1.6s)
+
+  37 passed (1.6m)
+
+Contrôle : analyse planning simulée dans le navigateur
+
+Running 3 tests using 1 worker
+
+  ok 1 tests\e2e\planning-analysis.spec.ts:26:1 › SIMULATED provider: paste, analyze, correct, create and open an account-local notebook (4.9s)
+  ok 2 tests\e2e\planning-analysis.spec.ts:61:1 › SIMULATED slow provider: cancellation and new source suppress late results even if transport ignores abort (1.4s)
+  ok 3 tests\e2e\planning-analysis.spec.ts:93:1 › SIMULATED provider failures retain source through reload and never create a partial notebook (2.2s)
+
+  3 passed (10.2s)
+
+Contrôle : états L4/L5/L6 et préférences dans le navigateur
+
+Running 28 tests using 1 worker
+
+  ok  1 tests\e2e\l4-status.spec.ts:5:1 › compte sans session : file conservée, changement de compte isolé et échec local explicite (4.0s)
+  ok  2 tests\e2e\l5-maps.spec.ts:7:51 › cartes google : recherche distincte du trajet, modes et prochaine étape (1.5s)
+  ok  3 tests\e2e\l5-maps.spec.ts:7:51 › cartes amap : recherche distincte du trajet, modes et prochaine étape (1.4s)
+  ok  4 tests\e2e\l5-maps.spec.ts:36:35 › voyage CN : préférence personnelle Google par défaut (1.5s)
+  ok  5 tests\e2e\l5-maps.spec.ts:36:35 › voyage FR : préférence personnelle Google par défaut (1.5s)
+  ok  6 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : fr, google, clavier, hors ligne et reflow (1.9s)
+  ok  7 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : fr, amap, clavier, hors ligne et reflow (1.9s)
+  ok  8 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : en, google, clavier, hors ligne et reflow (2.0s)
+  ok  9 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : en, amap, clavier, hors ligne et reflow (1.9s)
+  ok 10 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : zh-CN, google, clavier, hors ligne et reflow (2.0s)
+  ok 11 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : zh-CN, amap, clavier, hors ligne et reflow (1.9s)
+  ok 12 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : es, google, clavier, hors ligne et reflow (1.9s)
+  ok 13 tests\e2e\l5-maps.spec.ts:49:5 › liens sans clé : es, amap, clavier, hors ligne et reflow (1.9s)
+  ok 14 tests\e2e\l5-now.spec.ts:8:63 › Maintenant fr : deux actions, adresse locale, données du jour, clavier et dates (2.3s)
+  ok 15 tests\e2e\l5-now.spec.ts:8:63 › Maintenant en : deux actions, adresse locale, données du jour, clavier et dates (2.4s)
+  ok 16 tests\e2e\l5-now.spec.ts:8:63 › Maintenant zh-CN : deux actions, adresse locale, données du jour, clavier et dates (2.4s)
+  ok 17 tests\e2e\l5-now.spec.ts:8:63 › Maintenant es : deux actions, adresse locale, données du jour, clavier et dates (2.4s)
+  ok 18 tests\e2e\l6-preparation.spec.ts:7:52 › L6 urban : comparer, annuler, adopter et revenir sans perdre billets/dépenses (2.4s)
+  ok 19 tests\e2e\l6-preparation.spec.ts:7:52 › L6 excursion : comparer, annuler, adopter et revenir sans perdre billets/dépenses (2.4s)
+  ok 20 tests\e2e\l6-preparation.spec.ts:7:52 › L6 transfer : comparer, annuler, adopter et revenir sans perdre billets/dépenses (2.4s)
+  ok 21 tests\e2e\l6-preparation.spec.ts:21:62 › L6 fr : saisie, inconnues, comparaison, clavier et 320px (1.7s)
+  ok 22 tests\e2e\l6-preparation.spec.ts:21:62 › L6 en : saisie, inconnues, comparaison, clavier et 320px (1.7s)
+  ok 23 tests\e2e\l6-preparation.spec.ts:21:62 › L6 zh-CN : saisie, inconnues, comparaison, clavier et 320px (1.8s)
+  ok 24 tests\e2e\l6-preparation.spec.ts:21:62 › L6 es : saisie, inconnues, comparaison, clavier et 320px (1.7s)
+  ok 25 tests\e2e\l6-preparation.spec.ts:35:1 › L6 lecteur : comparaison disponible, adoption et formulaires bloqués (1.4s)
+  ok 26 tests\e2e\map-preferences.spec.ts:26:1 › choix personnel : Google par défaut, Amap dans toutes les vues, conservation après rechargement sans modifier le carnet (2.7s)
+  ok 27 tests\e2e\map-preferences.spec.ts:47:1 › préférence entre onglets et sauvegarde refusée : choix actif mais échec annoncé (1.5s)
+  ok 28 tests\e2e\map-preferences.spec.ts:56:1 › préférences des comptes A et B et du mode local isolées, sans envoi de carnet (3.0s)
+
+  28 passed (59.7s)
+
+Contrôle : smoke-production
+Served build verified: 8e92682b50b79088365707cc4f760335c2ebab8b4a7c08b265e2925b60ed2392
+Service worker upgrade verified: previous cache replaced by current compiled assets.
+Production smoke passed: map selection, local geography, service worker, offline reload, offline notes, both source documents, mobile overflow, four interface languages offline, Chinese phrases, zero runtime errors, several journals offline, no China content in Japan, world first opened offline and personal visits persisted.
+Offline cache verified: 123 requests.
+
+Contrôle : smoke-backup
+Backup production smoke passed: export and restore offline in separate Chrome profiles, document and note content, reload, 390px, reduced motion, no runtime errors.
+
+Contrôle : smoke-ui
+Account errors, long text, layouts, 200% reflow and keyboard verified: fr.
+Account errors, long text, layouts, 200% reflow and keyboard verified: en.
+Account errors, long text, layouts, 200% reflow and keyboard verified: zh-CN.
+Account errors, long text, layouts, 200% reflow and keyboard verified: es.
+UI smoke passed: conflict export spacing and both download contents, radio choices, cold/reload tabs, lazy world, account menu keyboard, compiled Google config, 320/390/1440 layouts, recovery labels, modal spacing and pending sign-out cache preservation.
+
+Contrôle : smoke-common-sharing
+UI commune validée : trois profils créateur/éditeur/lecteur, rôles individuels, annulation et confirmation du départ, réinvitation, refus des anciens liens, contributions intactes, partage direct, conflit hors ligne, révocation et 320/390/1440px. API et sessions simulées.
+
+Contrôle : smoke-l4-offline
+L4 offline smoke passed: missing/corrected lazy cache, offline edit and reload, dated checks, bounded receipts, recovery keyboard, four languages, 320/390/1440.
+
+Contrôle : smoke-l4-persistence
+L4 disk-profile persistence passed: installed Chrome fully closed, reopened offline, note/document/cache preserved, reconnected. Isolated profile: C:\Users\eliot\AppData\Local\Temp\detours-l4-disk-BQySz8. Network emulation; no real-account or iPhone proof.
+
+Contrôle : smoke-l5-now
+L5 compiled offline passed: hotel/show card, next step, booking, day note, personal map choice changed offline and preserved after reload, reduced motion, zero runtime errors.
+
+Contrôle : smoke-l6-preparation
+L6 compiled offline passed: compare/adopt, reload, booked activity warning, original restored, reservations/expenses preserved, reduced motion, no runtime errors.
+
+Contrôle : smoke-l8-release
+L8 compiled passed: served identity 8e92682b50b79088365707cc4f760335c2ebab8b4a7c08b265e2925b60ed2392; unopened world/Markdown modules offline; all views, note/reload; native cross-tab alternative/title/reader/revocation invalidation; no runtime errors. Account permissions simulated locally, not remote proof.
+
+Contrôle : kit et JSON structurés compilés hors ligne
+{"passed":true,"downloads":4,"output":"C:\\Users\\eliot\\AppData\\Local\\Temp\\detours-verify-PpCYWk\\docs\\development\\lot-03-bis-kit-import\\compiled"}
+
+Contrôle : PDF et DOCX compilés hors ligne
+{"passed":true,"documents":5,"output":"C:\\Users\\eliot\\AppData\\Local\\Temp\\detours-verify-PpCYWk\\docs\\development\\lot-03-documents\\compiled"}
+
+Contrôle : compagnon compilé hors ligne
+Companion compiled offline passed: checks, safe card, ideas, preview, undo, export and reload; no external requests during companion use (initial map requests recorded separately).
+
+Contrôle : souvenirs navigateur
+
+Running 9 tests using 1 worker
+
+  ok 1 tests\e2e\souvenirs.spec.ts:15:64 › personal memory fr: durable caption, explicit print consent, keyboard, widths and no private leaks (4.8s)
+  ok 2 tests\e2e\souvenirs.spec.ts:15:64 › personal memory en: durable caption, explicit print consent, keyboard, widths and no private leaks (2.9s)
+  ok 3 tests\e2e\souvenirs.spec.ts:15:64 › personal memory zh-CN: durable caption, explicit print consent, keyboard, widths and no private leaks (3.0s)
+  ok 4 tests\e2e\souvenirs.spec.ts:15:64 › personal memory es: durable caption, explicit print consent, keyboard, widths and no private leaks (2.8s)
+  ok 5 tests\e2e\souvenirs.spec.ts:36:1 › real decoder: EXIF rotation, metadata removal, signatures, unsupported formats and bounded output (794ms)
+  ok 6 tests\e2e\souvenirs.spec.ts:58:1 › IndexedDB atomic abort, quota failure, missing media, conflicts and account/trip isolation (439ms)
+  ok 7 tests\e2e\souvenirs.spec.ts:80:1 › photo package is bounded, integrity checked, restored without overwrite and idempotent (440ms)
+  ok 8 tests\e2e\souvenirs.spec.ts:95:1 › global media budget refuses a large batch atomically and concurrent tabs preserve revisions (841ms)
+  ok 9 tests\e2e\souvenirs.spec.ts:112:1 › cancel and unreadable photo recovery; deleting all days leaves the package accessible (3.8s)
+
+  9 passed (21.7s)
+
+Contrôle : souvenirs compilés hors ligne
+Souvenirs compiled: offline photo, explicit print choices, separate backup, fresh restore, retry and delete passed.
+
+Contrôle : assistant navigateur
+
+Running 14 tests using 1 worker
+
+  ok  1 tests\e2e\assistant.spec.ts:17:62 › assistant fr search, safe sources, preview, actual note, undo, keyboard and mobile (4.0s)
+  ok  2 tests\e2e\assistant.spec.ts:17:62 › assistant en search, safe sources, preview, actual note, undo, keyboard and mobile (2.1s)
+  ok  3 tests\e2e\assistant.spec.ts:17:62 › assistant zh-CN search, safe sources, preview, actual note, undo, keyboard and mobile (2.1s)
+  ok  4 tests\e2e\assistant.spec.ts:17:62 › assistant es search, safe sources, preview, actual note, undo, keyboard and mobile (2.1s)
+  ok  5 tests\e2e\assistant.spec.ts:31:1 › actual field, move and coherent lightened day retain original history and export (3.8s)
+  ok  6 tests\e2e\assistant.spec.ts:41:1 › concurrent revision blocks application and undo, preserving the other tab (2.4s)
+  ok  7 tests\e2e\assistant.spec.ts:47:48 › storage before failure keeps explicit retry idempotent (1.9s)
+  ok  8 tests\e2e\assistant.spec.ts:47:48 › storage after failure keeps explicit retry idempotent (1.9s)
+  ok  9 tests\e2e\assistant.spec.ts:51:48 › shared reader controls, revoked rights are rechecked at commit (1.8s)
+  ok 10 tests\e2e\assistant.spec.ts:51:48 › shared editor controls, revoked rights are rechecked at commit (1.9s)
+  ok 11 tests\e2e\assistant.spec.ts:60:1 › closing a pending action cancels its late lock callback without writing (3.0s)
+  ok 12 tests\e2e\assistant.spec.ts:67:1 › ambiguous tomorrow near midnight requires an explicit dated destination (1.5s)
+  ok 13 tests\e2e\assistant.spec.ts:72:1 › account switch while waiting for lock clears session and rejects late action (2.7s)
+  ok 14 tests\e2e\assistant.spec.ts:79:1 › revision arriving during pending lock is preserved and refreshed for a new preview (2.2s)
+
+  14 passed (35.5s)
+
+Contrôle : assistant compilé hors ligne
+Assistant compiled offline passed: local search, preview, actual mutation, double click, reload, export and imported copy; no assistant external requests.
+
+Contrôle : mascotte navigateur
+
+Running 11 tests using 1 worker
+
+  ok  1 tests\e2e\floating-mascot.spec.ts:5:1 › animated companions: three characters, narrow hitbox, drag, preferences and real trip shortcuts (5.1s)
+  ok  2 tests\e2e\floating-mascot.spec.ts:53:1 › touch drag, cancellation, reduced motion and viewport resizing (830ms)
+  ok  3 tests\e2e\floating-mascot.spec.ts:82:39 › companion and menu stay reachable at every edge (home) (1.8s)
+  ok  4 tests\e2e\floating-mascot.spec.ts:82:39 › companion and menu stay reachable at every edge (notebook) (2.4s)
+  ok  5 tests\e2e\mascot.spec.ts:17:64 › mascot fr: genuine states, themes, widths, zoom, keyboard and accessible text (2.6s)
+  ok  6 tests\e2e\mascot.spec.ts:17:64 › mascot en: genuine states, themes, widths, zoom, keyboard and accessible text (2.5s)
+  ok  7 tests\e2e\mascot.spec.ts:17:64 › mascot zh-CN: genuine states, themes, widths, zoom, keyboard and accessible text (2.6s)
+  ok  8 tests\e2e\mascot.spec.ts:17:64 › mascot es: genuine states, themes, widths, zoom, keyboard and accessible text (2.6s)
+  ok  9 tests\e2e\mascot.spec.ts:51:1 › toggle is immediate, durable, keyboard accessible and leaves the import untouched (3.3s)
+  ok 10 tests\e2e\mascot.spec.ts:68:1 › failed image and failed preference write leave all ordinary actions available (2.0s)
+  ok 11 tests\e2e\mascot.spec.ts:82:1 › account switch resets personal visibility and welcome without touching another scope (1.4s)
+
+  11 passed (29.0s)
+
+Contrôle : mascotte compilée hors ligne
+Mascot compiled offline, preference and readiness checks passed.
+
+Contrôle : lieux compilés hors ligne
+Places compiled offline passed: reload, credits, export, remote photo opt-in, unavailable search, removal and originals.
+
+Contrôle : PWA mobile compilée
+PWA mobile compiled passed: 40 layouts, icons served/cached, manifest/installability, four languages, offline edit/close/reopen/reconnect; build 8e92682b50b79088365707cc4f760335c2ebab8b4a7c08b265e2925b60ed2392.
+
+Contrôle : mise à jour Chrome et WebKit
+chromium: update detected and applied; cache upgraded and new worker controls the page.
+chromium: resume detects release through the old HTML cache; manual update preserves journals; new release works offline.
+webkit: update detected and applied; cache upgraded and new worker controls the page.
+webkit: resume, manual update, journals and cache verified. Offline emulation excluded (Playwright #42775).
+
+Contrôle : titre installation Chrome avec ancien manifeste en cache
+Chrome installation manifest: stale worker reproduced, corrected name online/offline, app identity and notebook preserved.
+
+Contrôle : planning compilé, carte, hors ligne et restauration
+Planning import production smoke passed: real local file recognition while offline (days, dates, times, activities, suggestion), explicit demonstration for one Louvre map marker, disabled remote extraction, keyboard/source choice, corrected preview, durable creation, unknown places without invented coordinates/dates, reload, worker/offline planning and map, real downloaded archive restored equivalently in another profile, 320/390/1440px, zero runtime errors.
+Temporary screenshots: C:\Users\eliot\AppData\Local\Temp\detours-planning-import-1umNcw
+Rapport : C:\Users\eliot\AppData\Local\Temp\detours-verify-PpCYWk\validation.json — RÉUSSI
+exit 0

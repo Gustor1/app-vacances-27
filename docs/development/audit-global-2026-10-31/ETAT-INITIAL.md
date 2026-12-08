@@ -19,7 +19,7 @@ Le gate fonctionnel est explicitement autorisé par le plan avec backend factice
 
 ## Version publique distincte
 
-Lecture publique de `https://app-vacances-27-beta-eliottle.vercel.app/build-info.json` pendant cette session : build `aa5567ba9eb95080adfaaa3b8ed7945194645c709e8815ea836c1c8bcb0fd6a7`, baseRevision `578e1b1e51b9e5b7a48b3e065eeeb661c8b0c16d`. Réponse conservée dans `published-build-info.json` externe. Ce commit précède HEAD d’un commit documentaire. Aucun contrôle du service worker installé chez les utilisateurs, OAuth ou base distante n’en découle. Aucune publication effectuée.
+Lecture publique de `<adresse de déploiement retirée>` pendant cette session : build `aa5567ba9eb95080adfaaa3b8ed7945194645c709e8815ea836c1c8bcb0fd6a7`, baseRevision `578e1b1e51b9e5b7a48b3e065eeeb661c8b0c16d`. Réponse conservée dans `published-build-info.json` externe. Ce commit précède HEAD d’un commit documentaire. Aucun contrôle du service worker installé chez les utilisateurs, OAuth ou base distante n’en découle. Aucune publication effectuée.
 
 ## Récupération
 

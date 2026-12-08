@@ -2,8 +2,12 @@
 .mascot-safe-area { position: fixed; width: 0; height: 0; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 .floating-mascot .pet-button, .floating-mascot .pet-button:hover, .floating-mascot .pet-button:active { display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .floating-mascot .pet-button:active { cursor: grabbing; }
-.floating-mascot .pet-button:focus-visible { outline: none; }
-.floating-mascot .pet-button:focus-visible canvas { filter: drop-shadow(0 0 2px var(--action)); }
+/* Lot ship 03 (WCAG 2.4.7): sprites.js clips the button to the drawn character so empty
+ * corners stay clickable, and that clip-path also erased any outline drawn on the button.
+ * The project's focus ring is therefore drawn on the unclipped wrapper. */
+html:root:root .floating-mascot .pet-button:focus-visible { outline: none; }
+.floating-mascot:has(> .pet-button:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 16px; }
+@media (forced-colors: active) { .floating-mascot:has(> .pet-button:focus-visible) { outline-color: Highlight; } }
 .mascot-sprite { display: block; width: 100%; height: 100%; }
 .mascot-shortcuts { position: fixed; pointer-events: auto; display: grid; gap: 6px; width: 260px; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--text); box-shadow: 0 8px 28px #0003; overflow-y: auto; }
 .mascot-shortcuts button { min-height: 44px; padding: 8px 12px; border: 0; border-radius: 10px; color: var(--text); background: var(--surface-alt); text-align: start; }
@@ -14,6 +18,9 @@
 html:root:root .floating-mascot .pet-button { touch-action: none; }
 /* Focused panels own the screen; their controls must never be under the pet. */
 body:has([role="dialog"], dialog[open]) .floating-mascot { visibility: hidden; }
-@media (max-width: 760px) {
-  body:has(.floating-mascot[data-docked="true"]) :is(.topbar, .journeys-topbar) { padding-inline-end: 88px; min-height: 88px; }
+/* Lot ship 03: docked, the pet rests in a reserved corner of the sticky header at every
+ * width, so it never covers the content scrolling underneath. Phones: apple-design.css
+ * reserves it beside the breadcrumb; wider screens keep one header row and reserve its end. */
+@media (min-width: 761px) {
+  html:root:root body:has(.floating-mascot[data-docked="true"]) :is(.topbar, .journeys-topbar) { padding-inline-end: 88px; }
 }

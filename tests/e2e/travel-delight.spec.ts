@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { cardMenu } from './menus';
 import { fixture } from '../../scripts/companion-fixture.mjs';
 import { archive, tripKey } from '../../src/journeys';
 import { translate, type Language } from '../../src/locale-utils';
@@ -119,18 +120,24 @@ test('move undo preserves order and a subsequent step edit prevents stale undo',
   await page.getByRole('button', { name: 'Descendre Musée', exact: true }).click();
   await page.getByRole('button', { name: 'Modifier Musée', exact: true }).click();
   await page.getByRole('dialog').locator('input[name="title"]').fill('Musée modifié');
-  await page.getByRole('dialog').getByRole('button', { name: 'Enregistrer l’étape', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Enregistrer l’activité', exact: true }).click();
   await expect(page.locator('.travel-toast').getByRole('button', { name: 'Annuler', exact: true })).toHaveCount(0);
 });
 
-test('terrain animation can pause and remains static with reduced motion', async ({ page }) => {
+test('line-art animation can be stopped from Preferences and remains static with reduced motion', async ({ page }) => {
+  const shift = () => page.locator('.world-line-art .line-art-world').evaluate(element => element.getAttribute('transform'));
   await page.goto('/');
-  await expect(page.locator('.topographic-art')).toHaveAttribute('data-play', 'true');
-  await page.getByRole('button', { name: 'Mettre le relief en pause', exact: true }).click();
-  await expect(page.locator('.topographic-art')).toHaveAttribute('data-animated', 'false');
-  expect(await page.locator('.topographic-art g').evaluate(element => getComputedStyle(element).animationPlayState)).toBe('paused');
+  await expect(page.locator('.world-line-art')).toHaveAttribute('data-play', 'true');
+  await page.getByRole('button', { name: 'Préférences', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'Animer le tour du monde', exact: true }).uncheck();
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+  await expect(page.locator('.world-line-art')).toHaveAttribute('data-animated', 'false');
+  const paused = await shift();
+  await page.waitForTimeout(400);
+  expect(await shift()).toBe(paused);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await page.locator('.topographic-art g').evaluate(element => getComputedStyle(element).animationName)).toBe('none');
+  await page.waitForTimeout(400);
+  expect(await shift()).toBe(paused);
 });
 
 test('memory read failure can retry; caption-only memories remain available', async ({ page }) => {
@@ -154,7 +161,7 @@ test('memory read failure can retry; caption-only memories remain available', as
 
 test('home memory entry, mobile chart and folders remain usable at 320px', async ({ page }) => {
   await seed(page); await page.locator('.journey-back').click();
-  await page.getByRole('button', { name: 'Mes souvenirs', exact: true }).click();
+  await (await cardMenu(page)).getByRole('button', { name: 'Mes souvenirs', exact: true }).click();
   await expect(page.locator('.travel-memories')).toBeVisible();
   await page.setViewportSize({ width: 320, height: 950 });
   await navigate(page, 'Mes outils sur place'); await page.getByRole('tab', { name: 'Budget', exact: true }).click();

@@ -1,8 +1,8 @@
 {
   "date": "2026-10-07",
-  "deploymentId": "dpl_AJpBhe6qBTTc8WbJMLkgGBbNwRc8",
-  "url": "https://app-vacances-27-83uscz5nw-eliottle.vercel.app",
-  "alias": "https://app-vacances-27-beta-eliottle.vercel.app/",
+  "deploymentId": "<identifiant retiré>",
+  "url": "<adresse de déploiement retirée>",
+  "alias": "<adresse de déploiement retirée>",
   "target": "preview",
   "readyState": "READY",
   "supabase": {

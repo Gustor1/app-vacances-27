@@ -10,6 +10,7 @@ import { useMapPreferences } from '../MapPreferences';
 import { preferredMapCity, type MapProvider } from '../map-preferences';
 
 import { useLocale } from '../i18n';
+import { loadWorldGeography } from '../world-geography';
 
 type TripMapProps = {
   cities: City[];
@@ -40,7 +41,7 @@ function markerIcon(index: number, selected = false): L.DivIcon {
 }
 
 export default function TripMap({ cities, city, steps, selectedStepId, onSelectStep, overview = false, className = '' }: TripMapProps) {
-  const { t } = useLocale();
+  const { t, tp } = useLocale();
   const { provider } = useMapPreferences();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -69,9 +70,9 @@ export default function TripMap({ cities, city, steps, selectedStepId, onSelectS
     const backgroundPane = map.createPane('geographicBackground');
     backgroundPane.style.zIndex = '150';
     backgroundPane.style.pointerEvents = 'none';
+    // Lot ship 09: shared, cached outlines; leaving the view no longer cancels a 3.9 MB download.
     const backgroundRequest = new AbortController();
-    fetch(`${import.meta.env.BASE_URL}world-geography.json`, { signal: backgroundRequest.signal })
-      .then(response => { if (!response.ok) throw new Error('Country map unavailable'); return response.json(); })
+    loadWorldGeography()
       .then(data => {
         if (backgroundRequest.signal.aborted) return;
         L.geoJSON(data, {
@@ -190,14 +191,14 @@ export default function TripMap({ cities, city, steps, selectedStepId, onSelectS
   }, [selectedStepId, mapItems, centerLat, centerLng, overview, t]);
 
   return (
-    <section className={`trip-map ${className}`} aria-label={overview ? t('Carte des villes du voyage') : city.name ? t('Carte des étapes à {city}', {city:city.name}) : t('La carte du monde')}>
+    <section className={`trip-map ${className}`} aria-label={overview ? t('Carte des villes du voyage') : city.name ? t('Carte des activités à {city}', {city:city.name}) : t('La carte du monde')}>
       <div className="trip-map-stage">
         <div className="trip-map-canvas" ref={containerRef} />
-        {!hasCoordinates && <div className="trip-map-notice" role="status">{city.name ? t('Vue de {city} · Ces étapes n’ont pas encore de repère précis.',{city:city.name}) : t('Ajoute des étapes et leurs coordonnées pour retrouver tes repères ici.')}</div>}
+        {!hasCoordinates && <div className="trip-map-notice" role="status">{city.name ? t('Vue de {city} · Ces activités n’ont pas encore de repère précis.',{city:city.name}) : t('Ajoute des activités et leurs coordonnées pour retrouver tes repères ici.')}</div>}
       </div>
       <div className="trip-map-footer">
         <span className="trip-map-legend-dot" aria-hidden="true" />
-        <span>{t('Repères indicatifs · itinéraires par liens externes')}</span>{!overview && <span className="trip-map-route-note">{t('{count} / {total} étapes repérées · autres adresses dans le planning', {count:plottedSteps.length,total:(steps ?? city.days.flatMap(day=>activeSteps(day))).length})}</span>}
+        <span>{t('Repères indicatifs · itinéraires par liens externes')}</span>{!overview && <span className="trip-map-route-note">{tp((steps ?? city.days.flatMap(day=>activeSteps(day))).length, '{count} / {total} activité repérée · autres adresses dans le planning', '{count} / {total} activités repérées · autres adresses dans le planning', {count:plottedSteps.length,total:(steps ?? city.days.flatMap(day=>activeSteps(day))).length})}</span>}
         {overview && <span className="trip-map-route-note">{t('Pointillés : ordre des étapes, pas un itinéraire routier.')}</span>}
       </div>
       {tilesUnavailable && (

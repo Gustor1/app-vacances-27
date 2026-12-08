@@ -1,0 +1,149 @@
+diff --git a/scripts/smoke-assistant.mjs b/scripts/smoke-assistant.mjs
+index ed47e7e..0fe17b3 100644
+--- a/scripts/smoke-assistant.mjs
++++ b/scripts/smoke-assistant.mjs
+@@ -12,19 +12,19 @@ try {
+  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(server.url)&&!r.url().startsWith('data:'))external.push(r.url());});await context.route('https://**/*',r=>r.abort());
+  await page.goto(server.url);await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key,raw:JSON.stringify(archive(trip))});await page.reload();await page.getByRole('button',{name:'Ouvrir '+trip.journey.title,exact:true}).click();
+  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Mon carnet pratique',exact:true}).click();await expect(page.locator('.offline-status')).toHaveClass(/offline-ready/);
+- const bootstrapExternal=[...external];external.length=0;await context.setOffline(true);await page.reload();await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();const dialog=page.getByRole('dialog');
++ const bootstrapExternal=[...external];external.length=0;await context.setOffline(true);await page.reload();await page.locator('.page-intro .action-menu-trigger').click();await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();const dialog=page.getByRole('dialog');
+  await dialog.getByLabel('Rechercher dans ce carnet',{exact:true}).fill('PRIVATE_REF');await expect(dialog.locator('.assistant-results')).toContainText('PRIVATE_REF');
+  await dialog.getByLabel('Activité concernée',{exact:true}).selectOption('b');await dialog.getByLabel('Texte à ajouter',{exact:true}).fill('Note hors ligne');await dialog.getByRole('button',{name:'Prévisualiser cette action',exact:true}).click();await expect(dialog.locator('.assistant-preview')).toContainText('Note hors ligne');
+  await dialog.getByRole('button',{name:'Confirmer cette action',exact:true}).evaluate(b=>{b.click();b.click();});await expect(dialog.locator('.assistant-preview')).toHaveCount(0);
+- await page.keyboard.press('Escape');await page.reload();await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();await expect(dialog.getByRole('button',{name:'Prévisualiser l’annulation',exact:true})).toHaveCount(0);
++ await page.keyboard.press('Escape');await page.reload();await page.locator('.page-intro .action-menu-trigger').click();await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();await expect(dialog.getByRole('button',{name:'Prévisualiser l’annulation',exact:true})).toHaveCount(0);
+  await dialog.getByLabel('Rechercher dans ce carnet',{exact:true}).fill('Note hors ligne');await expect(dialog.locator('.assistant-results')).toContainText('Note hors ligne');await page.keyboard.press('Escape');
+- const download=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const exported=parseTrip(await readFile(await (await download).path(),'utf8'));assert.equal(exported.state.notes.b,'Note hors ligne');
++ const download=page.waitForEvent('download');await page.locator('.page-intro .action-menu-trigger').click();await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const exported=parseTrip(await readFile(await (await download).path(),'utf8'));assert.equal(exported.state.notes.b,'Note hors ligne');
+  assert.deepEqual(external,[]);const firstAssistantExternal=[...external];
+  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Mes voyages',exact:true}).click();await page.getByLabel('Choisir une sauvegarde JSON').setInputFiles({name:'assistant.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(exported))});
+  // Import opens the classic planning map. Record those shell requests separately.
+  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Mon carnet pratique',exact:true}).click();await expect(page.locator('.offline-status')).toHaveClass(/offline-ready/);
+  const restoreBootstrapExternal=[...external];external.length=0;
+- await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();await dialog.getByLabel('Rechercher dans ce carnet',{exact:true}).fill('Note hors ligne');await expect(dialog.locator('.assistant-results')).toContainText('Note hors ligne');await expect(dialog.locator('.assistant-results')).toContainText('Jardin');
++ await page.locator('.page-intro .action-menu-trigger').click();await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();await dialog.getByLabel('Rechercher dans ce carnet',{exact:true}).fill('Note hors ligne');await expect(dialog.locator('.assistant-results')).toContainText('Note hors ligne');await expect(dialog.locator('.assistant-results')).toContainText('Jardin');
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).state.notes.b,key),'Note hors ligne');
+  await mkdir(out,{recursive:true});await page.screenshot({path:out+'/offline.png'});await writeFile(out+'/validation.json',JSON.stringify({passed:true,generatedAt:new Date().toISOString(),offlineReload:true,actualMutation:true,noDoubleNote:true,sessionClearedOnReload:true,exportAndImportCopy:true,bootstrapExternal,restoreBootstrapExternal,firstAssistantExternal,assistantExternal:external,errors},null,2));
+  console.log('Assistant compiled offline passed: local search, preview, actual mutation, double click, reload, export and imported copy; no assistant external requests.');
+diff --git a/scripts/smoke-companion.mjs b/scripts/smoke-companion.mjs
+index 21aefac..c764643 100644
+--- a/scripts/smoke-companion.mjs
++++ b/scripts/smoke-companion.mjs
+@@ -12,11 +12,11 @@ try {
+  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(server.url)&&!r.url().startsWith('data:'))external.push(r.url());});
+  await context.route('https://**/*',route=>route.abort());await page.goto(server.url);await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key,raw:JSON.stringify(archive(trip))});await page.reload();await page.getByRole('button',{name:'Ouvrir '+trip.journey.title,exact:true}).click();
+  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Mon carnet pratique',exact:true}).click();await expect(page.locator('.offline-status')).toHaveClass(/offline-ready/);
+- await page.locator('.now-shortcut').click();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');await expect(page.locator('.companion')).toBeVisible();bootstrapExternal=[...external];external.length=0;await page.locator('.companion-check li').first().getByRole('button',{name:'Écarter pour ces données',exact:true}).click();
++ await page.locator('.page-intro .action-menu-trigger').click();await page.locator('.now-shortcut').click();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');await expect(page.locator('.companion')).toBeVisible();bootstrapExternal=[...external];external.length=0;await page.locator('.companion-check li').first().getByRole('button',{name:'Écarter pour ces données',exact:true}).click();
+  await context.setOffline(true);await page.reload();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');await expect(page.locator('.companion-check li')).toHaveCount(1);
+  await page.getByRole('button',{name:'À montrer',exact:true}).click();const dialog=page.getByRole('dialog');await expect(dialog).toContainText('测试路 10 号');await expect(dialog).not.toContainText('PRIVATE');await dialog.getByLabel('Hébergement de retour',{exact:true}).selectOption('c');await expect(dialog.locator('.now-return')).toContainText('测试旅馆');await page.keyboard.press('Escape');
+  const ideas=page.locator('.companion-ideas');await ideas.getByLabel('Favoris uniquement',{exact:true}).check();await ideas.getByRole('button',{name:'Prévisualiser l’ajout',exact:true}).click();await dialog.getByRole('button',{name:'Confirmer l’ajout au programme',exact:true}).click();await expect(ideas.locator('li')).toHaveCount(0);
+- const download=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const restored=parseTrip(await readFile((await (await download).path()),'utf8'));assert.equal(restored.state.companion.dismissed.length,1);assert.equal(restored.state.cities[0].days[0].steps.length,4);assert.equal(restored.state.notes.a,'PRIVATE_REF');
++ const download=page.waitForEvent('download');await page.locator('.page-intro .action-menu-trigger').click();await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const restored=parseTrip(await readFile((await (await download).path()),'utf8'));assert.equal(restored.state.companion.dismissed.length,1);assert.equal(restored.state.cities[0].days[0].steps.length,4);assert.equal(restored.state.notes.a,'PRIVATE_REF');
+  await ideas.getByRole('button',{name:'Annuler cet ajout',exact:true}).click();await expect(ideas.locator('li')).toHaveCount(1);await page.reload();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).state,key);assert.equal(saved.cities[0].days[0].steps.length,3);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  await mkdir(out,{recursive:true});await page.screenshot({path:out+'/offline.png',fullPage:true});await writeFile(out+'/validation.json',JSON.stringify({passed:true,generatedAt:new Date().toISOString(),offlineReload:true,dismissalPersisted:true,safeShowCard:true,ideasPreviewAdditionUndo:true,exportParsed:true,reloadAfterUndo:true,bootstrapExternal,companionExternal:external,errors},null,2));console.log('Companion compiled offline passed: checks, safe card, ideas, preview, undo, export and reload; no external requests during companion use (initial map requests recorded separately).');
+ } finally {await browser.close();await server.close();}
+diff --git a/scripts/smoke-l5-now.mjs b/scripts/smoke-l5-now.mjs
+index 57fe0b8..9d0afa0 100644
+--- a/scripts/smoke-l5-now.mjs
++++ b/scripts/smoke-l5-now.mjs
+@@ -20,7 +20,7 @@ try{
+  await page.getByLabel('Application de cartes préférée',{exact:true}).selectOption('amap');
+  await page.getByRole('dialog').getByRole('button',{name:'Fermer',exact:true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+- await page.locator('.now-shortcut').click();
++ await page.locator('.page-intro .action-menu-trigger').click();await page.locator('.now-shortcut').click();
+  await page.locator('.now-view .map-route-toggle').click();
+  await expect(page.locator('.now-view .map-actions').getByRole('link',{name:'Y aller · Amap ↗',exact:true})).toHaveAttribute('href',/^https:\/\/uri.amap.com/);
+  await expect(page.locator('.now-view')).toContainText('Le Bund — exemple de lieu public');
+diff --git a/scripts/smoke-l8-release.mjs b/scripts/smoke-l8-release.mjs
+index e6052ff..cd2e289 100644
+--- a/scripts/smoke-l8-release.mjs
++++ b/scripts/smoke-l8-release.mjs
+@@ -57,6 +57,8 @@ try {
+     localStorage.setItem(hint, JSON.stringify({ version: 1, id: account }));
+     localStorage.setItem(key, JSON.stringify({ version: 1, raw, base: null, revision: 1, privateRevision: 0, pending: false, operation: 'l8', role: 'owner' }));
+   }, { account, hint: ACCOUNT_HINT_KEY, key, raw });
++  // Since lot 2 a reload keeps the current route: go back to the trip list so the account copy is opened from there.
++  await page.evaluate(() => { location.hash = '#/'; });
+   await page.reload();
+   await page.getByRole('button', { name: 'Ouvrir ' + trip.journey.title, exact: true }).click();
+   await nav.getByRole('button', { name: 'Mon planning', exact: true }).click();
+diff --git a/scripts/smoke-places.mjs b/scripts/smoke-places.mjs
+index 17a0db0..f218b52 100644
+--- a/scripts/smoke-places.mjs
++++ b/scripts/smoke-places.mjs
+@@ -15,7 +15,7 @@ try {
+  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Mon carnet pratique',exact:true}).click();await expect(page.locator('.offline-status')).toHaveClass(/offline-ready/);
+  await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Mon planning',exact:true}).click();await context.setOffline(true);await page.reload();
+  await expect(page.locator('#step-place-step .place-summary')).toContainText('Test Author');assert.equal(await page.locator('.place-summary img').count(),0);assert.deepEqual(requests,[]);
+- const download=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const restored=parseTrip(await readFile((await (await download).path()),'utf8'));assert.deepEqual(restored.state.cities[0].days[0].steps[0].place,place);
++ const download=page.waitForEvent('download');await page.locator('.page-intro .action-menu-trigger').click();await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const restored=parseTrip(await readFile((await (await download).path()),'utf8'));assert.deepEqual(restored.state.cities[0].days[0].steps[0].place,place);
+  await page.getByRole('button',{name:'Compléter ce lieu',exact:true}).click();await page.getByLabel('Nom du lieu ou identifiant Q').fill('Never cached place');await page.getByRole('button',{name:'Rechercher sur Wikidata',exact:true}).click();await expect(page.getByRole('dialog').getByRole('alert')).toBeVisible();await page.getByRole('dialog').getByRole('button',{name:'Fermer',exact:true}).click();
+  await mkdir('docs/development/lot-04-lieux/compiled',{recursive:true});await page.screenshot({path:'docs/development/lot-04-lieux/compiled/offline-390.png',fullPage:true});
+  await page.getByRole('button',{name:'Retirer l’association',exact:true}).click();await expect(page.locator('.place-summary')).toHaveCount(0);await page.reload();await expect(page.locator('#step-place-step')).toContainText('Original personal title');
+diff --git a/scripts/smoke-planning-import.mjs b/scripts/smoke-planning-import.mjs
+index 4f96608..01fba75 100644
+--- a/scripts/smoke-planning-import.mjs
++++ b/scripts/smoke-planning-import.mjs
+@@ -198,7 +198,7 @@ try {
+ 
+   assert.equal(await recognized.page.evaluate(key=>localStorage.getItem(key),existingKey),existingRaw);
+   const localDownloading=recognized.page.waitForEvent('download');
+-  await recognized.page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();
++  await recognized.page.locator('.page-intro .action-menu-trigger').click();await recognized.page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();
+   const localDownload=await localDownloading, localExport=await readFile(await localDownload.path(),'utf8');
+   const localTarget=await profile(); await readyOffline(localTarget.context,localTarget.page);
+   await localTarget.page.getByLabel('Choisir une sauvegarde JSON',{exact:true}).setInputFiles({name:'lot01.json',mimeType:'application/json',buffer:Buffer.from(localExport)});
+diff --git a/scripts/smoke-ui.mjs b/scripts/smoke-ui.mjs
+index b430523..ef4669b 100644
+--- a/scripts/smoke-ui.mjs
++++ b/scripts/smoke-ui.mjs
+@@ -11,7 +11,9 @@ import { translate } from '../src/locale-utils.ts';
+ const server = await productionTestServer(); server.update();
+ const browser = await chromium.launch(chromiumTestOptions()).catch(async error => { await server.close(); throw error; });
+ const shots = 'docs/sync/screenshots'; await mkdir(shots, { recursive: true });
+-const config = await readFile('.env.local', 'utf8').catch(() => '');
++// The build takes VITE_SUPABASE_URL from the environment first (verify:local passes a test project),
++// so the simulated project must come from there too, not from a developer's real .env.local.
++const config = process.env.VITE_SUPABASE_URL ? `VITE_SUPABASE_URL=${process.env.VITE_SUPABASE_URL}\n` : await readFile('.env.local', 'utf8').catch(() => '');
+ const project = config.match(/^VITE_SUPABASE_URL=https:\/\/([a-z]+)\.supabase\.co/m)?.[1];
+ const trip = chinaTrip(undefined, 'ui-china'); trip.journey.title = 'Chine 2027 — Nouveau départ avec les amis';
+ const deleted = ['Japon — Kyoto avec les amis', 'France — Un grand détour'].map((title, i) => blankTrip({ title, id: 'ui-deleted-' + i }));
+@@ -46,7 +48,8 @@ try {
+   for (let i = 0; i < 2; i++) {
+     if (i) await page.reload(); else await page.goto(server.url);
+     const tab = page.getByRole('tab', { name: 'Mes voyages', exact: true }); await tab.waitFor();
+-    assert.ok(await tab.evaluate(el => parseFloat(getComputedStyle(el).borderRadius) >= 20), 'tabs must be styled on first arrival and reload');
++    // Lot ship 08: tabs take the small radius token (6px) instead of a pill; an unstyled button would have none.
++    assert.ok(await tab.evaluate(el => { const radius = parseFloat(getComputedStyle(el).borderRadius); return radius > 0 && radius === parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--radius-xs')); }), 'tabs must be styled on first arrival and reload');
+     assert.equal(worldRequests.length, 0, 'world JS must remain lazy');
+   }
+   await noOverflow(page);
+@@ -77,7 +80,9 @@ try {
+   await page.getByRole('button', { name: 'Ouvrir le menu', exact: true }).click();
+   assert.equal(await page.locator('.journey-switch strong').evaluate(el => el.scrollWidth <= el.clientWidth + 1), true, 'full journal title must fit sidebar');
+   await page.getByRole('button', { name: 'Mes voyages', exact: true }).click();
+-  await page.locator('.journey-card').getByRole('button', { name: 'Supprimer', exact: true }).click();
++  // Lot ship 07: a card's actions sit behind its own « ⋯ » menu.
++  await page.locator('.journey-card .journey-card-menu .action-menu-trigger').first().click();
++  await page.locator('.journey-card .journey-card-menu .action-menu-panel').first().getByRole('button', { name: 'Supprimer', exact: true }).click();
+   await page.getByRole('dialog').getByRole('button', { name: 'Annuler', exact: true }).waitFor();
+   await page.waitForFunction(() => document.querySelector('[role=dialog]')?.contains(document.activeElement));
+   assert.ok(await page.locator('.modal-content .form-actions').evaluate(el => parseFloat(getComputedStyle(el).gap) >= 8));
+diff --git a/tests/e2e/iphone-glass.spec.ts b/tests/e2e/iphone-glass.spec.ts
+index eb5ee3a..49dd20a 100644
+--- a/tests/e2e/iphone-glass.spec.ts
++++ b/tests/e2e/iphone-glass.spec.ts
+@@ -51,7 +51,9 @@ test('a real touch opens and closes the glass bridge', async ({ page }) => {
+   expect(Math.max(...samples.map(sample => sample.width))).toBeGreaterThan(initial.width * 1.4);
+   expect(samples.some(sample => sample.phase === 'opening')).toBe(true);
+   expect(samples.some(sample => sample.phase === 'closing')).toBe(true);
+-  const final = (await dock.locator('.glass-selection').boundingBox())!;
++  // The 70 sampled frames can end while the trailing edge is still closing: measure once the bubble rests.
++  await expect(dock.locator('.glass-selection')).toHaveAttribute('data-phase', 'rest');
++  const final =(await dock.locator('.glass-selection').boundingBox())!;
+   const target = (await dock.getByRole('button', { name: 'Bonus', exact: true }).boundingBox())!;
+   expect(Math.abs(final.x - target.x)).toBeLessThan(1);
+   expect(Math.abs(final.width - target.width)).toBeLessThan(1);

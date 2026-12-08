@@ -190,5 +190,13 @@
     "badge": "rgb(48, 34, 63)",
     "hueDifference": 0.08856313941055305,
     "notebookUnchanged": true
+  },
+  {
+    "theme": "dark",
+    "id": "noir",
+    "filter": "palette paper relief",
+    "badge": "rgb(17, 17, 17)",
+    "hueDifference": 0.43773073508100424,
+    "notebookUnchanged": true
   }
 ]

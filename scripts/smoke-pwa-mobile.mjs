@@ -87,7 +87,7 @@ try {
   await page.close();
   const reopened = await context.newPage(); await reopened.goto(server.url);
   reopened.on('pageerror', error => errors.push(error.message));
-  await reopened.getByRole('button', { name: 'Ouvrir Chine 2027', exact: true }).click();
+  await reopened.getByRole('button', { name: 'Ouvrir Exemple · Chine', exact: true }).click();
   await reopened.getByRole('button', { name: 'Menu', exact: true }).click();
   await reopened.getByRole('button', { name: 'Mon carnet pratique', exact: true }).click();
   await expect(reopened.getByRole('textbox', { name: 'Notes personnelles', exact: true })).toHaveValue('Lot 02 : note conservée hors ligne');

@@ -1,0 +1,609 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index ab1d2b4..e6fc5d2 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -9,6 +9,8 @@ import BrandMark from './components/BrandMark';
+ import { ActionToast } from './components/TravelInteractions';
+ import { EditButton, EditTextarea, EditInput, EditSelect } from './components/EditControls';
+ import { ReadOnlyContext, SharedFieldsContext } from './components/EditControls';
++import { FormIssues } from './components/FormIssues';
++import { checkForm, clearFieldIssue, timezoneChoices, type FieldIssue } from './form-validation';
+ import { lazy, Suspense, useEffect, useState } from 'react';
+ import type { ComponentProps, FormEvent, ReactNode } from 'react';
+ import { ArrowDown, ArrowRight, ArrowUp, BookOpen, CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Compass, Copy, Download, ExternalLink, Heart, Map as MapIcon, MapPin, Menu, Pencil, Plus, Search, Sparkles, TrainFront, Trash2, Utensils, X, Hotel, ShoppingBag, Footprints, Camera, Bookmark, Navigation } from 'lucide-react';
+@@ -74,6 +76,8 @@ export default function App({ seed, onHome, onImport, externalError, accountCont
+   const [mobileMenu, setMobileMenu] = useState(false);
+   const [modal, setModal] = useState<ModalState>(null);
+   const [toast, setToast] = useState('');
++  // Issues belong to the modal they were raised in: reopening or switching forms starts clean.
++  const [formIssues, setFormIssues] = useState<{ modal: ModalState; issues: FieldIssue[] }>({ modal: null, issues: [] });
+   const [undoMove, setUndoMove] = useState<{ city: string; day: string; before: Step[]; after: Step[] } | null>(null);
+   const [isOnline, setIsOnline] = useState(navigator.onLine);
+   const [mapOverview, setMapOverview] = useState(true);
+@@ -139,8 +143,8 @@ export default function App({ seed, onHome, onImport, externalError, accountCont
+     }));
+   }
+   function navigate(next: View) { if (next !== view) window.scrollTo({ top: 0, behavior: 'instant' }); setView(next); setQuery(''); setMobileMenu(false); }
+-  function changeCity(updated: City) { setState(s => ({ ...s, cities: s.cities.map(c => c.id === updated.id ? updated : c) })); }
+-  function changeDay(updated: Day) { changeCity({ ...city, days: city.days.map(d => d.id === updated.id ? updated : d) }); }
++  function changeCity(updated: City) { return setState(s => ({ ...s, cities: s.cities.map(c => c.id === updated.id ? updated : c) })); }
++  function changeDay(updated: Day) { return changeCity({ ...city, days: city.days.map(d => d.id === updated.id ? updated : d) }); }
+   function toggleDone(id: string) { setState(s => ({ ...s, done: toggleValue(s.done, id) })); }
+   function toggleFavorite(id: string) { setState(s => ({ ...s, favorites: toggleValue(s.favorites, id) })); }
+   function moveStep(step: Step, direction: number) {
+@@ -169,29 +173,53 @@ export default function App({ seed, onHome, onImport, externalError, accountCont
+   const searchBonus = normalized ? allBonus.filter(b => normalizeSearch(`${b.title} ${b.chineseName || ''} ${b.address || ''} ${b.description} ${state.cities.find(c=>c.id===b.cityId)?.name || ''}`).includes(normalized)).slice(0, 12) : [];
+   const filteredBonus = (favoritesOnly ? allBonus : cityBonus).filter(b => (bonusCategory === 'all' || b.category === bonusCategory) && (!favoritesOnly || state.favorites.includes(b.id)));
+ 
++  const shownIssues = formIssues.modal === modal ? formIssues.issues : [];
++  /** Validates a modal form in place; on failure the modal stays open with the issues listed. */
++  function formInvalid(element: HTMLFormElement, extra: { name: string; message: string }[] = []) {
++    const issues = checkForm(element, t, extra);
++    setFormIssues({ modal, issues });
++    return issues.length > 0;
++  }
++  function notSaved() { setFormIssues({ modal, issues: [{ name: 'save', label: '', message: t('Cette modification n’a pas pu être enregistrée. Vérifie les champs puis réessaie.') }] }); }
++  const coordinatePair = (lat: string, lng: string) => Boolean(lat) === Boolean(lng) ? [] : [{ name: lat ? 'lng' : 'lat', message: t('Renseigne les deux coordonnées ou laisse-les vides.') }];
++  const fieldEdited = (event: FormEvent<HTMLFormElement>) => clearFieldIssue(event.target, t);
++
+   function cityForm(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault(); const form = new FormData(event.currentTarget); const existing = modal?.type === 'city' ? modal.city : undefined;
+     const lat=String(form.get('lat')||''),lng=String(form.get('lng')||'');
+-    if(Boolean(lat)!==Boolean(lng)) {setToast(t('Renseigne les deux coordonnées ou laisse-les vides.'));return;}
++    if (formInvalid(event.currentTarget, coordinatePair(lat, lng))) return;
+     const coordinates: [number,number]|undefined=lat&&lng ? [Number(lat),Number(lng)] : undefined;
+     const next: City = { id: existing?.id || uid('city'), name: String(form.get('name')).trim(), chineseName: String(form.get('chineseName')).trim(), subtitle: String(form.get('subtitle')).trim() || 'Une nouvelle étape à imaginer', color: existing?.color || '#547764', image: existing?.image || journey.cover, mapProvider: existing?.mapProvider, timezone: String(form.get('timezone') || '').trim() || undefined, coordinates, days: existing?.days || [], notes: String(form.get('notes') || '').split('\n').map(x => x.trim()).filter(Boolean), ...(String(form.get('nights')||'') ? { nights: Number(form.get('nights')) } : {}) };
+-    if (!next.name) return;
+     const position=Number(form.get('position'));
+-    setState(s=>{const cities=s.cities.filter(c=>c.id!==next.id);const latest=s.cities.find(c=>c.id===next.id);cities.splice(Math.min(position,cities.length),0,latest && existing ? mergeChanges(existing,next,latest) : next);return {...s,cities};});
++    const saved = setState(s=>{const cities=s.cities.filter(c=>c.id!==next.id);const latest=s.cities.find(c=>c.id===next.id);cities.splice(Math.min(position,cities.length),0,latest && existing ? mergeChanges(existing,next,latest) : next);return {...s,cities};});
++    if (!saved) { notSaved(); return; }
+     if(!existing){chooseCity(next);setView('planning');}
+     setModal(null); setToast(existing ? t('Ville mise à jour.') : t('Nouvelle étape ajoutée.'));
+   }
+   function stepForm(event: FormEvent<HTMLFormElement>) {
+-    event.preventDefault(); if (modal?.type !== 'step') return; const form = new FormData(event.currentTarget); const title = String(form.get('title')).trim(); if (!title) return;
++    event.preventDefault(); if (modal?.type !== 'step') return; const form = new FormData(event.currentTarget); const title = String(form.get('title')).trim();
+     const lat = String(form.get('lat') || ''), lng = String(form.get('lng') || '');
+-    if (Boolean(lat) !== Boolean(lng)) { setToast(t('Renseigne les deux coordonnées, ou laisse-les toutes les deux vides.')); return; }
++    if (formInvalid(event.currentTarget, coordinatePair(lat, lng))) return;
+     const step: Step = { ...(modal.step?.place ? {place:modal.step.place} : {}), id: modal.step?.id || uid('step'), title, chineseName: String(form.get('chineseName')).trim(), description: String(form.get('description')).trim(), address: String(form.get('address') || '').trim(), category: String(form.get('category')) as Category, period: String(form.get('period')).trim(), optional: form.get('optional') === 'on', booking: form.get('booking') === 'on', ...(lat && lng ? { coordinates: [Number(lat), Number(lng)] as [number, number] } : {}), ...(modal.step?.amapUrl && modal.step.title === title && modal.step.chineseName === String(form.get('chineseName')).trim() && (modal.step.address || '') === String(form.get('address') || '').trim() ? { amapUrl: modal.step.amapUrl } : {}) };
+     const target=String(form.get('targetDay')||modal.day.id);
+-    if(target!==modal.day.id){changeCity({...city,days:city.days.map(d=>d.id===modal.day.id?{...d,steps:d.steps.filter(s=>s.id!==step.id)}:d.id===target?{...d,steps:[...d.steps,step]}:d)});setDayId(target);}
+-    else {setState(s=>({...s,cities:s.cities.map(c=>({...c,days:c.days.map(d=>d.id===modal.day.id?{...d,steps:modal.step?d.steps.map(item=>item.id===step.id && modal.step ? mergeChanges(modal.step,step,item) : item):[...d.steps,step]}:d)}))}));} setModal(null); setToast(t('Étape enregistrée.'));
++    const moved = target !== modal.day.id;
++    const saved = moved
++      ? changeCity({...city,days:city.days.map(d=>d.id===modal.day.id?{...d,steps:d.steps.filter(s=>s.id!==step.id)}:d.id===target?{...d,steps:[...d.steps,step]}:d)})
++      : setState(s=>({...s,cities:s.cities.map(c=>({...c,days:c.days.map(d=>d.id===modal.day.id?{...d,steps:modal.step?d.steps.map(item=>item.id===step.id && modal.step ? mergeChanges(modal.step,step,item) : item):[...d.steps,step]}:d)}))}));
++    if (!saved) { notSaved(); return; }
++    if (moved) setDayId(target);
++    setModal(null); setToast(t('Étape enregistrée.'));
++  }
++  function dayForm(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault(); const form=new FormData(event.currentTarget); const title=String(form.get('title')).trim(), date=String(form.get('date')||'');
++    if (formInvalid(event.currentTarget, date && !isValidDate(date) ? [{ name: 'date', message: t('Cette valeur n’est pas valide.') }] : [])) return;
++    const existing=modal?.type==='day'?modal.day:undefined; const next={id:uid('day'),title,date,steps:[]};
++    const saved = existing ? setState(s=>({...s,cities:s.cities.map(c=>({...c,days:c.days.map(d=>d.id===existing.id?mergeChanges(existing,{...existing,title,date},d):d)}))})) : changeCity({...city,days:[...city.days,next]});
++    if (!saved) { notSaved(); return; }
++    if (!existing) setDayId(next.id);
++    setModal(null);
+   }
+-  function dayForm(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const form=new FormData(event.currentTarget); const title=String(form.get('title')).trim(), date=String(form.get('date')||''); if(!title || (date&&!isValidDate(date))) return; const existing=modal?.type==='day'?modal.day:undefined; if(existing) {setState(s=>({...s,cities:s.cities.map(c=>({...c,days:c.days.map(d=>d.id===existing.id?mergeChanges(existing,{...existing,title,date},d):d)}))}));} else {const next={id:uid('day'),title,date,steps:[]};changeCity({...city,days:[...city.days,next]});setDayId(next.id);} setModal(null); }
+-  function bonusForm(event:FormEvent<HTMLFormElement>) {event.preventDefault();if(modal?.type!=='bonus-editor')return;const form=new FormData(event.currentTarget);const existing=modal.bonus;const bonus:Bonus={id:existing?.id||uid('bonus'),cityId:String(form.get('cityId')),title:String(form.get('title')).trim(),chineseName:String(form.get('chineseName')).trim(),address:String(form.get('address')).trim(),description:String(form.get('description')).trim(),category:String(form.get('category')) as Bonus['category'],budget:String(form.get('budget')).trim(),tip:String(form.get('tip')).trim()};if(!bonus.title)return;setState(s=>({...s,customBonus:existing?(s.customBonus||[]).map(b=>b.id===existing.id?mergeChanges(existing,bonus,b):b):[...(s.customBonus||[]),bonus]}));setModal(null);setToast(t('Adresse personnelle enregistrée.'));}
++  function bonusForm(event:FormEvent<HTMLFormElement>) {event.preventDefault();if(modal?.type!=='bonus-editor')return;if(formInvalid(event.currentTarget))return;const form=new FormData(event.currentTarget);const existing=modal.bonus;const bonus:Bonus={id:existing?.id||uid('bonus'),cityId:String(form.get('cityId')),title:String(form.get('title')).trim(),chineseName:String(form.get('chineseName')).trim(),address:String(form.get('address')).trim(),description:String(form.get('description')).trim(),category:String(form.get('category')) as Bonus['category'],budget:String(form.get('budget')).trim(),tip:String(form.get('tip')).trim()};if(!setState(s=>({...s,customBonus:existing?(s.customBonus||[]).map(b=>b.id===existing.id?mergeChanges(existing,bonus,b):b):[...(s.customBonus||[]),bonus]}))){notSaved();return;}setModal(null);setToast(t('Adresse personnelle enregistrée.'));}
+ 
+ 
+   return <SharedFieldsContext.Provider value={allowedFields}><ReadOnlyContext.Provider value={readOnly}><div className="app-shell" data-readonly={readOnly}><FloatingMascot actions={[{ label: 'Voir Maintenant', run: () => navigate('now') }, { label: 'Explorer les bonus', run: () => navigate('bonus') }]}/>
+@@ -235,11 +263,11 @@ export default function App({ seed, onHome, onImport, externalError, accountCont
+     </nav>
+     {toast && <ActionToast key={`${toast}:${undoMove?.after.map(step => step.id).join(',') || ''}`} message={t(toast)} duration={undoMove && toast === t('Activité déplacée.') ? 8000 : 3500} action={moveCanUndo && toast === t('Activité déplacée.') ? { label: t('Annuler'), run: undoLastMove } : undefined} onClose={() => { setToast(''); setUndoMove(null); }}/>}
+     {modal && <Modal title={modal.type === 'city' ? modal.city ? t('Modifier {name}', { name: modal.city.name }) : t('Une nouvelle ville, un nouveau chapitre') : modal.type === 'step' ? modal.step ? t('Modifier cette étape') : t('Ajouter une étape') : modal.type === 'day' ? modal.day ? t('Modifier cette journée') : t('Une nouvelle journée') : modal.type === 'bonus' ? modal.bonus.title : modal.type === 'bonus-editor' ? modal.bonus ? t('Modifier mon adresse') : t('Ajouter une adresse personnelle') : modal.type === 'confirm' ? modal.title : sourceLabel} wide={modal.type === 'source' || modal.type === 'document'} onClose={() => setModal(null)}>
+-      {modal.type === 'city' && <form onSubmit={cityForm} className="editor-form"><div className="form-row"><label className="field">{t("Ville, région ou lieu de séjour")}<EditInput name="name" required maxLength={100} defaultValue={modal.city?.name} placeholder={t("Ex. Kyoto, Bretagne…")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" defaultValue={modal.city?.chineseName} placeholder={t("Dans l’écriture locale")}/></label></div><label className="field">{t("En quelques mots")}<EditInput name="subtitle" defaultValue={modal.city?.subtitle} placeholder={t("Entre jardins secrets et lumières de la ville")}/></label><label className="field">{t("Position dans le voyage")}<EditSelect name="position" defaultValue={modal.city?state.cities.findIndex(c=>c.id===modal.city?.id):state.cities.length}>{Array.from({length:state.cities.length+(modal.city?0:1)},(_,index)=><option value={index} key={index}>{t("Étape")} {index+1}{state.cities[index] && state.cities[index].id!==modal.city?.id ? t(' · avant {city}', { city: state.cities[index].name }) : ''}</option>)}</EditSelect></label><label className="field">{t("Nombre de nuits (facultatif)")}<EditInput name="nights" type="number" min="0" step="1" defaultValue={modal.city?.nights}/></label><label className="field">{t("Fuseau de cette étape (facultatif)")}<EditInput name="timezone" defaultValue={modal.city?.timezone} placeholder={journey.timezone}/></label><label className="field">{t("Pense-bête de la ville")}<EditTextarea category="notes" name="notes" rows={4} defaultValue={modal.city?.notes.join('\n')} placeholder={t("Une information par ligne…")}/></label><p className="muted small">{t("Centre de l’étape sur la carte (facultatif), en coordonnées WGS84. Sans coordonnées, aucun repère n’est inventé.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.city?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.city?.coordinates?.[1]}/></label></div><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer la ville")}</EditButton></div></form>}
+-      {modal.type === 'day' && <form className="editor-form" onSubmit={dayForm}><label className="field">{t("Le thème de cette journée")}<EditInput name="title" required maxLength={140} defaultValue={modal.day?.title} placeholder={t("Balades, bonnes tables et coucher de soleil")}/></label><label className="field">{t("Date de cette journée (facultative)")}<EditInput type="date" name="date" max="9999-12-30" min="0001-01-01" defaultValue={modal.day?.date}/></label><p className="muted">{t("Les dates sont choisies par journée. Deux villes peuvent partager la même date lors d’un transfert.")}</p><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit">{t("Enregistrer la journée")}</EditButton></div></form>}
+-      {modal.type === 'step' && <form className="editor-form" onSubmit={stepForm}><label className="field">{t("Lieu ou activité")}<EditInput name="title" required maxLength={180} defaultValue={modal.step?.title} placeholder={t("Ex. Jardin de l’Humble Administrateur")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" defaultValue={modal.step?.chineseName} placeholder={t("Dans l’écriture locale")}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" defaultValue={modal.step?.address} placeholder={t("Rue, numéro et succursale")}/></label><div className="form-row"><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.step?.category || 'visit'}>{Object.entries(categoryLabels).filter(([id]) => id !== 'photo').map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</EditSelect></label><label className="field">{t("Moment ou horaire")}<EditInput name="period" defaultValue={modal.step?.period} placeholder={t("Ex. En fin d’après-midi")}/></label></div><label className="field">{t("Journée de cette étape")}<EditSelect name="targetDay" defaultValue={modal.day.id}>{city.days.map((d,index)=><option value={d.id} key={d.id}>{t("Jour")} {index+1} · {d.title}</option>)}</EditSelect></label><label className="field">{t("Détails et informations")}<EditTextarea name="description" rows={4} defaultValue={modal.step?.description} placeholder={t("Adresse, trajet, chose à ne pas oublier…")}/></label><div className="form-row"><label className="checkbox-label"><EditInput type="checkbox" name="optional" defaultChecked={modal.step?.optional}/> {t("Facultatif")}</label><label className="checkbox-label"><EditInput type="checkbox" name="booking" defaultChecked={modal.step?.booking}/> {t("À réserver")}</label></div><details className="coordinate-details"><summary>{t("Placer un repère sur la carte (facultatif)")}</summary><p className="muted small">{t("Coordonnées WGS84 uniquement. Sans coordonnées, la recherche cartographique reste disponible.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.step?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.step?.coordinates?.[1]}/></label></div></details><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer l’étape")}</EditButton></div></form>}
++      {modal.type === 'city' && <form onSubmit={cityForm} onInput={fieldEdited} noValidate className="editor-form"><div className="form-row"><label className="field">{t("Ville, région ou lieu de séjour")}<EditInput name="name" required maxLength={100} defaultValue={modal.city?.name} placeholder={t("Ex. Kyoto, Bretagne…")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" defaultValue={modal.city?.chineseName} placeholder={t("Dans l’écriture locale")}/></label></div><label className="field">{t("En quelques mots")}<EditInput name="subtitle" defaultValue={modal.city?.subtitle} placeholder={t("Entre jardins secrets et lumières de la ville")}/></label><label className="field">{t("Position dans le voyage")}<EditSelect name="position" defaultValue={modal.city?state.cities.findIndex(c=>c.id===modal.city?.id):state.cities.length}>{Array.from({length:state.cities.length+(modal.city?0:1)},(_,index)=><option value={index} key={index}>{t("Étape")} {index+1}{state.cities[index] && state.cities[index].id!==modal.city?.id ? t(' · avant {city}', { city: state.cities[index].name }) : ''}</option>)}</EditSelect></label><label className="field">{t("Nombre de nuits (facultatif)")}<EditInput name="nights" type="number" min="0" step="1" defaultValue={modal.city?.nights}/></label><label className="field">{t("Fuseau de cette étape (facultatif)")}<EditInput name="timezone" data-validate="timezone" list="city-timezones" autoComplete="off" spellCheck={false} defaultValue={modal.city?.timezone} placeholder={journey.timezone}/><datalist id="city-timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label><label className="field">{t("Pense-bête de la ville")}<EditTextarea category="notes" name="notes" rows={4} defaultValue={modal.city?.notes.join('\n')} placeholder={t("Une information par ligne…")}/></label><p className="muted small">{t("Centre de l’étape sur la carte (facultatif), en coordonnées WGS84. Sans coordonnées, aucun repère n’est inventé.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.city?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.city?.coordinates?.[1]}/></label></div><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer la ville")}</EditButton></div></form>}
++      {modal.type === 'day' && <form className="editor-form" onSubmit={dayForm} onInput={fieldEdited} noValidate><label className="field">{t("Le thème de cette journée")}<EditInput name="title" required maxLength={140} defaultValue={modal.day?.title} placeholder={t("Balades, bonnes tables et coucher de soleil")}/></label><label className="field">{t("Date de cette journée (facultative)")}<EditInput type="date" name="date" max="9999-12-30" min="0001-01-01" defaultValue={modal.day?.date}/></label><p className="muted">{t("Les dates sont choisies par journée. Deux villes peuvent partager la même date lors d’un transfert.")}</p><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit">{t("Enregistrer la journée")}</EditButton></div></form>}
++      {modal.type === 'step' && <form className="editor-form" onSubmit={stepForm} onInput={fieldEdited} noValidate><label className="field">{t("Lieu ou activité")}<EditInput name="title" required maxLength={180} defaultValue={modal.step?.title} placeholder={t("Ex. Jardin de l’Humble Administrateur")}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" defaultValue={modal.step?.chineseName} placeholder={t("Dans l’écriture locale")}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" defaultValue={modal.step?.address} placeholder={t("Rue, numéro et succursale")}/></label><div className="form-row"><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.step?.category || 'visit'}>{Object.entries(categoryLabels).filter(([id]) => id !== 'photo').map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</EditSelect></label><label className="field">{t("Moment ou horaire")}<EditInput name="period" defaultValue={modal.step?.period} placeholder={t("Ex. En fin d’après-midi")}/></label></div><label className="field">{t("Journée de cette étape")}<EditSelect name="targetDay" defaultValue={modal.day.id}>{city.days.map((d,index)=><option value={d.id} key={d.id}>{t("Jour")} {index+1} · {d.title}</option>)}</EditSelect></label><label className="field">{t("Détails et informations")}<EditTextarea name="description" rows={4} defaultValue={modal.step?.description} placeholder={t("Adresse, trajet, chose à ne pas oublier…")}/></label><div className="form-row"><label className="checkbox-label"><EditInput type="checkbox" name="optional" defaultChecked={modal.step?.optional}/> {t("Facultatif")}</label><label className="checkbox-label"><EditInput type="checkbox" name="booking" defaultChecked={modal.step?.booking}/> {t("À réserver")}</label></div><details className="coordinate-details"><summary>{t("Placer un repère sur la carte (facultatif)")}</summary><p className="muted small">{t("Coordonnées WGS84 uniquement. Sans coordonnées, la recherche cartographique reste disponible.")}</p><div className="form-row"><label className="field">{t("Latitude")}<EditInput name="lat" type="number" step="any" min="-90" max="90" defaultValue={modal.step?.coordinates?.[0]}/></label><label className="field">{t("Longitude")}<EditInput name="lng" type="number" step="any" min="-180" max="180" defaultValue={modal.step?.coordinates?.[1]}/></label></div></details><FormIssues issues={shownIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" type="submit"><Check size={16}/> {t("Enregistrer l’étape")}</EditButton></div></form>}
+       {modal.type === 'bonus' && <div className="bonus-detail"><span className="tag">{t(categoryLabels[modal.bonus.category])} · {city.name}</span>{modal.bonus.chineseName && <p className="detail-chinese">{modal.bonus.chineseName}<button className="icon-btn" aria-label={t("Copier le nom local")} onClick={() => copy(modal.bonus.chineseName!)}><Copy size={15}/></button></p>}<p>{modal.bonus.description}</p>{modal.bonus.address && <div className="detail-address"><MapPin size={18}/><span>{modal.bonus.address}</span><button className="icon-btn" aria-label={t("Copier l’adresse")} onClick={() => copy(modal.bonus.address!)}><Copy size={14}/></button></div>}{modal.bonus.budget && <p><strong>{t("Budget :")}</strong> {modal.bonus.budget}</p>}{modal.bonus.tip && <div className="notice">{modal.bonus.tip}</div>}<div className="detail-actions"><a className="btn btn-primary" href={amapLink(preferredMapCity(city,provider), modal.bonus)} target="_blank" rel="noreferrer"><Navigation size={16}/> {t("Ouvrir dans {map}", {map:mapLabel})} <ExternalLink size={14}/></a><EditButton category="preparation" className="btn btn-secondary" onClick={() => toggleFavorite(modal.bonus.id)}><Heart size={16} fill={state.favorites.includes(modal.bonus.id) ? 'currentColor' : 'none'}/>{state.favorites.includes(modal.bonus.id) ? t('Dans mes favoris') : t('Garder cette envie')}</EditButton></div><div className="bonus-plan-add"><label className="field">{t("Ajouter à mon programme")}<select value={day?.id || ''} onChange={e => setDayId(e.target.value)} aria-label={t("Journée pour ce bonus")}>{!city.days.length && <option value="">{t("Aucune journée pour cette ville")}</option>}{city.days.map((d, i) => <option key={d.id} value={d.id}>{t("Jour {count}", { count: i + 1 })} · {d.title}</option>)}</select></label><EditButton className="btn btn-secondary" disabled={!day} onClick={() => addBonusToDay(modal.bonus)}><Plus size={16}/> {t("Ajouter")}</EditButton></div>{state.customBonus?.some(b=>b.id===modal.bonus.id) && <div className="personal-bonus-actions"><EditButton className="btn btn-secondary" onClick={()=>setModal({type:'bonus-editor',bonus:modal.bonus})}><Pencil size={16}/> {t("Modifier mon adresse")}</EditButton><EditButton className="btn btn-secondary" onClick={()=>setModal({type:'confirm',title:t('Supprimer cette adresse personnelle ?'),description:t('Elle sera retirée de tes bonus et favoris. Les étapes déjà ajoutées au planning sont conservées.'),action:()=>{setState(s=>({...s,customBonus:s.customBonus?.filter(b=>b.id!==modal.bonus.id),favorites:s.favorites.filter(id=>id!==modal.bonus.id)}));setModal(null);}})}><Trash2 size={16}/> {t("Supprimer")}</EditButton></div>}{safeExternalUrl(modal.bonus.sourceUrl) && <a className="text-btn source-link" href={safeExternalUrl(modal.bonus.sourceUrl)} target="_blank" rel="noreferrer">{t("Source citée dans tes notes")} <ExternalLink size={12}/></a>}</div>}
+-      {modal.type === 'bonus-editor' && <form className="editor-form" onSubmit={bonusForm}><label className="field">{t("Ville")}<EditSelect name="cityId" defaultValue={modal.bonus?.cityId||city.id}>{state.cities.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</EditSelect></label><label className="field">{t("Nom de l’adresse")}<EditInput name="title" required defaultValue={modal.bonus?.title}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" defaultValue={modal.bonus?.chineseName}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" defaultValue={modal.bonus?.address}/></label><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.bonus?.category||'food'}>{['food','photo','visit','shopping'].map(id=><option key={id} value={id}>{t(categoryLabels[id as Bonus['category']])}</option>)}</EditSelect></label><label className="field">{t("Pourquoi y aller ?")}<EditTextarea name="description" rows={3} defaultValue={modal.bonus?.description}/></label><label className="field">{t("Budget indicatif")}<EditInput name="budget" defaultValue={modal.bonus?.budget} placeholder={t("Facultatif, à renseigner")}/></label><label className="field">{t("Conseil personnel")}<EditTextarea category="notes" name="tip" rows={2} defaultValue={modal.bonus?.tip}/></label><div className="form-actions"><EditButton className="btn btn-secondary" type="button" onClick={()=>setModal(null)}>{t("Annuler")}</EditButton><EditButton className="btn btn-primary" type="submit">{t("Enregistrer l’adresse")}</EditButton></div></form>}
++      {modal.type === 'bonus-editor' && <form className="editor-form" onSubmit={bonusForm} onInput={fieldEdited} noValidate><label className="field">{t("Ville")}<EditSelect name="cityId" defaultValue={modal.bonus?.cityId||city.id}>{state.cities.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</EditSelect></label><label className="field">{t("Nom de l’adresse")}<EditInput name="title" required defaultValue={modal.bonus?.title}/></label><label className="field">{t("Nom local (facultatif)")}<EditInput name="chineseName" defaultValue={modal.bonus?.chineseName}/></label><label className="field">{t("Adresse précise")}<EditInput name="address" defaultValue={modal.bonus?.address}/></label><label className="field">{t("Catégorie")}<EditSelect name="category" defaultValue={modal.bonus?.category||'food'}>{['food','photo','visit','shopping'].map(id=><option key={id} value={id}>{t(categoryLabels[id as Bonus['category']])}</option>)}</EditSelect></label><label className="field">{t("Pourquoi y aller ?")}<EditTextarea name="description" rows={3} defaultValue={modal.bonus?.description}/></label><label className="field">{t("Budget indicatif")}<EditInput name="budget" defaultValue={modal.bonus?.budget} placeholder={t("Facultatif, à renseigner")}/></label><label className="field">{t("Conseil personnel")}<EditTextarea category="notes" name="tip" rows={2} defaultValue={modal.bonus?.tip}/></label><FormIssues issues={shownIssues}/><div className="form-actions"><EditButton className="btn btn-secondary" type="button" onClick={()=>setModal(null)}>{t("Annuler")}</EditButton><EditButton className="btn btn-primary" type="submit">{t("Enregistrer l’adresse")}</EditButton></div></form>}
+       {modal.type === 'document' && <SourceDocument document={modal.document}/>}
+       {modal.type === 'source' && <SourceDocument kind={modal.kind}/>}
+       {modal.type === 'confirm' && <div className="confirm-dialog"><p>{modal.description}</p><div className="form-actions"><button className="btn btn-secondary" onClick={() => setModal(null)}>{t("Annuler")}</button><EditButton className="btn btn-primary" onClick={modal.action}>{t("Confirmer")}</EditButton></div></div>}
+diff --git a/src/components/JourneysApp.tsx b/src/components/JourneysApp.tsx
+index b4f8639..0013479 100644
+--- a/src/components/JourneysApp.tsx
++++ b/src/components/JourneysApp.tsx
+@@ -21,7 +21,9 @@ import './JourneysApp.css';
+ import './WorldView.css';
+ import { countries, countryName, statuses } from '../countries';
+ import CountryPicker from './CountryPicker';
+-import { freezeLegacyConversions, suggestedCurrency } from '../money';
++import { deviceCurrency, freezeLegacyConversions, suggestedCurrency } from '../money';
++import { FormIssues } from './FormIssues';
++import { checkForm, clearFieldIssue, timezoneChoices, type FieldIssue } from '../form-validation';
+ import AccountPanel from './AccountPanel';
+ import { useCloud } from '../cloud/CloudProvider';
+ import { AccountStorage, type TripStorage } from '../cloud/storage';
+@@ -98,6 +100,9 @@ export default function JourneysApp() {
+   const [chosenCurrency, setChosenCurrency] = useState('');
+   const [currencyTouched, setCurrencyTouched] = useState(false);
+   const [editor, setEditor] = useState<StoredState | 'new' | null>(null);
++  const [editorIssues, setEditorIssues] = useState<FieldIssue[]>([]);
++  /** No country: the device's currency. One country: its currency. Several: an explicit choice. */
++  const proposedCurrency = (countries: string[]) => suggestedCurrency(countries) || (countries.length ? '' : deviceCurrency());
+   const [planningImport, setPlanningImport] = useState(false);
+   const [terrainAnimated, setTerrainAnimated] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+   const [terrainMotionOverride, setTerrainMotionOverride] = useState(false);
+@@ -124,7 +129,7 @@ export default function JourneysApp() {
+     try { sessionStorage.setItem(`a-l-est-navigation-v2:${id}`, JSON.stringify({ view, cityId: '', dayId: '' })); } catch { /* Ordinary opening still works. */ }
+     open(id);
+   }
+-  function edit(value: StoredState | 'new', country?: string) { setChosenCurrency(value === 'new' ? suggestedCurrency(country ? [country] : []) || '' : value.journey!.currency); setCurrencyTouched(value !== 'new'); setSelectedCountries(value === 'new' ? country ? [country] : [] : value.journey!.countries || []); setEditor(value); setError(''); }
++  function edit(value: StoredState | 'new', country?: string) { setChosenCurrency(value === 'new' ? proposedCurrency(country ? [country] : []) : value.journey!.currency); setCurrencyTouched(value !== 'new'); setSelectedCountries(value === 'new' ? country ? [country] : [] : value.journey!.countries || []); setEditor(value); setEditorIssues([]); setError(''); }
+   async function changeWorld(next: PersonalWorld) { try { const commit = () => writeWorld(localStorage, mergeChanges(world, next, readWorld(localStorage))); if (navigator.locks) await navigator.locks.request(localStorage.physicalKey(WORLD_KEY), commit); else commit(); setWorld(readWorld(localStorage)); setWorldError(''); } catch { setWorldError(t('Sauvegarde des souvenirs impossible. La source est conservée.')); throw new Error('Save failed'); } }
+   function open(id: string | null) {
+     // Read storage now: a freshly created or accepted trip may not yet be in the rendered collection.
+@@ -171,13 +176,20 @@ export default function JourneysApp() {
+   }
+   async function save(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault();
+-    const data = new FormData(event.currentTarget);
++    const element = event.currentTarget;
++    const data = new FormData(element);
+     const get = (name: string) => String(data.get(name) || '').trim();
+     const title = get('title'), currency = get('currency').toUpperCase(), timezone = get('timezone');
+-    if (!title || !validCurrency(currency) || !validTimezone(timezone)) { setError(t('Vérifie le titre, la devise et le fuseau horaire.')); return; }
+-    if (get('endDate') && get('departureDate') && get('endDate') < get('departureDate')) { setError(t('La date de retour doit suivre le départ.')); return; }
+     const cover = get('cover');
+-    if (cover && !cover.startsWith('/') && !safeExternalUrl(cover)) { setError(t('Utilise une adresse HTTPS pour la couverture.')); return; }
++    const extra = [
++      ...(currency && !validCurrency(currency) ? [{ name: 'currency', message: t('Code de devise inconnu. Exemple : EUR, JPY ou USD.') }] : []),
++      ...(get('endDate') && get('departureDate') && get('endDate') < get('departureDate') ? [{ name: 'endDate', message: t('La date de retour doit suivre le départ.') }] : []),
++      ...(cover && !cover.startsWith('/') && !safeExternalUrl(cover) ? [{ name: 'cover', message: t('Utilise une adresse HTTPS pour la couverture.') }] : []),
++    ];
++    const issues = checkForm(element, t, extra);
++    setEditorIssues(issues);
++    if (issues.length) return;
++    if (!title || !validTimezone(timezone)) return;
+     let previous: StoredState;
+     try { previous = editor && editor !== 'new' ? readTrip(localStorage, editor.journey!.id) : blankTrip({ title }); } catch {setError(t('La sauvegarde locale est illisible. La source originale est conservée.'));return;}
+     const changedCurrency = previous.journey!.currency !== currency;
+@@ -226,15 +238,15 @@ export default function JourneysApp() {
+     {sharing && <SharePanel state={sharing} onClose={() => setSharing(null)}/>}
+     {closing && <Modal title={t('Confirmer mes visites')} onClose={() => setClosing(null)}><p>{t('Sélectionne uniquement les pays réellement visités, sans compter les escales. Retirer un pays déjà confirmé supprime explicitement cette visite.')}</p>{(closing.journey!.countries || []).map(code => <label className="field" key={code}><span><input type="checkbox" checked={confirmed.includes(code)} onChange={e => setConfirmed(e.target.checked ? [...confirmed, code] : confirmed.filter(c => c !== code))}/>{countryName(code, language)}</span></label>)}{!closing.journey!.countries?.length && <p>{t('Ajoute d’abord les pays du voyage dans Modifier le voyage.')}</p>}<button className="btn btn-primary" disabled={!closing.journey!.countries?.length} onClick={async () => { try { await changeWorld(confirmVisits(world, closing, confirmed)); setClosing(null); } catch { setError(t('Confirmation impossible. Tes souvenirs sont conservés.')); } }}>{t('Confirmer les pays visités')}</button></Modal>}
+     {deleting && <Modal title={t('Supprimer ce carnet ?')} onClose={() => setDeleting(null)}><p>{t('Les visites confirmées sont conservées. Une copie de récupération reste sur cet appareil.')}</p><div className="form-actions"><button className="btn btn-secondary" onClick={() => downloadText(JSON.stringify(archive(deleting), null, 2), 'detours-avant-suppression.json')}>{t('Exporter ma version')}</button><button className="btn btn-primary" onClick={() => { try { localStorage.setItem(recoveryKey(deleting.journey!.id), JSON.stringify({ savedAt: new Date().toISOString(), raw: JSON.stringify(archive(deleting)) })); localStorage.removeItem(tripKey(deleting.journey!.id)); setDeleting(null); refresh(); } catch { setError(t('Suppression impossible. Rien n’a été effacé.')); } }}>{t('Supprimer')}</button><button type="button" className="btn btn-secondary" onClick={() => setDeleting(null)}>{t('Annuler')}</button></div></Modal>}
+-    {editor && <Modal title={t(editor === 'new' ? 'Un nouveau carnet' : 'Modifier le voyage')} onClose={() => { setEditor(null); setError(''); }}><form className="editor-form" onSubmit={save}>
++    {editor && <Modal title={t(editor === 'new' ? 'Un nouveau carnet' : 'Modifier le voyage')} onClose={() => { setEditor(null); setError(''); }}><form className="editor-form" onSubmit={save} onInput={event => clearFieldIssue(event.target, t)} noValidate>
+       <label className="field">{t('Titre du voyage')}<input name="title" required autoFocus maxLength={140} defaultValue={editor === 'new' ? '' : editor.journey!.title} placeholder={t('Ex. Un printemps au Japon')}/></label>
+       <label className="field">{t('Destinations')}<input name="destinations" maxLength={300} defaultValue={editor === 'new' ? '' : editor.journey!.destinations} placeholder={t('Pays, régions ou villes')}/></label>
+       <label className="field">{t('En quelques mots')}<textarea name="description" rows={2} defaultValue={editor === 'new' ? '' : editor.journey!.description}/></label>
+-      <CountryPicker selected={selectedCountries} onChange={next=>{setSelectedCountries(next);if(!currencyTouched)setChosenCurrency(suggestedCurrency(next)||'');}}/><label className="field">{t('Statut')}<select name="status" defaultValue={editor === 'new' ? 'planning' : editor.journey!.status || 'idea'}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</select></label><p className="muted small">{t('Les dates ne changent jamais le statut automatiquement.')}</p><div className="form-row"><label className="field">{t('Devise de référence')}<input aria-label={t('Devise de référence')} name="currency" required list="currencies" maxLength={3} value={chosenCurrency} onChange={event=>{setChosenCurrency(event.target.value.toUpperCase());setCurrencyTouched(true);}} placeholder={t('Choisir une devise')}/><datalist id="currencies">{Intl.supportedValuesOf('currency').map(code => <option key={code} value={code}/>)}</datalist><span className="muted small">{t(editor === 'new' && !suggestedCurrency(selectedCountries) ? 'Choisis explicitement la devise du voyage, notamment pour plusieurs pays.' : 'Devise proposée selon le pays, toujours modifiable.')}</span></label><label className="field">{t('Fuseau du voyage')}<input name="timezone" required list="timezones" defaultValue={editor === 'new' ? 'UTC' : editor.journey!.timezone}/><datalist id="timezones">{['UTC','Europe/Paris','Asia/Tokyo','Asia/Shanghai','America/New_York','Europe/London'].map(zone => <option key={zone} value={zone}/>)}</datalist></label></div>
++      <CountryPicker selected={selectedCountries} onChange={next=>{setSelectedCountries(next);if(!currencyTouched)setChosenCurrency(proposedCurrency(next));}}/><label className="field">{t('Statut')}<select name="status" defaultValue={editor === 'new' ? 'planning' : editor.journey!.status || 'idea'}>{Object.entries(statuses).map(([id, label]) => <option key={id} value={id}>{t(label)}</option>)}</select></label><p className="muted small">{t('Les dates ne changent jamais le statut automatiquement.')}</p><div className="form-row"><label className="field">{t('Devise de référence')}<input aria-label={t('Devise de référence')} name="currency" required list="currencies" maxLength={3} value={chosenCurrency} onChange={event=>{setChosenCurrency(event.target.value.toUpperCase());setCurrencyTouched(true);}} placeholder={t('Choisir une devise')}/><datalist id="currencies">{Intl.supportedValuesOf('currency').map(code => <option key={code} value={code}/>)}</datalist><span className="muted small">{t(editor !== 'new' ? 'Devise proposée selon le pays, toujours modifiable.' : selectedCountries.length > 1 ? 'Choisis explicitement la devise du voyage, notamment pour plusieurs pays.' : selectedCountries.length ? 'Devise proposée selon le pays, toujours modifiable.' : 'Devise proposée selon ton appareil, toujours modifiable.')}</span></label><label className="field">{t('Fuseau du voyage')}<input name="timezone" required data-validate="timezone" list="timezones" autoComplete="off" spellCheck={false} defaultValue={editor === 'new' ? 'UTC' : editor.journey!.timezone}/><datalist id="timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label></div>
+       <label className="field">{t('Date de départ')}<input name="departureDate" type="date" defaultValue={editor === 'new' ? '' : editor.departureDate}/></label>
+       <label className="field">{t('Date de retour (facultative)')}<input type="date" name="endDate" defaultValue={editor === 'new' ? '' : editor.journey!.endDate}/></label><label className="field">{t('Mes coups de cœur')}<textarea name="highlights" rows={2} defaultValue={editor === 'new' ? '' : editor.journey!.highlights}/></label><details><summary>{t('Personnaliser la couverture')}</summary><label className="field">{t('Adresse de l’image')}<input name="cover" defaultValue={editor === 'new' ? '' : editor.journey!.cover} placeholder="https://…"/></label><p className="muted small">{t('Une image distante nécessite Internet. Le visuel par défaut reste disponible hors ligne.')}</p></details>
+       {editor !== 'new' && <p className="muted small">{t('Changer la devise conserve les montants originaux et le budget dans sa devise. Les taux doivent être renseignés à nouveau.')}</p>}
+-      {error && <p className="practical-error" role="alert">{error}</p>}<div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => { setEditor(null); setError(''); }}>{t('Annuler')}</button><button className="btn btn-primary">{t(editor === 'new' ? 'Créer le carnet' : 'Enregistrer')}</button></div>
++      {error && <p className="practical-error" role="alert">{error}</p>}<FormIssues issues={editorIssues}/><div className="form-actions"><button type="button" className="btn btn-secondary" onClick={() => { setEditor(null); setError(''); }}>{t('Annuler')}</button><button className="btn btn-primary">{t(editor === 'new' ? 'Créer le carnet' : 'Enregistrer')}</button></div>
+     </form></Modal>}
+   </div></>;
+ }
+diff --git a/src/components/PlanningImport.tsx b/src/components/PlanningImport.tsx
+index 709ad6c..19ca0e1 100644
+--- a/src/components/PlanningImport.tsx
++++ b/src/components/PlanningImport.tsx
+@@ -21,10 +21,16 @@ import { MAX_SOURCE_LENGTH, type DraftDay, type DraftItem, type ImportSession, t
+ import './PlanningImport.css';
+ import Mascot from './Mascot';
+ import { ImportStepper } from './TravelInteractions';
++import { FormIssues } from './FormIssues';
++import { checkForm, clearFieldIssue, deviceTimezone, timezoneChoices, type FieldIssue } from '../form-validation';
++import { deviceCurrency } from '../money';
++import { validCurrency } from '../lib';
+ 
+ const userEvidence = (): Provenance => ({ title: { origin: 'user', quote: '' } });
+ const emptyDay = (): DraftDay => ({ title: '', date: '', items: [], evidence: userEvidence() });
+ const emptyItem = (): DraftItem => ({ title: '', category: 'visit', description: '', address: '', period: '', time: '', optional: false, booked: false, kind: 'activity', coordinates: null, checkIn: '', checkOut: '', departure: '', arrival: '', toCity: '', mode: 'other', reference: '', excluded: false, evidence: userEvidence() });
++/** Real starting values (never placeholders that look filled in): the device's currency and time zone. */
++const withDefaults = (session: ImportSession): ImportSession => ({ ...session, currency: session.currency || deviceCurrency(), timezone: session.timezone || deviceTimezone() });
+ const evidenceLabels: Record<string, string> = { title: 'Titre', name: 'Ville, région ou lieu de séjour', date: 'Date (facultative)', category: 'Catégorie', description: 'Détails et informations', address: 'Adresse précise', period: 'Période', time: 'Heure explicite (facultative)', optional: 'Facultatif', booked: 'Réservation confirmée', kind: 'Type', coordinates: 'Coordonnées', checkIn: 'Arrivée à l’hébergement', checkOut: 'Départ de l’hébergement', departure: 'Départ du transport', arrival: 'Arrivée du transport', toCity: 'Ville d’arrivée', mode: 'Mode de transport', reference: 'Référence de réservation', excluded: 'Exclure', source: 'Extrait source', missing: 'Information absente', conflict: 'Conflit', suggestion: 'Suggestion', user: 'Correction personnelle', external: 'Fichier IA externe — original personnel non vérifié' };
+ const extractionErrors: Record<string, string> = { unavailable: 'Analyse IA indisponible : service non activé ou compte non connecté. La saisie manuelle reste disponible.', authentication: 'Connecte-toi pour analyser ce programme.', input: 'Le texte dépasse 50 000 caractères. Réduis-le avant analyse ; rien n’a été tronqué.', quota: 'Limite d’analyse atteinte. Réessaie plus tard ; ton texte est conservé.', timeout: 'L’analyse a dépassé le délai. Ton texte est conservé.', cancelled: 'Analyse annulée. Ton texte est conservé.', provider: 'Analyse impossible. Le texte est conservé.', invalid: 'Réponse IA invalide. Le texte est conservé.' };
+ 
+@@ -32,8 +38,8 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+   const { t, language } = useLocale();
+   const [error, setError] = useState('');
+   const [initial] = useState(() => {
+-    try { return { session: loadSession(storage, scope) || createSession(scope), failed: false }; }
+-    catch { return { session: createSession(scope), failed: true }; }
++    try { return { session: withDefaults(loadSession(storage, scope) || createSession(scope)), failed: false }; }
++    catch { return { session: withDefaults(createSession(scope)), failed: true }; }
+   });
+   const [session, setSession] = useState(initial.session);
+   const [blocked, setBlocked] = useState(initial.failed);
+@@ -49,6 +55,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+   const [noteTarget, setNoteTarget] = useState('0:0');
+   const [saving, setSaving] = useState(false);
+   const [resetRequested, setResetRequested] = useState(false);
++  const [issues, setIssues] = useState<FieldIssue[]>([]);
+   const request = useRef<{ controller: AbortController; sequence: number } | null>(null);
+   const sequence = useRef(0);
+   useEffect(() => () => { sequence.current++; request.current?.controller.abort(); }, []);
+@@ -120,7 +127,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+     stop(); update({ ...current.current, draft: { version: 1, title: '', cities: [{ name: '', days: [emptyDay()], evidence: { name: { origin: 'user', quote: '' } } }], notes: current.current.source ? [current.current.source] : [], evidence: userEvidence() } });
+   }
+   function reset() {
+-    stop(); setStructuredError(null); setJsonPaste(''); setShowJsonPaste(false); try { clearSession(storage, scope); update(createSession(scope)); setResetRequested(false); setBlocked(false); }
++    stop(); setStructuredError(null); setJsonPaste(''); setShowJsonPaste(false); try { clearSession(storage, scope); update(withDefaults(createSession(scope))); setResetRequested(false); setBlocked(false); }
+     catch { setError(t('Effacement impossible. Le brouillon est conservé.')); }
+   }
+   function move(ci: number, di: number, ii: number, target: string) {
+@@ -141,7 +148,10 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+     return <details><summary>{t('Provenance et points à vérifier')}</summary><dl className="planning-evidence">{Object.entries(evidence).map(([field, entry]) => <div key={field}><dt>{t(evidenceLabels[field] || 'Information')} · {t(evidenceLabels[entry.origin])}</dt><dd>{entry.path && <code>{entry.path} · </code>}{entry.quote || t('Aucun extrait source')}</dd></div>)}</dl></details>;
+   }
+   async function create(event: FormEvent<HTMLFormElement>) {
+-    event.preventDefault(); if (saving) return; setSaving(true); setError('');
++    event.preventDefault(); if (saving) return;
++    const found = checkForm(event.currentTarget, t, current.current.currency && !validCurrency(current.current.currency) ? [{ name: 'currency', message: t('Code de devise inconnu. Exemple : EUR, JPY ou USD.') }] : []);
++    setIssues(found); if (found.length) return;
++    setSaving(true); setError('');
+     try { const state = await commitImport(storage, current.current); onCreated(state); }
+     catch (failure) {
+       try { const saved = loadSession(storage, scope); if (saved?.id === current.current.id && saved.preparedTrip) { current.current = saved; setSession(saved); } } catch { /* Keep the current text available for download. */ }
+@@ -210,7 +220,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+         {busy && <p role="status">{t('Analyse en cours… Ton texte reste disponible sur cet appareil.')}</p>}
+       </section>
+       <div className="planning-examples"><span className="muted small">{t('Exemples fictifs de démonstration, sans analyse IA')}</span>{SYNTHETIC_EXAMPLES.map((example, index) => <button className="text-btn" key={index} disabled={busy || reading || blocked} onClick={() => { stop(); proposeSource(example.source, structuredClone(example.draft)); }}>{t('Charger l’exemple {count}', { count: index + 1 })}</button>)}</div>
+-    </> : <form onInvalidCapture={event => { let parent=(event.target as HTMLElement).parentElement; while(parent) { if(parent instanceof HTMLDetailsElement) parent.open=true; parent=parent.parentElement; } }} onSubmit={event => void create(event)}>
++    </> : <form noValidate onInput={event => clearFieldIssue(event.target, t)} onSubmit={event => void create(event)}>
+       {session.preparedTrip && <p className="notice">{t('Création préparée. Réessayer termine le même carnet sauvegardé ; les corrections sont verrouillées.')}</p>}
+       <fieldset className="planning-review-fields" disabled={!!session.preparedTrip}>
+       <div className="planning-summary" role="status">{[t(summary!.days === 1 ? '{count} journée' : '{count} journées', {count:summary!.days}), t(summary!.activities + summary!.suggestions === 1 ? '{count} proposition' : '{count} propositions', {count:summary!.activities + summary!.suggestions}), t(passages.length === 1 ? '{count} passage à vérifier' : '{count} passages à vérifier', {count:passages.length})].join(' · ')}</div>
+@@ -231,7 +241,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+       {(!draft.title.trim() || draft.cities.some(city => !city.name.trim())) && <p className="notice">{t('Le titre du voyage ou une ville n’a pas pu être identifié avec certitude. Complète les champs vides avant de créer le carnet ; aucune destination n’a été inventée.')}</p>}
+       <label className="field">{t('Titre du voyage')}<input id="planning-title" required maxLength={140} value={draft.title} onChange={e => changeDraft(d => correctField(d, 'title', e.target.value))}/></label>
+       {provenance(draft.evidence)}
+-      <div className="form-row"><label className="field">{t('Devise de référence')}<input required maxLength={3} placeholder="EUR" value={session.currency} onChange={e => update({ ...current.current, currency: e.target.value.toUpperCase() })}/></label><label className="field">{t('Fuseau du voyage')}<input required placeholder="Europe/Paris" value={session.timezone} onChange={e => update({ ...current.current, timezone: e.target.value })}/></label></div>
++      <div className="form-row"><label className="field">{t('Devise de référence')}<input name="currency" required maxLength={3} list="planning-currencies" autoComplete="off" spellCheck={false} value={session.currency} onChange={e => update({ ...current.current, currency: e.target.value.toUpperCase() })}/><datalist id="planning-currencies">{Intl.supportedValuesOf('currency').map(code => <option key={code} value={code}/>)}</datalist></label><label className="field">{t('Fuseau du voyage')}<input name="timezone" required data-validate="timezone" list="planning-timezones" autoComplete="off" spellCheck={false} value={session.timezone} onChange={e => update({ ...current.current, timezone: e.target.value })}/><datalist id="planning-timezones">{timezoneChoices.map(zone => <option key={zone} value={zone}/>)}</datalist></label></div>
+       <div className="planning-actions"><label className="field">{t('Date de départ (facultative)')}<input type="date" value={session.departureDate} onChange={e => update({ ...current.current, departureDate: e.target.value })}/></label><button type="button" className="btn btn-secondary" disabled={!session.departureDate} onClick={() => { try { changeDraft(d => applyDepartureDate(d, session.departureDate)); } catch { setError(t('Date de départ invalide.')); } }}>{t('Dater les journées sans date')}</button></div>
+       {draft.cities.map((city, ci) => <section className="planning-city" key={ci}>
+         <label className="field">{t('Ville, région ou lieu de séjour')}<input id={`planning-city-${ci}`} required maxLength={100} value={city.name} onChange={e => changeDraft(d => { d.cities[ci] = correctField(d.cities[ci], 'name', e.target.value); return d; })}/></label>
+@@ -270,6 +280,7 @@ export default function PlanningImport({ storage, scope, token, onCreated, onClo
+       <details><summary>{t('Bilan détaillé')}</summary><div className="planning-summary" role="status">{summary && [t('Journées : {count}',{count:summary.days}), t('Activités : {count}',{count:summary.activities}), t('Suggestions : {count}',{count:summary.suggestions}), t('Notes : {count}',{count:summary.unstructured}), t('Informations absentes : {count}',{count:summary.missing}), t('Conflits : {count}',{count:summary.conflicts}), t('Lieux à préciser : {count}',{count:summary.unknownPlaces})].join(' · ')}</div></details>
+       <label className="checkbox-label"><input type="checkbox" checked={session.keepSource} onChange={e => update({ ...current.current, keepSource: e.target.checked })}/>{t(session.structuredSource ? 'Conserver le fichier IA externe dans le carnet après création' : 'Conserver le texte original dans le carnet après création')}</label>
+       </fieldset>
++      <FormIssues issues={issues}/>
+       <div className="planning-actions"><button className="btn btn-primary" disabled={saving || busy || blocked}><Check size={16}/>{t(session.committedId ? 'Ouvrir le carnet créé' : 'Créer et ouvrir le carnet')}</button><button type="button" className="btn btn-secondary" onClick={() => setResetRequested(true)}><Trash2 size={16}/>{t('Effacer et recommencer')}</button></div>
+     </form>}
+     <div className="planning-actions"><button type="button" className="text-btn" onClick={() => downloadText(session.source, session.structuredSource ? 'mon-voyage.detours.json' : 'detours-programme.txt')}><Download size={16}/>{t('Télécharger le texte source')}</button>{!draft && <button type="button" className="text-btn" onClick={() => setResetRequested(true)}><Trash2 size={16}/>{t('Effacer le brouillon')}</button>}</div>
+diff --git a/src/hooks/useTravelState.ts b/src/hooks/useTravelState.ts
+index 007bd51..c19d62b 100644
+--- a/src/hooks/useTravelState.ts
++++ b/src/hooks/useTravelState.ts
+@@ -1,5 +1,5 @@
+ import { useCallback, useEffect, useRef, useState } from 'react';
+-import type { Dispatch, SetStateAction } from 'react';
++import type { SetStateAction } from 'react';
+ import type { StoredState } from '../types';
+ import { cleanReferences, parseBackup, validateState } from '../lib';
+ import { mergeCatalog, mergeChanges } from '../persistence';
+@@ -57,13 +57,15 @@ export function useTravelState(seed: StoredState, readOnly = false) {
+   const strictBusy = useRef(false);
+   useEffect(()=>{live.current.active=true;return()=>{live.current.active=false;};},[]);
+ 
+-  const update = useCallback((action: SetStateAction<StoredState>, replace = false) => {
+-    if (readOnlyRef.current) return;
++  /** Returns false when the change is refused before any write (read-only or invalid),
++   * so callers never announce a success that did not happen. */
++  const update = useCallback((action: SetStateAction<StoredState>, replace = false): boolean => {
++    if (readOnlyRef.current) return false;
+     const base = current.current;
+     const desired = cleanReferences(typeof action==='function' ? action(base) : action);
+-    if (!validateState(desired) || desired.journey?.id !== id) { setStorageError('Une modification contient des informations invalides. Rien n’a été remplacé.'); return; }
++    if (!validateState(desired) || desired.journey?.id !== id) { setStorageError('Une modification contient des informations invalides. Rien n’a été remplacé.'); return false; }
+     current.current=desired; setReactState(desired);
+-    if (blocked.current && !replace) return;
++    if (blocked.current && !replace) return true;
+     const actionNumber=++sequence.current;
+     ++pending.current; setSaving(true);
+     const write = async () => {
+@@ -91,6 +93,7 @@ export function useTravelState(seed: StoredState, readOnly = false) {
+     };
+     const locked = async ():Promise<void> => { if(navigator.locks) {try {await navigator.locks.request(key,async()=>{await write();});} catch {await write();}} else await write(); };
+     queue.current=queue.current.then(locked,locked).then(()=>undefined);
++    return true;
+   }, [id,key,backupKey,localStorage]);
+ 
+   // Controlled actions do not optimistically alter the visible/exportable state.
+@@ -154,7 +157,7 @@ export function useTravelState(seed: StoredState, readOnly = false) {
+     window.addEventListener('pagehide',flush);
+     return ()=>window.removeEventListener('pagehide',flush);
+   },[id,key,localStorage]);
+-  const setState = update as Dispatch<SetStateAction<StoredState>>;
++  const setState = update as (action: SetStateAction<StoredState>) => boolean;
+   const undoStepOrder = async (undo: StepOrderUndo) => {
+     if (!navigator.locks || strictBusy.current || pending.current || blocked.current || unsavedBase.current) throw new Error('Attends la sauvegarde. Si elle reste impossible, exporte le carnet.');
+     strictBusy.current = true; ++pending.current; setSaving(true);
+diff --git a/src/locales/audit-corrections.ts b/src/locales/audit-corrections.ts
+index 0180463..3c71622 100644
+--- a/src/locales/audit-corrections.ts
++++ b/src/locales/audit-corrections.ts
+@@ -86,6 +86,20 @@ const rows = [
+ ["Notes : {count}", "Notes : {count}", "备注 : {count}", "Notas : {count}"],
+ ["Informations absentes : {count}", "Missing information : {count}", "缺失信息 : {count}", "Información ausente : {count}"],
+ ["Conflits : {count}", "Conflicts : {count}", "冲突 : {count}", "Conflictos : {count}"],
+-["Lieux à préciser : {count}", "Places to clarify : {count}", "待确认地点 : {count}", "Lugares por precisar : {count}"]
++["Lieux à préciser : {count}", "Places to clarify : {count}", "待确认地点 : {count}", "Lugares por precisar : {count}"],
++// Lot ship 01: inline form errors.
++["{label} :", "{label}:", "{label}：", "{label}:"],
++["Un champ est à corriger.", "One field needs fixing.", "有 1 个字段需要修改。", "Hay un campo que corregir."],
++["{count} champs sont à corriger.", "{count} fields need fixing.", "有 {count} 个字段需要修改。", "Hay {count} campos que corregir."],
++["Ce champ est obligatoire.", "This field is required.", "此字段为必填项。", "Este campo es obligatorio."],
++["Cette valeur n’est pas valide.", "This value isn’t valid.", "此值无效。", "Este valor no es válido."],
++["Saisis une valeur d’au moins {min}.", "Enter a value of at least {min}.", "请输入不小于 {min} 的值。", "Introduce un valor de al menos {min}."],
++["Saisis une valeur d’au plus {max}.", "Enter a value of at most {max}.", "请输入不大于 {max} 的值。", "Introduce un valor de como máximo {max}."],
++["Saisis un nombre entier.", "Enter a whole number.", "请输入整数。", "Introduce un número entero."],
++["Texte trop long : {max} caractères maximum.", "Text too long: {max} characters maximum.", "文字过长：最多 {max} 个字符。", "Texto demasiado largo: {max} caracteres como máximo."],
++["Fuseau inconnu. Exemple : Europe/Paris ou Asia/Tokyo.", "Unknown time zone. Example: Europe/Paris or Asia/Tokyo.", "未知时区。例如：Europe/Paris 或 Asia/Tokyo。", "Zona horaria desconocida. Ejemplo: Europe/Paris o Asia/Tokyo."],
++["Code de devise inconnu. Exemple : EUR, JPY ou USD.", "Unknown currency code. Example: EUR, JPY or USD.", "未知货币代码。例如：EUR、JPY 或 USD。", "Código de moneda desconocido. Ejemplo: EUR, JPY o USD."],
++["Cette modification n’a pas pu être enregistrée. Vérifie les champs puis réessaie.", "This change couldn’t be saved. Check the fields, then try again.", "此修改未能保存。请检查各字段后重试。", "No se pudo guardar este cambio. Revisa los campos y vuelve a intentarlo."],
++["Devise proposée selon ton appareil, toujours modifiable.", "Currency suggested from your device, always editable.", "根据你的设备建议的货币，可随时修改。", "Moneda propuesta según tu dispositivo, siempre modificable."]
+ ];
+ export const auditCorrectionsDictionary = (index: number): Record<string,string> => Object.fromEntries(rows.map(row => [row[0],row[index+1]]));
+diff --git a/src/money.ts b/src/money.ts
+index 6f3b2b8..c55638e 100644
+--- a/src/money.ts
++++ b/src/money.ts
+@@ -1,6 +1,14 @@
+ import type { ExchangeRate, Expense, StoredState } from './types.ts';
+ import { countryCurrencies } from './country-currencies.ts';
+ 
++/** Currency of the device's region (for example EUR for fr-FR), used before any
++ * country is chosen so a new trip is never blocked on an empty required field. */
++export function deviceCurrency(locales: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages || [navigator.language]): string {
++  for (const tag of locales) {
++    try { const region = new Intl.Locale(tag).maximize().region; if (region && countryCurrencies[region]) return countryCurrencies[region]; } catch { /* Ignore malformed locale tags. */ }
++  }
++  return 'EUR';
++}
+ export function suggestedCurrency(countries: string[]): string | undefined {
+   // Multiple destinations always require a deliberate reference choice.
+   return countries.length === 1 ? countryCurrencies[countries[0]] : undefined;
+diff --git a/src/theme.css b/src/theme.css
+index 5c3fde9..7eaae47 100644
+--- a/src/theme.css
++++ b/src/theme.css
+@@ -99,3 +99,15 @@
+ .city-tab strong{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.4}.city-tab small{white-space:normal;line-height:1.4}
+ .breadcrumb{min-width:0}.breadcrumb strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar-actions{justify-content:flex-end}
+ @media(max-width:760px){.modal-content{padding:20px}.topbar{height:auto;min-height:76px;flex-wrap:wrap;gap:10px;padding-block:12px}.topbar>.breadcrumb{flex:1 1 170px}.topbar-actions{flex:1 1 280px;flex-wrap:wrap;min-width:0}.topbar-actions .search-box{flex:1 1 120px;max-width:210px;min-width:0}}
++
++/* Lot ship 01: inline form errors, listed just above the form actions. */
++.form-issues{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--cream);color:#b3261e;border:1px solid color-mix(in srgb,#b3261e 35%,transparent)}
++.form-issues p{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}
++.form-issues svg{flex-shrink:0}
++.form-issues ul{margin:6px 0 0;padding-left:30px}
++.form-issues li{overflow-wrap:anywhere}
++:root[data-theme=dark] .form-issues{background:#432b28;color:#f8bcb2;border-color:color-mix(in srgb,#f8bcb2 35%,transparent)}
++/* One notch above apple-design.css control borders (incl. its :is(.practical-view .field input) rule), so the error cue wins focused or not. */
++html:root:root[data-theme] form [aria-invalid=true][aria-invalid=true][aria-invalid=true],html:root:root[data-theme] form [aria-invalid=true][aria-invalid=true][aria-invalid=true]:focus{border-color:#b3261e;box-shadow:0 0 0 1px #b3261e}
++html:root:root[data-theme=dark] form [aria-invalid=true][aria-invalid=true][aria-invalid=true],html:root:root[data-theme=dark] form [aria-invalid=true][aria-invalid=true][aria-invalid=true]:focus{border-color:#f8bcb2;box-shadow:0 0 0 1px #f8bcb2}
++@media (forced-colors:active){form [aria-invalid=true][aria-invalid=true][aria-invalid=true]{outline:2px solid Mark}}
+\ No newline at end of file
+diff --git a/tests/e2e/budget-currencies.spec.ts b/tests/e2e/budget-currencies.spec.ts
+index 7cf39fa..0c454fb 100644
+--- a/tests/e2e/budget-currencies.spec.ts
++++ b/tests/e2e/budget-currencies.spec.ts
+@@ -22,7 +22,8 @@ async function add(page: Page,label: string,amount='10',currency='USD') {
+ test('devise suggérée reste modifiable, choix explicite pour plusieurs pays',async({page})=>{
+   await page.goto('/');await page.getByRole('button',{name:'Créer un voyage',exact:true}).click();
+   const dialog=page.getByRole('dialog'),currency=dialog.getByRole('combobox',{name:'Devise de référence',exact:true});
+-  await expect(currency).toHaveValue('');await dialog.getByRole('checkbox',{name:'Japon',exact:true}).check();await expect(currency).toHaveValue('JPY');
++  // Without a country the device's currency is proposed, so creation is never blocked.
++  await expect(currency).toHaveValue(/^[A-Z]{3}$/);await dialog.getByRole('checkbox',{name:'Japon',exact:true}).check();await expect(currency).toHaveValue('JPY');
+   await dialog.getByRole('checkbox',{name:'Chine',exact:true}).check();await expect(currency).toHaveValue('');
+   await dialog.getByRole('checkbox',{name:'Chine',exact:true}).uncheck();await expect(currency).toHaveValue('JPY');
+   await currency.fill('EUR');await dialog.getByRole('checkbox',{name:'Chine',exact:true}).check();await expect(currency).toHaveValue('EUR');
+diff --git a/src/components/FormIssues.tsx b/src/components/FormIssues.tsx
+new file mode 100644
+index 0000000..37ded36
+--- /dev/null
++++ b/src/components/FormIssues.tsx
+@@ -0,0 +1,14 @@
++import { AlertCircle } from 'lucide-react';
++import { useLocale } from '../i18n';
++import type { FieldIssue } from '../form-validation';
++
++/** Errors shown right above a form's actions, so a tap on the submit button always
++ * gets a visible answer even when the invalid field is scrolled out of view. */
++export function FormIssues({ issues }: { issues: FieldIssue[] }) {
++  const { t } = useLocale();
++  if (!issues.length) return null;
++  return <div className="form-issues" role="alert">
++    <p><AlertCircle size={16} aria-hidden="true"/>{t(issues.length === 1 ? 'Un champ est à corriger.' : '{count} champs sont à corriger.', { count: issues.length })}</p>
++    <ul>{issues.map(issue => <li key={issue.name + issue.message}>{issue.label ? <strong>{t('{label} :', { label: issue.label })} </strong> : null}{issue.message}</li>)}</ul>
++  </div>;
++}
+diff --git a/src/form-validation.ts b/src/form-validation.ts
+new file mode 100644
+index 0000000..5902023
+--- /dev/null
++++ b/src/form-validation.ts
+@@ -0,0 +1,61 @@
++/** Field-level validation shared by editor forms. Forms use `noValidate` so errors
++ * appear in the interface language next to the actions, never as browser bubbles. */
++import { validTimezone } from './time.ts';
++
++export type FieldIssue = { name: string; label: string; message: string };
++type Translate = (key: string, values?: Record<string, string | number>) => string;
++type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
++
++const controls = (form: HTMLFormElement) => Array.from(form.elements).filter((el): el is Control =>
++  (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) && !el.matches(':disabled') && el.type !== 'hidden');
++
++export function fieldLabel(el: Control): string {
++  const label = el.labels?.[0];
++  const own = label ? Array.from(label.childNodes).filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent || '').join(' ').trim() : '';
++  return own || el.getAttribute('aria-label') || label?.innerText.split('\n')[0].trim() || el.name;
++}
++
++/** Message for one control, or '' when valid. Whitespace-only required text is empty. */
++export function controlMessage(el: Control, t: Translate): string {
++  const value = el.value;
++  if (el.required && (el.validity.valueMissing || (el instanceof HTMLSelectElement ? !value : !value.trim()))) return t('Ce champ est obligatoire.');
++  if (el.validity.badInput || el.validity.typeMismatch || el.validity.patternMismatch) return t('Cette valeur n’est pas valide.');
++  if (el.validity.rangeUnderflow) return t('Saisis une valeur d’au moins {min}.', { min: (el as HTMLInputElement).min });
++  if (el.validity.rangeOverflow) return t('Saisis une valeur d’au plus {max}.', { max: (el as HTMLInputElement).max });
++  if (el.validity.stepMismatch) return t('Saisis un nombre entier.');
++  if (el.validity.tooLong) return t('Texte trop long : {max} caractères maximum.', { max: (el as HTMLInputElement).maxLength });
++  if (el.dataset.validate === 'timezone' && value.trim() && !validTimezone(value.trim())) return t('Fuseau inconnu. Exemple : Europe/Paris ou Asia/Tokyo.');
++  return '';
++}
++
++/** Validates every enabled control, marks invalid ones and focuses the first. */
++export function checkForm(form: HTMLFormElement, t: Translate, extra: { name: string; message: string }[] = []): FieldIssue[] {
++  const issues: FieldIssue[] = [];
++  const all = controls(form);
++  for (const el of all) {
++    const message = controlMessage(el, t) || extra.find(item => item.name === el.name)?.message || '';
++    if (message) { el.setAttribute('aria-invalid', 'true'); issues.push({ name: el.name, label: fieldLabel(el), message }); }
++    else el.removeAttribute('aria-invalid');
++  }
++  for (const item of extra) if (!all.some(el => el.name === item.name)) issues.push({ ...item, label: '' });
++  // Open every collapsed section holding an invalid field, so none stays hidden.
++  for (const el of all) if (el.getAttribute('aria-invalid') === 'true') for (let parent = el.parentElement; parent && parent !== form; parent = parent.parentElement) if (parent instanceof HTMLDetailsElement) parent.open = true;
++  const first = all.find(el => el.getAttribute('aria-invalid') === 'true');
++  if (first) { first.focus({ preventScroll: true }); first.scrollIntoView({ block: 'center' }); }
++  return issues;
++}
++
++/** Clears the invalid mark of an edited control once its value is acceptable. */
++export function clearFieldIssue(target: EventTarget | null, t: Translate) {
++  if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return;
++  if (target.getAttribute('aria-invalid') === 'true' && !controlMessage(target, t)) target.removeAttribute('aria-invalid');
++}
++
++/** The device's own time zone, a sensible default that the traveller can change. */
++export function deviceTimezone(): string {
++  try { const zone = Intl.DateTimeFormat().resolvedOptions().timeZone; if (zone && validTimezone(zone)) return zone; } catch { /* Fall back below. */ }
++  return 'UTC';
++}
++
++/** Time zones offered as suggestions; any valid IANA name is accepted. */
++export const timezoneChoices = (() => { try { const zones = Intl.supportedValuesOf('timeZone'); return zones.includes('UTC') ? zones : ['UTC', ...zones]; } catch { return ['UTC', 'Europe/Paris', 'Asia/Tokyo']; } })();
+diff --git a/tests/e2e/form-validation.spec.ts b/tests/e2e/form-validation.spec.ts
+new file mode 100644
+index 0000000..59b9fd2
+--- /dev/null
++++ b/tests/e2e/form-validation.spec.ts
+@@ -0,0 +1,111 @@
++import { test, expect, type Page } from '@playwright/test';
++import { archive, blankTrip } from '../../src/journeys';
++
++// Lot ship 01: forms never announce a success that did not happen, never block on an
++// invisible requirement, and explain every refusal next to the actions.
++const errors: string[] = [];
++test.beforeEach(({ page }) => { errors.length = 0; page.on('pageerror', error => errors.push(error.message)); });
++test.afterEach(() => expect(errors).toEqual([]));
++
++async function openSeededTrip(page: Page) {
++  const trip = blankTrip({ title: 'Carnet de test', currency: 'EUR', timezone: 'Europe/Paris' });
++  const key = 'a-l-est-trip-v2:' + trip.journey!.id, raw = JSON.stringify(archive(trip));
++  await page.addInitScript(({ key, raw }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, raw); }, { key, raw });
++  await page.goto('/');
++  await page.getByRole('button', { name: 'Ouvrir Carnet de test', exact: true }).click();
++  return key;
++}
++
++test('ville : un fuseau inconnu est refusé sur place, sans faux succès', async ({ page }) => {
++  const key = await openSeededTrip(page);
++  await page.getByRole('button', { name: 'Ajouter une étape au voyage', exact: true }).click();
++  const dialog = page.getByRole('dialog');
++  const name = dialog.getByLabel('Ville, région ou lieu de séjour', { exact: true });
++  const timezone = dialog.getByRole('combobox', { name: 'Fuseau de cette étape (facultatif)', exact: true });
++
++  await dialog.getByRole('button', { name: 'Enregistrer la ville', exact: true }).click();
++  await expect(dialog.getByRole('alert')).toContainText('Ce champ est obligatoire.');
++  await expect(name).toHaveAttribute('aria-invalid', 'true');
++  await expect(name).toBeFocused();
++
++  await name.fill('Kyoto');
++  await expect(name).not.toHaveAttribute('aria-invalid', 'true');
++  await timezone.fill('Mars/Olympus');
++  await dialog.getByRole('button', { name: 'Enregistrer la ville', exact: true }).click();
++  await expect(dialog).toBeVisible();
++  await expect(dialog.getByRole('alert')).toContainText('Fuseau inconnu. Exemple : Europe/Paris ou Asia/Tokyo.');
++  await expect(timezone).toHaveAttribute('aria-invalid', 'true');
++  await expect(page.getByText('Nouvelle étape ajoutée.')).toHaveCount(0);
++  expect(await page.evaluate(k => JSON.parse(localStorage.getItem(k)!).state.cities.length, key)).toBe(0);
++
++  await timezone.fill('Asia/Tokyo');
++  await dialog.getByRole('button', { name: 'Enregistrer la ville', exact: true }).click();
++  await expect(dialog).toBeHidden();
++  await expect(page.getByText('Nouvelle étape ajoutée.')).toBeVisible();
++  await expect.poll(() => page.evaluate(k => JSON.parse(localStorage.getItem(k)!).state.cities[0]?.timezone, key)).toBe('Asia/Tokyo');
++});
++
++test('ville : une seule coordonnée est signalée sous le bon champ', async ({ page }) => {
++  await openSeededTrip(page);
++  await page.getByRole('button', { name: 'Ajouter une étape au voyage', exact: true }).click();
++  const dialog = page.getByRole('dialog');
++  await dialog.getByLabel('Ville, région ou lieu de séjour', { exact: true }).fill('Kyoto');
++  await dialog.getByLabel('Latitude', { exact: true }).fill('35');
++  await dialog.getByRole('button', { name: 'Enregistrer la ville', exact: true }).click();
++  await expect(dialog.getByRole('alert')).toContainText('Renseigne les deux coordonnées ou laisse-les vides.');
++  await expect(dialog.getByLabel('Longitude', { exact: true })).toHaveAttribute('aria-invalid', 'true');
++});
++
++test('ville : espaces seuls, nuits négatives et latitude hors bornes expliqués en français', async ({ page }) => {
++  await openSeededTrip(page);
++  await page.getByRole('button', { name: 'Ajouter une étape au voyage', exact: true }).click();
++  const dialog = page.getByRole('dialog');
++  await dialog.getByLabel('Ville, région ou lieu de séjour', { exact: true }).fill('   ');
++  await dialog.getByLabel('Nombre de nuits (facultatif)', { exact: true }).fill('-3');
++  await dialog.getByLabel('Latitude', { exact: true }).fill('200');
++  await dialog.getByLabel('Longitude', { exact: true }).fill('10');
++  await dialog.getByRole('button', { name: 'Enregistrer la ville', exact: true }).click();
++  const alert = dialog.getByRole('alert');
++  await expect(alert).toContainText('3 champs sont à corriger.');
++  await expect(alert).toContainText('Ce champ est obligatoire.');
++  await expect(alert).toContainText('Saisis une valeur d’au moins 0.');
++  await expect(alert).toContainText('Saisis une valeur d’au plus 90.');
++  await expect(dialog.getByLabel('Ville, région ou lieu de séjour', { exact: true })).toBeFocused();
++});
++
++test('voyage : création possible sans choisir de pays', async ({ page }) => {
++  await page.goto('/');
++  await page.getByRole('button', { name: 'Créer un voyage', exact: true }).click();
++  const dialog = page.getByRole('dialog');
++  await expect(dialog.getByRole('combobox', { name: 'Devise de référence', exact: true })).toHaveValue(/^[A-Z]{3}$/);
++  await dialog.getByLabel('Titre du voyage', { exact: true }).fill('Sans pays');
++  await dialog.getByRole('button', { name: 'Créer le carnet', exact: true }).click();
++  await expect(page.getByRole('heading', { name: 'Ton premier détour', exact: true })).toBeVisible();
++});
++
++test('voyage : devise inconnue expliquée sur place', async ({ page }) => {
++  await page.goto('/');
++  await page.getByRole('button', { name: 'Créer un voyage', exact: true }).click();
++  const dialog = page.getByRole('dialog');
++  await dialog.getByLabel('Titre du voyage', { exact: true }).fill('Devise fausse');
++  await dialog.getByRole('combobox', { name: 'Devise de référence', exact: true }).fill('ZZZ');
++  await dialog.getByRole('button', { name: 'Créer le carnet', exact: true }).click();
++  await expect(dialog.getByRole('alert')).toContainText('Code de devise inconnu. Exemple : EUR, JPY ou USD.');
++  await expect(dialog.getByRole('combobox', { name: 'Devise de référence', exact: true })).toHaveAttribute('aria-invalid', 'true');
++});
++
++test('import de planning : devise et fuseau déjà remplis, création en un clic', async ({ page }) => {
++  await page.goto('/');
++  await page.getByRole('button', { name: 'Créer depuis un planning', exact: true }).click();
++  const dialog = page.getByRole('dialog');
++  await dialog.getByLabel('Ton programme', { exact: true }).fill('Lyon\nJour 1\nMatin : Musée imaginaire');
++  await dialog.getByRole('button', { name: 'Saisir mon aperçu manuellement', exact: true }).click();
++  await expect(dialog.getByLabel('Devise de référence', { exact: true })).toHaveValue(/^[A-Z]{3}$/);
++  await expect(dialog.getByLabel('Fuseau du voyage', { exact: true })).not.toHaveValue('');
++  await dialog.getByLabel('Titre du voyage', { exact: true }).fill('Programme en un clic');
++  await dialog.getByLabel('Ville, région ou lieu de séjour', { exact: true }).fill('Lyon');
++  await dialog.getByLabel('Titre de la journée', { exact: true }).fill('Jour 1');
++  await dialog.getByRole('button', { name: 'Créer et ouvrir le carnet', exact: true }).click();
++  await expect(page.getByRole('dialog')).toBeHidden();
++  await expect(page.locator('.app-shell')).toBeVisible();
++});

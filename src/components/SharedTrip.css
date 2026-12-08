@@ -54,8 +54,6 @@
 .shared-step-title h5{font:700 16px/1.5 var(--font-ui);margin:0;overflow-wrap:anywhere}
 .shared-step-title>span{font-size:12px;color:var(--muted)}
 .shared-steps p{margin-top:10px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-.shared-step-address{display:flex;align-items:flex-start;gap:8px;color:var(--muted)}
-.shared-step-address svg{margin-top:4px}
 .shared-steps .map-actions{margin-top:16px;gap:12px}
 .shared-day-empty{padding:8px 0 16px;color:var(--muted);font-size:13px}
 @media(max-width:800px){.notice.invitation-banner{grid-template-columns:40px minmax(0,1fr);gap:16px;padding:20px}.invitation-icon{width:40px;height:40px}.invitation-actions{grid-column:2;min-width:0;justify-self:start}.read-only-trip .shared-trip-header{grid-template-columns:minmax(0,1fr);gap:24px;padding:24px}.shared-trip-actions{padding:24px 0 0;border-left:0;border-top:1px solid var(--line)}.shared-trip-actions .btn{align-self:flex-start}.read-only-trip{padding:24px}.shared-trip-intro h1{font-size:32px}}

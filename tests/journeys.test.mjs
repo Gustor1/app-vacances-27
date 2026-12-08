@@ -16,11 +16,11 @@ class MemoryStorage {
   setItem(key, value) { if (this.failOn === key) throw new Error('Quota exceeded'); this.values.set(key, String(value)); }
 }
 function legacy() {
-  const state={version:1,cities:structuredClone(initialCities),favorites:[bonusItems[0].id,'sz-1-arrival'],done:['sz-1-arrival'],bookings:[bonusItems[0].id],notes:{general:'Passeport 中文',shenzhen:'Mon hôtel'},departureDate:'2027-05-01',budgetCny:5000,cnyPerEuro:7.8};
-  state.customBonus=[{id:'my-bonus',cityId:'shenzhen',title:'Restaurant préféré',category:'food',description:'Personnel'}];
-  state.expenses=[{id:'my-expense',cityId:'shenzhen',label:'Taxi',currency:'CNY',amount:70,category:'transport'}];
-  state.stays=[{cityId:'shenzhen',name:'Hôtel',chineseName:'酒店',address:'Adresse exacte',checkIn:'2027-05-01',checkOut:'2027-05-03',notes:'Référence 123'}];
-  state.transfers=[{id:'my-transfer',fromCityId:'shenzhen',toCityId:'guangzhou',label:'Train',mode:'train',departure:'2027-05-03T08:00',arrival:'2027-05-03T10:00',fromStation:'深圳北',toStation:'广州南',reference:'ABC',notes:'Billet personnel',booked:true}];
+  const state={version:1,cities:structuredClone(initialCities),favorites:[bonusItems[0].id,'bj-1-arrival'],done:['bj-1-arrival'],bookings:[bonusItems[0].id],notes:{general:'Passeport 中文',beijing:'Mon hôtel'},departureDate:'2027-05-01',budgetCny:5000,cnyPerEuro:7.8};
+  state.customBonus=[{id:'my-bonus',cityId:'beijing',title:'Restaurant préféré',category:'food',description:'Personnel'}];
+  state.expenses=[{id:'my-expense',cityId:'beijing',label:'Taxi',currency:'CNY',amount:70,category:'transport'}];
+  state.stays=[{cityId:'beijing',name:'Hôtel',chineseName:'酒店',address:'Adresse exacte',checkIn:'2027-05-01',checkOut:'2027-05-03',notes:'Référence 123'}];
+  state.transfers=[{id:'my-transfer',fromCityId:'beijing',toCityId:'xian',label:'Train',mode:'train',departure:'2027-05-03T08:00',arrival:'2027-05-03T10:00',fromStation:'北京西',toStation:'西安北',reference:'ABC',notes:'Billet personnel',booked:true}];
   state.packing=[{id:'my-item',label:'Passeport',packed:true}];
   state.documents=[{id:'my-document',title:'Planning.md',content:'# Mon planning\n京都 · arrivée'}];
   return state;
@@ -64,7 +64,7 @@ test('Chine, Japon et France sont indépendants ; un carnet vide ne reçoit aucu
 });
 
 test('duplication remappe toutes les relations sans perdre dates, coches ou montants',()=>{
-  const original=chinaTrip(legacy());original.notes[bonusItems[0].id]='Note de bonus';original.resume={cityId:'shenzhen',dayId:original.cities[0].days[0].id,view:'planning'};
+  const original=chinaTrip(legacy());original.notes[bonusItems[0].id]='Note de bonus';original.resume={cityId:'beijing',dayId:original.cities[0].days[0].id,view:'planning'};
   const copy=duplicateTrip(original);
   assert.notEqual(copy.journey.id,original.journey.id);assert.notEqual(copy.cities[0].id,original.cities[0].id);assert.equal(copy.catalogBase,undefined);assert.equal(copy.journey.followsCatalog,false);
   assert.equal(copy.stays[0].cityId,copy.cities[0].id);assert.equal(copy.expenses[0].cityId,copy.cities[0].id);assert.equal(copy.transfers[0].fromCityId,copy.cities[0].id);
@@ -72,7 +72,7 @@ test('duplication remappe toutes les relations sans perdre dates, coches ou mont
   assert.equal(copy.packing[0].packed,true);assert.equal(copy.expenses[0].amount,70);assert.equal(copy.transfers[0].booked,true);assert.equal(copy.departureDate,original.departureDate);assert.equal(validateState(copy),true);
   assert.notEqual(copy.documents[0].id,original.documents[0].id);assert.equal(copy.documents[0].content,original.documents[0].content);
   copy.notes.general='Copie';copy.cities[0].days[0].steps[0].title='Copie';copy.packing[0].packed=false;
-  assert.equal(original.notes.general,'Passeport 中文');assert.equal(original.packing[0].packed,true);assert.equal(original.cities[0].days[0].steps[0].title,'Arrivée à Shenzhen');
+  assert.equal(original.notes.general,'Passeport 中文');assert.equal(original.packing[0].packed,true);assert.equal(original.cities[0].days[0].steps[0].title,'Arrivée à Pékin');
 });
 
 test('imports anciens, nouveaux et collection : copies supplémentaires ; format inconnu rejeté',()=>{
@@ -97,4 +97,11 @@ test('devises : aucune conversion implicite, conversion explicite et overflow si
   const partial=journeyExpenseSummary(expenses,'EUR');assert.equal(partial.total,undefined);assert.equal(partial.partial,50);assert.deepEqual(partial.missing,['JPY']);
   assert.equal(journeyExpenseSummary(expenses,'EUR',{JPY:.006}).total,56);
   assert.equal(journeyExpenseSummary([{amount:Number.MAX_VALUE,currency:'JPY'}],'EUR',{JPY:2}).total,undefined);
+});
+
+test('lot ship 06: a single-zone country proposes its time zone, a multi-zone one proposes nothing', async () => {
+  const { countryTimezone } = await import('../src/form-validation.ts');
+  assert.equal(countryTimezone('JP'),'Asia/Tokyo');
+  assert.equal(countryTimezone('FR'),'Europe/Paris');
+  for (const code of ['US','CN','PT','ZZ']) assert.equal(countryTimezone(code),'');
 });

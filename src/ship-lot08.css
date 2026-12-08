@@ -1,0 +1,110 @@
+/* Lot ship 08 — remove the « AI look ». Loaded after ship-lot07.css; the `html:root:root body`
+   prefix outranks the earlier `html:root:root` layers without !important.
+   The root font size is 15px (apple-design.css), so 1rem = 15px. */
+
+/* One type scale (6 sizes + the display title) and 4 radii. */
+:root{
+  --size-xs:.8rem;              /* 12px: meta, captions, tab labels */
+  --size-sm:calc(13rem / 15);   /* 13px: actions, secondary text */
+  --size-md:1rem;               /* 15px: body */
+  --size-lg:1.2rem;             /* 18px: card titles */
+  --size-xl:1.6rem;             /* 24px: section titles */
+  --size-2xl:2rem;              /* 30px: view titles */
+  --radius-xs:6px;              /* chips, tags, inner segments */
+  --radius-sm:10px;             /* buttons, fields, segmented groups */
+  --radius-md:16px;             /* small panels, menus, the mobile dock */
+  --radius-lg:22px;             /* cards, panels, dialogs */
+  /* Lot 7 tokens were written for a 14px root; corrected to the real 15px root. */
+  --text-min:var(--size-xs);
+  --text-action:var(--size-sm);
+}
+
+/* Glass: the chrome becomes a solid surface. Photos keep their own veils (memory box, story). */
+/* Headers keep their seamless material (same colour as the page, no edge), now opaque. */
+html:root:root[data-theme] body :is(.topbar,.journeys-topbar),html:root:root[data-theme][data-scrolled=true] body :is(.topbar,.journeys-topbar){background-color:var(--surface-alt);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+html:root:root[data-theme] body .mobile-bottom-nav,html:root:root[data-theme][data-scrolled=true] body .mobile-bottom-nav{background-color:var(--liquid-opaque);background-image:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html:root:root[data-theme] body .mobile-bottom-nav{box-shadow:0 0 0 1px var(--line),0 6px 18px -12px #10102040}
+html:root:root[data-theme] body .mobile-bottom-nav::before{content:none}
+html:root:root[data-theme] body .sidebar{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
+html:root:root[data-theme] body .journey-cover-tag{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border:0;box-shadow:none;border-radius:var(--radius-xs);font-size:var(--size-xs);padding:.3rem .55rem}
+html:root:root[data-theme] body .account-menu{backdrop-filter:none;-webkit-backdrop-filter:none}
+html:root:root[data-theme] body .toast{background:var(--surface)}
+/* The sliding selection keeps its movement but loses its gloss. */
+html:root:root[data-theme] body .glass-selection{--glass-radius:6;border-radius:var(--radius-xs);background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 2px #0000000d}
+html:root:root[data-theme] body .mobile-bottom-nav .glass-selection{--glass-radius:10;border-radius:var(--radius-sm);background:var(--selected-surface);border:0;box-shadow:none}
+html:root:root[data-theme] body .sidebar .glass-selection{--glass-radius:10;border-radius:var(--radius-sm)}
+
+/* Pills: buttons and fields get 10px corners, chips 6px. Icon-only buttons stay round. */
+html:root:root body :is(.btn,.daily-shortcut,.account-button,.overview-actions button,.overview-clear,.country-selected button){border-radius:var(--radius-sm)}
+html:root:root[data-theme] body :is(.search-box,.day-tabs button,.bonus-filters button,.practical-tabs button){border-radius:var(--radius-sm)}
+html:root:root[data-theme] body .day-tabs .add-day{border-radius:var(--radius-sm)}
+html:root:root body .journeys-tabs{border-radius:var(--radius-sm);padding:4px;background:var(--surface-alt)}
+html:root:root[data-theme] body .journeys-tabs button{border-radius:var(--radius-xs)}
+html:root:root body :is(.journey-status,.progress-chip,.hero-pill,.share-role,.count-badge,.budget-tag){border-radius:var(--radius-xs)}
+html:root:root[data-theme] body .toast{border-radius:var(--radius-md)}
+@media (max-width:760px){
+  html:root:root body .mobile-bottom-nav{border-radius:var(--radius-md);border-color:transparent}
+  html:root:root body .mobile-bottom-nav > button{border-radius:var(--radius-sm)}
+}
+html:root:root body .journey-card{border-radius:var(--radius-lg)}
+html:root:root body :is(.modal,.preferences-dialog){border-radius:var(--radius-lg)}
+html:root:root body .action-menu-panel{border-radius:var(--radius-md)}
+html:root:root body .action-menu-panel > button{border-radius:var(--radius-xs)}
+
+/* Weights: 400 for text, 500 for labels, 600 for headings and emphasis. The wordmark keeps its own. */
+html:root:root body :is(strong,b,summary,h3,h4,legend,.nav-caption,.nav-item span,.nav-item small,.route-stop span,.route-stop small,.trip-access-badge,.eyebrow,.account-button-label,.collection-summary strong,.panel-heading h3,.shared-trip-stats dd,.step-content h4,.section-label h2,.city-tab.active strong,.journey-switch strong,.currency-result,.overview-day-link,.share-trip-name,.mascot-picker strong){font-weight:600}
+html:root:root[data-theme] body :is(.nav-item.active,.route-stop.selected){font-weight:600}
+html:root:root body :is(.nav-item span,.nav-caption,.account-button-label,.route-stop span){font-weight:500}
+
+/* Eyebrows: sentence case, no tracking, the same size everywhere. */
+html:root:root body :is(.eyebrow,.page-intro .eyebrow,.day-heading .eyebrow){text-transform:none;letter-spacing:0;font-size:var(--size-sm);font-weight:500}
+
+/* Sizes snapped to the scale. */
+html:root:root body :is(.nav-item span,.text-btn,.btn,.daily-shortcut,.account-button-label,.bonus-filters button,.practical-tabs button,.journeys-tabs button,.overview-actions button,.overview-clear,.muted,.journeys-import .btn){font-size:var(--size-sm)}
+html:root:root body :is(.nav-item small,.route-stop span,.route-stop small,.breadcrumb span,.breadcrumb strong,.small,.muted.small){font-size:var(--size-xs)}
+html:root:root body .journeys-intro .muted{font-size:var(--size-md)}
+html:root:root body .journey-title h2{font-size:var(--size-xl)}
+html:root:root body :is(.panel-heading h3,.step-content h4){font-size:var(--size-lg)}
+
+/* Remember card: a plain surface instead of a tinted sticky note. */
+html:root:root[data-theme] body .remember-card{background:var(--surface);border:1px solid var(--line);box-shadow:none;transform:none}
+html:root:root[data-theme] body .remember-card::before,html:root:root[data-theme] body .remember-card::after{content:none}
+
+/* Generated cover: fills the frame like a photo. */
+html:root:root body .generated-cover{display:block;width:100%;height:100%}
+
+/* The day footer keeps only its navigation, aligned to the end. */
+html:root:root body .day-footer{justify-content:flex-end}
+
+/* Remaining off-scale radii: fields and controls 10px, inner panels 16px, frames 22px. */
+html:root:root body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea,.add-step,.segmented){border-radius:var(--radius-sm)}
+html:root:root body :is(.segmented button,.tag){border-radius:var(--radius-xs)}
+html:root:root body :is(.souvenirs,.day-analysis,.map-route-panel,.travel-story,.memory-box-lid){border-radius:var(--radius-md)}
+html:root:root body :is(.trip-map,.hero.custom-hero){border-radius:var(--radius-lg)}
+html:root:root body .journey-cover{border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+
+/* Remaining off-scale sizes. Display titles (home, cover) keep their fluid size. */
+html:root:root body :is(label.field,.field > span,.add-step,.overview-day p,.hero-copy p,.journey-switch strong,.city-tab strong){font-size:var(--size-sm)}
+html:root:root body :is(.offline-checklist strong,.tag,.home-sync-status strong){font-size:var(--size-xs)}
+html:root:root body :is(.section-header h2,.section-label h2,.world-heading h2){font-size:var(--size-2xl)}
+html:root:root body :is(.overview-city h2,.journey-title h2,.memory-box-lid strong){font-size:var(--size-xl)}
+html:root:root body :is(.panel h3,.remember-heading h3,.day-preparation-body h3,.offline-status-body h2,.travel-folder-empty strong){font-size:var(--size-lg)}
+html:root:root body .step-content h4{font-size:var(--size-md)}
+html:root:root body :is(.travel-section-heading h2,.memory-story h2){font-size:var(--size-2xl)}
+@media (max-width:760px){html:root:root body :is(.section-header h2,.section-label h2,.world-heading h2,.travel-section-heading h2,.memory-story h2){font-size:var(--size-xl)}}
+html:root:root[data-theme] body :is(.field,.practical-view .field,.add-step){font-size:var(--size-sm)}
+html:root:root[data-theme] body .add-step{border-radius:var(--radius-sm)}
+html:root:root[data-theme] body .remember-heading h3{font-size:var(--size-lg)}
+html:root:root[data-theme] body .step-content h4{font-size:var(--size-md)}
+html:root:root body .journey-card > .journey-cover{border-radius:var(--radius-lg) var(--radius-lg) 0 0}
+html:root:root body :is(.notebook-cover h2,.journeys-import h2){font-size:var(--size-xl)}
+html:root:root body .city-heading h2{font-size:var(--size-2xl)}
+@media (max-width:760px){html:root:root body .city-heading h2{font-size:var(--size-xl)}}
+html:root:root body :is(.nav-caption,.sidebar-route-title span){letter-spacing:0;text-transform:none}
+html:root:root[data-theme] body :is(.modal,.preferences-dialog){border-radius:var(--radius-lg)}
+@media (max-width:760px){html:root:root[data-theme] body .modal{border-radius:var(--radius-lg) var(--radius-lg) 0 0}}
+html:root:root[data-theme] body :is(.nav-item,.account-menu > button,.theme-options label,.language-options label,.palette-options label,.palette-collection > summary,.mascot-picker-options button){border-radius:var(--radius-sm)}
+html:root:root body :is(.step-card,.transfer-confirm,.share-preview,.day-preparation fieldset,.day-analysis,.day-alternative-comparison > div,.journeys-recovery-item,.legacy-warning){border-radius:var(--radius-md)}
+
+/* A long label wraps inside its button instead of pushing past the screen (200% zoom). */
+html:root:root body .btn{max-width:100%;min-width:0;white-space:normal;text-align:center}

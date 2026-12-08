@@ -59,12 +59,15 @@ function Companion({ actions }: { actions: Action[] }) {
     const area = availableArea(root.current);
     const width = area.right - area.left, height = area.bottom - area.top;
     const mobile = (window.visualViewport?.width || innerWidth) <= 760;
-    root.current.dataset.docked = String(mobile && docked.current);
-    const size = Math.min(mobile ? 64 : 96, width, height);
-    root.current.style.width = `${size}px`; root.current.style.height = `${size}px`;
-    const x = area.left + clamp(position.current.x) * Math.max(0, width - size);
+    // Lot ship 03: until moved by hand, the pet rests in the sticky header's reserved
+    // corner at every width (CSS pads the header), never over the content below.
     const header = document.querySelector('.topbar, .journeys-topbar')?.getBoundingClientRect();
-    const y = mobile && docked.current && header ? header.top + 12 : area.top + clamp(position.current.y) * Math.max(0, height - size);
+    const inHeader = docked.current && !!header && header.height > 0;
+    root.current.dataset.docked = String(inHeader);
+    const size = Math.min(mobile || inHeader ? 64 : 96, width, height);
+    root.current.style.width = `${size}px`; root.current.style.height = `${size}px`;
+    const x = inHeader && header ? bound(header.right - 12 - size, area.left, area.right - size) : area.left + clamp(position.current.x) * Math.max(0, width - size);
+    const y = inHeader && header ? header.top + 12 :area.top + clamp(position.current.y) * Math.max(0, height - size);
     root.current.style.left = `${x}px`; root.current.style.top = `${y}px`;
     if (menu.current) {
       // Apply constraints BEFORE measuring: wrapping and scrollbars affect height.

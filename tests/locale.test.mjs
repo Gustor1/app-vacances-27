@@ -65,3 +65,36 @@ test('la langue conserve les textes personnels et interpole les valeurs sans les
   assert.equal(translate('Carte de {city} ↗', 'en', { city: '<Shanghai>' }), 'Map of <Shanghai> ↗');
   assert.equal(translate('Carte de {city} ↗', 'fr', { city: 'Shanghai' }), 'Carte de Shanghai ↗');
 });
+
+// Lot ship 05: counts follow each language's plural rules, and the source keeps « activité » for what fills a day.
+import { translatePlural, upperFirst } from '../src/locale-utils.ts';
+import { citySubtitle, LEGACY_CITY_SUBTITLE } from '../src/lib.ts';
+test('pluriels : « 1 étape », « 1 journée », « 1 résultat » dans les quatre langues', () => {
+  const forms = [['{count} étape', '{count} étapes'], ['{count} journée', '{count} journées'], ['{count} résultat affiché', '{count} résultats affichés'], ['{count} activité', '{count} activités']];
+  const expected = {
+    fr: [['0 étape', '1 étape', '2 étapes'], ['0 journée', '1 journée', '2 journées'], ['0 résultat affiché', '1 résultat affiché', '2 résultats affichés'], ['0 activité', '1 activité', '2 activités']],
+    en: [['0 stops', '1 stop', '2 stops'], ['0 days', '1 day', '2 days'], ['0 results shown', '1 result shown', '2 results shown'], ['0 activities', '1 activity', '2 activities']],
+    es: [['0 etapas', '1 etapa', '2 etapas'], ['0 días', '1 día', '2 días'], ['0 resultados mostrados', '1 resultado mostrado', '2 resultados mostrados'], ['0 actividades', '1 actividad', '2 actividades']],
+    'zh-CN': [['0 站', '1 站', '2 站'], ['0 天', '1 天', '2 天'], ['显示 0 条结果', '显示 1 条结果', '显示 2 条结果'], ['0 项活动', '1 项活动', '2 项活动']],
+  };
+  for (const [language, rows] of Object.entries(expected))
+    rows.forEach((row, i) => row.forEach((text, count) => assert.equal(translatePlural(count, ...forms[i], language), text, `${language} ${count}`)));
+  // Other placeholders are kept, and an explicit count value wins over the plural selector.
+  assert.equal(translatePlural(3, '{done} / {count} activité vécue', '{done} / {count} activités vécues', 'en', { done: 1 }), '1 / 3 activities completed');
+  assert.equal(translatePlural(1, '{count} / {total} activité repérée · autres adresses dans le planning', '{count} / {total} activités repérées · autres adresses dans le planning', 'fr', { count: 0, total: 1 }), '0 / 1 activité repérée · autres adresses dans le planning');
+});
+test('chaque forme plurielle a ses trois traductions', () => {
+  const pairs = [['{count} étape', '{count} étapes'], ['{count} résultat affiché', '{count} résultats affichés'], ['{count} journée préparée', '{count} journées préparées'], ['{done} / {count} activité vécue', '{done} / {count} activités vécues'], ['{count} activité', '{count} activités'], ['carnet', 'carnets'], ['{count} carnet ajouté.', '{count} carnets ajoutés.'], ['{count} ville', '{count} villes'], ['{count} datée', '{count} datées'], ['{done} / {count} activité faite', '{done} / {count} activités faites'], ['{count} visite', '{count} visites'], ['{count} photo', '{count} photos']];
+  for (const language of ['en', 'zh-CN', 'es']) for (const pair of pairs) for (const source of pair) if (!(language === 'en' && source.includes('photo'))) assert.notEqual(translate(source, language), source, `${language}: ${source}`);
+});
+test('dates : seule la première lettre prend une majuscule', () => {
+  assert.equal(upperFirst('vendredi 2 avril 2027', 'fr-FR'), 'Vendredi 2 avril 2027');
+  assert.equal(upperFirst('viernes, 2 de abril de 2027', 'es-ES'), 'Viernes, 2 de abril de 2027');
+  assert.equal(upperFirst('2027年4月2日星期五', 'zh-CN'), '2027年4月2日星期五');
+  assert.equal(upperFirst('', 'fr-FR'), '');
+});
+test('l’ancien sous-titre par défaut, enregistré en français, se lit comme vide', () => {
+  assert.equal(citySubtitle({ subtitle: LEGACY_CITY_SUBTITLE }), '');
+  assert.equal(citySubtitle({ subtitle: 'Jardins et ruelles' }), 'Jardins et ruelles');
+  assert.equal(citySubtitle({ subtitle: '' }), '');
+});

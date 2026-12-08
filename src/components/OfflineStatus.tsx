@@ -4,7 +4,7 @@ import { CheckCircle2, RefreshCw, WifiOff } from 'lucide-react';
 import { useCloud } from '../cloud/CloudProvider';
 import { archive, parseTrip, tripKey } from '../journeys';
 import { checkOfflineAssets, contentDigest, offlineReceiptKey, readOfflineReceipt, type OfflineAssets, type OfflineReceipt } from '../offline';
-import { localeFor } from '../locale-utils';
+import { localeFor } from '../locale-core';
 import type { StoredState } from '../types';
 import './OfflineStatus.css';
 import InstallHelp from './InstallHelp';
@@ -66,16 +66,16 @@ export default function OfflineStatus({ state, saving, storageError }: { state: 
     <div className="offline-status-body">
       <h2 id="offline-heading">{t(ready ? 'Ton carnet est prêt pour le hors-ligne' : status === 'checking' ? 'Vérification du carnet hors ligne…' : status === 'dev' ? 'Préparer le carnet pour le départ' : 'Le carnet hors ligne n’est pas encore prêt')}</h2>
       {ready && <Mascot state="ready"/>}
-      <p className="muted">{t(cloud.online ? 'Internet disponible. Cela ne confirme ni un envoi ni une sauvegarde externe.' : 'Internet indisponible. Les changements peuvent rester enregistrés ici en attendant l’envoi.')}</p>
+      <p className="muted">{t(cloud.storage.accountId ? cloud.online ? 'Internet disponible. Cela ne confirme ni un envoi ni une sauvegarde externe.' : 'Internet indisponible. Les changements peuvent rester enregistrés ici en attendant l’envoi.' : cloud.online ? 'Internet disponible. Sans compte, tes carnets restent sur cet appareil.' : 'Internet indisponible. Sans compte, rien n’est envoyé : tes changements restent sur cet appareil.')}</p>
       <ul className="offline-checklist">
         <li><span>{t('Planning, adresses, réservations et notes')}</span><strong>{available(current && !!result?.saved)}</strong></li>
         <li><span>{t('Documents joints : {count}', { count: state.documents?.length || 0 })}</span><strong>{available(current && !!result?.saved)}</strong></li>
-        <li><span>{t('Application, polices et vues différées')}</span><strong>{available(!!result?.assets.ready)}</strong></li>
-        <li><span>{t('Contours locaux du monde')}</span><strong>{available(!!result?.assets.mapReady)}</strong></li>
+        <li><span>{t('L’application elle-même')}</span><strong>{available(!!result?.assets.ready)}</strong></li>
+        <li><span>{t('La carte du monde, sans les rues')}</span><strong>{available(!!result?.assets.mapReady)}</strong></li>
         <li><span>{t('Cartes de rues, liens et couvertures externes')}</span><strong>{t('Internet requis')}</strong></li>
       </ul>
       <p className="muted small">{receipt ? <>{t('Dernier contrôle :')} <time dateTime={receipt.checkedAt}>{checkedDate}</time></> : t('Aucun contrôle enregistré pour ce carnet.')}{result && !current && <> · {t('Carnet modifié : vérifie de nouveau avant le départ.')}</>}</p>
-      <p className="muted small">{t(status === 'dev' ? 'Le cache hors ligne se prépare dans la version publiée ou la version de production. Garde aussi une sauvegarde JSON.' : 'Ce contrôle relit cette copie et les ressources de la version ouverte. Il ne constitue pas une sauvegarde sur un autre appareil.')}</p>
+      <p className="muted small">{t(status === 'dev' ? 'Le hors-ligne ne fonctionne que dans l’appli publiée. Garde aussi une sauvegarde.' : 'Ce contrôle vérifie ce qui est enregistré sur cet appareil. Ce n’est pas une sauvegarde.')}</p>
       <InstallHelp/>
       <StoragePersistence/>
       <details className="offline-recovery"><summary>{t('Retrouver mes données')}</summary><ol>

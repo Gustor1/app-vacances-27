@@ -39,6 +39,10 @@ export function isValidDateTime(value: unknown): value is string {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) || !isValidDate(value.slice(0, 10))) return false;
   return Number(value.slice(11, 13)) < 24 && Number(value.slice(14, 16)) < 60;
 }
+/** Older versions saved this French placeholder as the city's own text when the field was left
+ * empty, so it stayed French in every language. It is read as empty; the screen shows a translated hint. */
+export const LEGACY_CITY_SUBTITLE = 'Une nouvelle étape à imaginer';
+export function citySubtitle(city: Pick<City, 'subtitle'>): string { return city.subtitle === LEGACY_CITY_SUBTITLE ? '' : city.subtitle; }
 export function normalizeSearch(value: string) { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr').replace(/[’']/g, "'"); }
 export const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 export function validCurrency(value: unknown): value is string {

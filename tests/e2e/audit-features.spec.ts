@@ -15,15 +15,15 @@ test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
 test('deux onglets conservent des notes distinctes et une visite après rechargement', async ({ page, context }) => {
   const second = await context.newPage(); await second.goto('/');
-  await page.getByLabel('Ma note pour Shenzhen', { exact: true }).fill('Note dans le premier onglet');
-  await second.locator('main').getByRole('button', { name: /Guangzhou/ }).click();
-  await second.getByLabel('Ma note pour Guangzhou', { exact: true }).fill('Note dans le second onglet');
-  await page.getByRole('button', { name: 'Marquer comme visité : Arrivée à Shenzhen', exact: true }).click();
+  await page.getByLabel('Ma note pour Pékin', { exact: true }).fill('Note dans le premier onglet');
+  await second.locator('main').getByRole('button', { name: /Xi’an/ }).click();
+  await second.getByLabel('Ma note pour Xi’an', { exact: true }).fill('Note dans le second onglet');
+  await page.getByRole('button', { name: 'Marquer comme visité : Arrivée à Pékin', exact: true }).click();
   await page.reload();
-  await expect(page.getByLabel('Ma note pour Shenzhen', { exact: true })).toHaveValue('Note dans le premier onglet');
-  await expect(page.getByRole('button', { name: 'Marquer à faire : Arrivée à Shenzhen', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('.city-tabs').getByRole('button', { name: /Guangzhou/ }).click();
-  await expect(page.getByLabel('Ma note pour Guangzhou', { exact: true })).toHaveValue('Note dans le second onglet');
+  await expect(page.getByLabel('Ma note pour Pékin', { exact: true })).toHaveValue('Note dans le premier onglet');
+  await expect(page.getByRole('button', { name: 'Marquer à faire : Arrivée à Pékin', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.city-tabs').getByRole('button', { name: /Xi’an/ }).click();
+  await expect(page.getByLabel('Ma note pour Xi’an', { exact: true })).toHaveValue('Note dans le second onglet');
   await second.close();
 });
 
@@ -39,14 +39,14 @@ test('sauvegarde corrompue télécharge exactement les octets originaux', async 
 test('nouvelle ville sans coordonnées n’invente aucun repère', async ({ page }) => {
   await page.locator('main').getByRole('button', { name: 'Ajouter une ville', exact: true }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Ville, région ou lieu de séjour', { exact: true }).fill('Hangzhou');
+  await dialog.getByLabel('Ville, région ou lieu de séjour', { exact: true }).fill('Qingdao');
   await dialog.getByRole('button', { name: 'Enregistrer la ville', exact: true }).click();
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(0);
   await nav(page, 'La carte du voyage');
   await page.getByRole('button', { name: 'Tout le voyage', exact: true }).click();
-  await expect(page.locator('.leaflet-marker-icon[title*="Hangzhou"]')).toHaveCount(0);
+  await expect(page.locator('.leaflet-marker-icon[title*="Qingdao"]')).toHaveCount(0);
   await page.reload();
-  await page.getByRole('button', { name: 'Hangzhou', exact: true }).click();
+  await page.getByRole('button', { name: 'Qingdao', exact: true }).click();
   await expect(page.locator('.leaflet-marker-icon')).toHaveCount(0);
 });
 
@@ -74,18 +74,18 @@ test('budget garde les devises séparées puis convertit au taux manuel', async 
 
 test('hébergement conserve nom chinois et adresse précise dans Amap', async ({ page }) => {
   await nav(page, 'Mes outils sur place');
-  const card = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Shenzhen 深圳', exact: true }) });
+  const card = page.locator('article').filter({ has: page.getByRole('heading', { name: 'Pékin 北京', exact: true }) });
   await card.getByRole('button', { name: 'Ajouter un hébergement', exact: true }).click();
   await card.getByLabel('Nom de l’hébergement', { exact: true }).fill('Mon hôtel');
-  await card.getByLabel('Nom local (facultatif)', { exact: true }).fill('深圳酒店');
-  await card.getByLabel('Adresse', { exact: true }).fill('福田区 101号');
+  await card.getByLabel('Nom local (facultatif)', { exact: true }).fill('北京酒店');
+  await card.getByLabel('Adresse', { exact: true }).fill('东城区 101号');
   await card.getByRole('button', { name: 'Enregistrer', exact: true }).click();
   await page.reload(); await nav(page, 'Mes outils sur place');
   await page.evaluate(() => { localStorage.setItem('detours-map-preferences-v1', JSON.stringify({provider:'amap'})); });
   await page.reload(); await nav(page, 'Mes outils sur place');
   const href = await card.getByRole('link', { name: /Amap/ }).getAttribute('href');
   const keyword = new URL(href!).searchParams.get('keyword');
-  expect(keyword).toContain('深圳酒店'); expect(keyword).toContain('福田区 101号');
+  expect(keyword).toContain('北京酒店'); expect(keyword).toContain('东城区 101号');
 });
 
 test('trajet garde référence billet et heures chinoises après rechargement', async ({ page }) => {
@@ -133,7 +133,7 @@ test('vue d’ensemble exporte seulement les journées explicitement datées', a
   await page.getByLabel('Date de Arrivée', { exact: true }).fill('2027-05-02');
   const ics = await downloadedText(page, () => page.getByRole('button', { name: 'Exporter le calendrier (1)', exact: true }).click());
   expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1); expect(ics).toContain('DTSTART;VALUE=DATE:20270502'); expect(ics).toContain('DTEND;VALUE=DATE:20270503');
-  expect(ics).not.toContain('Musée et panorama');
+  expect(ics).not.toContain('Cité interdite et Jingshan');
   await page.reload(); await nav(page, 'Vue d’ensemble');
   await expect(page.getByLabel('Date de Arrivée', { exact: true })).toHaveValue('2027-05-02');
 });
@@ -173,11 +173,11 @@ test('mobile Escape ferme le menu et les favoris ne volent pas le focus du dialo
 
 
 test('une nouvelle activité peut être ajoutée directement dans une autre journée', async ({ page }) => {
-  await page.getByRole('button', { name: 'Ajouter une étape à cette journée', exact: true }).click();
+  await page.getByRole('button', { name: 'Ajouter une activité à cette journée', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Lieu ou activité', { exact: true }).fill('Activité du deuxième jour');
-  await dialog.getByRole('combobox', { name: /Journée de cette étape/ }).selectOption({ index: 1 });
-  await dialog.getByRole('button', { name: 'Enregistrer l’étape', exact: true }).click();
+  await dialog.getByRole('combobox', { name: /Journée de cette activité/ }).selectOption({ index: 1 });
+  await dialog.getByRole('button', { name: 'Enregistrer l’activité', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Activité du deuxième jour', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Jour 1', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Activité du deuxième jour', exact: true })).toHaveCount(0);

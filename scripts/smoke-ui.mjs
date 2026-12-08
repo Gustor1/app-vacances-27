@@ -11,7 +11,9 @@ import { translate } from '../src/locale-utils.ts';
 const server = await productionTestServer(); server.update();
 const browser = await chromium.launch(chromiumTestOptions()).catch(async error => { await server.close(); throw error; });
 const shots = 'docs/sync/screenshots'; await mkdir(shots, { recursive: true });
-const config = await readFile('.env.local', 'utf8').catch(() => '');
+// The build takes VITE_SUPABASE_URL from the environment first (verify:local passes a test project),
+// so the simulated project must come from there too, not from a developer's real .env.local.
+const config = process.env.VITE_SUPABASE_URL ? `VITE_SUPABASE_URL=${process.env.VITE_SUPABASE_URL}\n` : await readFile('.env.local', 'utf8').catch(() => '');
 const project = config.match(/^VITE_SUPABASE_URL=https:\/\/([a-z]+)\.supabase\.co/m)?.[1];
 const trip = chinaTrip(undefined, 'ui-china'); trip.journey.title = 'Chine 2027 — Nouveau départ avec les amis';
 const deleted = ['Japon — Kyoto avec les amis', 'France — Un grand détour'].map((title, i) => blankTrip({ title, id: 'ui-deleted-' + i }));
@@ -46,7 +48,8 @@ try {
   for (let i = 0; i < 2; i++) {
     if (i) await page.reload(); else await page.goto(server.url);
     const tab = page.getByRole('tab', { name: 'Mes voyages', exact: true }); await tab.waitFor();
-    assert.ok(await tab.evaluate(el => parseFloat(getComputedStyle(el).borderRadius) >= 20), 'tabs must be styled on first arrival and reload');
+    // Lot ship 08: tabs take the small radius token (6px) instead of a pill; an unstyled button would have none.
+    assert.ok(await tab.evaluate(el => { const radius = parseFloat(getComputedStyle(el).borderRadius); return radius > 0 && radius === parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--radius-xs')); }), 'tabs must be styled on first arrival and reload');
     assert.equal(worldRequests.length, 0, 'world JS must remain lazy');
   }
   await noOverflow(page);
@@ -77,7 +80,9 @@ try {
   await page.getByRole('button', { name: 'Ouvrir le menu', exact: true }).click();
   assert.equal(await page.locator('.journey-switch strong').evaluate(el => el.scrollWidth <= el.clientWidth + 1), true, 'full journal title must fit sidebar');
   await page.getByRole('button', { name: 'Mes voyages', exact: true }).click();
-  await page.locator('.journey-card').getByRole('button', { name: 'Supprimer', exact: true }).click();
+  // Lot ship 07: a card's actions sit behind its own « ⋯ » menu.
+  await page.locator('.journey-card .journey-card-menu .action-menu-trigger').first().click();
+  await page.locator('.journey-card .journey-card-menu .action-menu-panel').first().getByRole('button', { name: 'Supprimer', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Annuler', exact: true }).waitFor();
   await page.waitForFunction(() => document.querySelector('[role=dialog]')?.contains(document.activeElement));
   assert.ok(await page.locator('.modal-content .form-actions').evaluate(el => parseFloat(getComputedStyle(el).gap) >= 8));

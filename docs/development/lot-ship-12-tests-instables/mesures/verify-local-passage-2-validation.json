@@ -1,0 +1,270 @@
+{
+  "date": "2026-12-09",
+  "generatedAt": "2026-12-08T17:58:44.826Z",
+  "timezone": "Asia/Shanghai",
+  "baseRevision": "708cf729e71b715548742b1b6fcb33a7ea1b3bf8",
+  "sourceFingerprint": "0b066793561ada2f01550d5eb82360284aae44566f774442d6cde572a3cdc84e",
+  "fingerprintScope": "Git-visible code, configs, tests and assets; docs/ and Markdown excluded; ignored files excluded",
+  "sourceUnchanged": true,
+  "buildId": "8e92682b50b79088365707cc4f760335c2ebab8b4a7c08b265e2925b60ed2392",
+  "environment": {
+    "platform": "win32",
+    "node": "v24.19.0",
+    "browser": "Playwright Chromium / installed Chrome",
+    "backend": "simulated, isolated profiles"
+  },
+  "exitCode": 0,
+  "checks": [
+    {
+      "name": "types produit",
+      "startedAt": "2026-12-08T17:48:46.185Z",
+      "finishedAt": "2026-12-08T17:48:50.812Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "types tests/configurations",
+      "startedAt": "2026-12-08T17:48:50.812Z",
+      "finishedAt": "2026-12-08T17:48:52.455Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "lint",
+      "startedAt": "2026-12-08T17:48:52.455Z",
+      "finishedAt": "2026-12-08T17:48:56.296Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "tests unitaires",
+      "startedAt": "2026-12-08T17:48:56.296Z",
+      "finishedAt": "2026-12-08T17:48:57.684Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "build Vite",
+      "startedAt": "2026-12-08T17:48:57.684Z",
+      "finishedAt": "2026-12-08T17:49:01.686Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "service worker et manifeste",
+      "startedAt": "2026-12-08T17:49:01.686Z",
+      "finishedAt": "2026-12-08T17:49:01.834Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "intégrité du build",
+      "startedAt": "2026-12-08T17:49:01.834Z",
+      "finishedAt": "2026-12-08T17:49:01.939Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "compatibilité SQL L6",
+      "startedAt": "2026-12-08T17:49:01.939Z",
+      "finishedAt": "2026-12-08T17:49:03.052Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "tests navigateur retenus",
+      "startedAt": "2026-12-08T17:49:03.052Z",
+      "finishedAt": "2026-12-08T17:52:19.656Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "palettes, logo et préférences",
+      "startedAt": "2026-12-08T17:52:19.656Z",
+      "finishedAt": "2026-12-08T17:53:54.168Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "analyse planning simulée dans le navigateur",
+      "startedAt": "2026-12-08T17:53:54.168Z",
+      "finishedAt": "2026-12-08T17:54:04.735Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "états L4/L5/L6 et préférences dans le navigateur",
+      "startedAt": "2026-12-08T17:54:04.735Z",
+      "finishedAt": "2026-12-08T17:55:04.790Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "smoke-production",
+      "startedAt": "2026-12-08T17:55:04.790Z",
+      "finishedAt": "2026-12-08T17:55:22.449Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "smoke-backup",
+      "startedAt": "2026-12-08T17:55:22.449Z",
+      "finishedAt": "2026-12-08T17:55:24.424Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "smoke-ui",
+      "startedAt": "2026-12-08T17:55:24.424Z",
+      "finishedAt": "2026-12-08T17:55:34.740Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "smoke-common-sharing",
+      "startedAt": "2026-12-08T17:55:34.740Z",
+      "finishedAt": "2026-12-08T17:55:43.538Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "smoke-l4-offline",
+      "startedAt": "2026-12-08T17:55:43.538Z",
+      "finishedAt": "2026-12-08T17:55:48.525Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "smoke-l4-persistence",
+      "startedAt": "2026-12-08T17:55:48.525Z",
+      "finishedAt": "2026-12-08T17:55:51.666Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "smoke-l5-now",
+      "startedAt": "2026-12-08T17:55:51.666Z",
+      "finishedAt": "2026-12-08T17:55:54.055Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "smoke-l6-preparation",
+      "startedAt": "2026-12-08T17:55:54.055Z",
+      "finishedAt": "2026-12-08T17:55:56.363Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "smoke-l8-release",
+      "startedAt": "2026-12-08T17:55:56.363Z",
+      "finishedAt": "2026-12-08T17:56:00.664Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "kit et JSON structurés compilés hors ligne",
+      "startedAt": "2026-12-08T17:56:00.664Z",
+      "finishedAt": "2026-12-08T17:56:06.352Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "PDF et DOCX compilés hors ligne",
+      "startedAt": "2026-12-08T17:56:06.352Z",
+      "finishedAt": "2026-12-08T17:56:13.409Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "compagnon compilé hors ligne",
+      "startedAt": "2026-12-08T17:56:13.409Z",
+      "finishedAt": "2026-12-08T17:56:16.257Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "souvenirs navigateur",
+      "startedAt": "2026-12-08T17:56:16.257Z",
+      "finishedAt": "2026-12-08T17:56:38.328Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "souvenirs compilés hors ligne",
+      "startedAt": "2026-12-08T17:56:38.328Z",
+      "finishedAt": "2026-12-08T17:56:44.528Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "assistant navigateur",
+      "startedAt": "2026-12-08T17:56:44.528Z",
+      "finishedAt": "2026-12-08T17:57:20.364Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "assistant compilé hors ligne",
+      "startedAt": "2026-12-08T17:57:20.364Z",
+      "finishedAt": "2026-12-08T17:57:23.534Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "mascotte navigateur",
+      "startedAt": "2026-12-08T17:57:23.534Z",
+      "finishedAt": "2026-12-08T17:57:52.850Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "mascotte compilée hors ligne",
+      "startedAt": "2026-12-08T17:57:52.850Z",
+      "finishedAt": "2026-12-08T17:58:02.464Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "lieux compilés hors ligne",
+      "startedAt": "2026-12-08T17:58:02.464Z",
+      "finishedAt": "2026-12-08T17:58:05.382Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "PWA mobile compilée",
+      "startedAt": "2026-12-08T17:58:05.382Z",
+      "finishedAt": "2026-12-08T17:58:14.945Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "mise à jour Chrome et WebKit",
+      "startedAt": "2026-12-08T17:58:14.945Z",
+      "finishedAt": "2026-12-08T17:58:29.065Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "titre installation Chrome avec ancien manifeste en cache",
+      "startedAt": "2026-12-08T17:58:29.065Z",
+      "finishedAt": "2026-12-08T17:58:35.082Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "planning compilé, carte, hors ligne et restauration",
+      "startedAt": "2026-12-08T17:58:35.082Z",
+      "finishedAt": "2026-12-08T17:58:44.558Z",
+      "exitCode": 0,
+      "status": "passed"
+    }
+  ],
+  "notRun": [],
+  "limits": [
+    "No remote service, Google OAuth, physical device or full browser suite verification",
+    "Browser external DNS blocked; loopback and intercepted mocks available; network test commands not invoked"
+  ],
+  "output": "C:\\Users\\eliot\\AppData\\Local\\Temp\\detours-verify-PpCYWk"
+}

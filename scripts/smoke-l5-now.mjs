@@ -20,7 +20,7 @@ try{
  await page.getByLabel('Application de cartes préférée',{exact:true}).selectOption('amap');
  await page.getByRole('dialog').getByRole('button',{name:'Fermer',exact:true}).click();
  await expect(page.getByRole('dialog')).toHaveCount(0);
- await page.locator('.now-shortcut').click();
+ await page.locator('.page-intro .action-menu-trigger').click();await page.locator('.now-shortcut').click();
  await page.locator('.now-view .map-route-toggle').click();
  await expect(page.locator('.now-view .map-actions').getByRole('link',{name:'Y aller · Amap ↗',exact:true})).toHaveAttribute('href',/^https:\/\/uri.amap.com/);
  await expect(page.locator('.now-view')).toContainText('Le Bund — exemple de lieu public');

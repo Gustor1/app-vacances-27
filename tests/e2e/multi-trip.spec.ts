@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { cardMenu } from './menus';
 import { archive, blankTrip, chinaTrip } from '../../src/journeys';
 
 const errors: string[] = [];
@@ -42,10 +43,10 @@ test('installation vierge, voyages vides et première étape sans journée sur m
 test('Chine, Japon et France restent isolés après notes, recherche, export et rechargement',async({page})=>{
   await page.getByRole('button',{name:'Ajouter l’exemple Chine',exact:true}).click();await notes(page,'Note Chine');const chinaId=(await activeState(page)).journey.id;
   await home(page);await create(page,'日本 · Japon','JPY','Asia/Tokyo');await notes(page,'京都 · À moi');const japanId=(await activeState(page)).journey.id;
-  await page.getByLabel('Rechercher dans le carnet',{exact:true}).fill('Shenzhen');await expect(page.getByRole('heading',{name:'Aucun détour de ce nom',exact:true})).toBeVisible();
+  await page.getByLabel('Rechercher dans le carnet',{exact:true}).fill('Pékin');await expect(page.getByRole('heading',{name:'Aucun détour de ce nom',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Fermer',exact:true}).click();
   const download=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter ma sauvegarde',exact:true}).click();const downloaded=await download;
-  const fs=await import('node:fs/promises');const raw=await fs.readFile((await downloaded.path())!,'utf8');expect(raw).not.toContain('Shenzhen');expect(raw).not.toContain('CNY');
+  const fs=await import('node:fs/promises');const raw=await fs.readFile((await downloaded.path())!,'utf8');expect(raw).not.toContain('Pékin');expect(raw).not.toContain('CNY');
   const japan=await activeState(page);expect(japan.phrases).toEqual([]);expect(japan.bonusCatalog).toEqual([]);expect(japan.expenses).toBeUndefined();
   await home(page);await create(page,'France');await notes(page,'Note France');await home(page);
   await page.getByRole('button',{name:'Ouvrir 日本 · Japon',exact:true}).click();await page.reload();await expect(page.getByRole('textbox',{name:'Notes personnelles',exact:true})).toHaveValue('京都 · À moi');
@@ -56,8 +57,8 @@ test('Chine, Japon et France restent isolés après notes, recherche, export et 
 test('duplication puis notes, activité, favoris et valise de la copie préservent l’original',async({page})=>{
   const original=chinaTrip();original.notes.general='Original';original.packing=[{id:'item',label:'Passeport',packed:true}];
   await page.getByLabel('Choisir une sauvegarde JSON').setInputFiles({name:'china.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(archive(original)))});
-  const imported=await activeState(page);await home(page);await page.getByRole('button',{name:'Dupliquer',exact:true}).click();await expect(page.locator('.journey-card')).toHaveCount(2);
-  await page.getByRole('button',{name:'Ouvrir Chine 2027 — copie',exact:true}).click();await notes(page,'Copie');
+  const imported=await activeState(page);await home(page);await (await cardMenu(page)).getByRole('button',{name:'Dupliquer',exact:true}).click();await expect(page.locator('.journey-card')).toHaveCount(2);
+  await page.getByRole('button',{name:'Ouvrir Exemple · Chine — copie',exact:true}).click();await notes(page,'Copie');
   await nav(page,'Mon planning');const firstStep=page.locator('.step-card').first();await firstStep.getByRole('button',{name:/Marquer comme visité/}).click();
   await nav(page,'Mes envies & bonus');await page.locator('.bonus-card').first().getByRole('button',{name:/Ajouter aux favoris/}).click();
   await nav(page,'Mes outils sur place');await page.getByRole('tab',{name:'Dans ma valise',exact:true}).click();await page.getByRole('checkbox',{name:'Passeport',exact:true}).uncheck();
@@ -100,8 +101,8 @@ test('échec de sauvegarde exportable puis reprise sans perdre la modification p
 test('deux onglets sur le même carnet, brouillon ouvert et changement distant conservé',async({page,context})=>{
   await page.getByRole('button',{name:'Ajouter l’exemple Chine',exact:true}).click();
   await page.getByRole('button',{name:'Modifier le titre de la journée',exact:true}).click();await page.getByRole('dialog').getByLabel('Le thème de cette journée',{exact:true}).fill('Mon titre en cours');
-  const second=await context.newPage();await second.goto('/');await second.getByRole('button',{name:'Ouvrir Chine 2027',exact:true}).click();
-  await second.getByRole('button',{name:'Modifier Arrivée à Shenzhen',exact:true}).click();await second.getByRole('dialog').getByLabel('Lieu ou activité',{exact:true}).fill('Arrivée modifiée ailleurs');await second.getByRole('dialog').getByRole('button',{name:'Enregistrer l’étape',exact:true}).click();
+  const second=await context.newPage();await second.goto('/');await second.getByRole('button',{name:'Ouvrir Exemple · Chine',exact:true}).click();
+  await second.getByRole('button',{name:'Modifier Arrivée à Pékin',exact:true}).click();await second.getByRole('dialog').getByLabel('Lieu ou activité',{exact:true}).fill('Arrivée modifiée ailleurs');await second.getByRole('dialog').getByRole('button',{name:'Enregistrer l’activité',exact:true}).click();
   await expect.poll(async()=>(await activeState(second)).cities[0].days[0].steps[0].title).toBe('Arrivée modifiée ailleurs');
   await page.getByRole('dialog').getByRole('button',{name:'Enregistrer la journée',exact:true}).click();await page.reload();
   await expect(page.getByRole('heading',{name:'Mon titre en cours',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'Arrivée modifiée ailleurs',exact:true})).toBeVisible();
@@ -110,7 +111,7 @@ test('deux onglets sur le même carnet, brouillon ouvert et changement distant c
 test('nouvelle devise de référence préserve le budget et les montants originaux',async({page})=>{
   const initial=blankTrip({title:'Budget',currency:'JPY',timezone:'Asia/Tokyo'});initial.budget=50000;initial.budgetCurrency='JPY';initial.exchangeRates={EUR:160};initial.expenses=[{id:'expense',cityId:'',label:'Repas',amount:1000,currency:'JPY',category:'food'}];
   await page.getByLabel('Choisir une sauvegarde JSON').setInputFiles({name:'budget.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(archive(initial)))});await home(page);
-  await page.getByRole('button',{name:'Modifier le voyage',exact:true}).click();await page.getByRole('dialog').getByRole('combobox',{name:'Devise de référence',exact:true}).fill('EUR');await page.getByRole('dialog').getByRole('button',{name:'Enregistrer',exact:true}).click();await page.getByRole('button',{name:'Ouvrir Budget',exact:true}).click();
+  await (await cardMenu(page)).getByRole('button',{name:'Modifier le voyage',exact:true}).click();await page.getByRole('dialog').getByRole('combobox',{name:'Devise de référence',exact:true}).fill('EUR');await page.getByRole('dialog').getByRole('button',{name:'Enregistrer',exact:true}).click();await page.getByRole('button',{name:'Ouvrir Budget',exact:true}).click();
   const updated=await activeState(page);expect(updated.budget).toBe(50000);expect(updated.budgetCurrency).toBe('JPY');expect(updated.expenses[0].currency).toBe('JPY');expect(updated.expenses[0].amount).toBe(1000);expect(updated.exchangeRates).toEqual({});
   await nav(page,'Mes outils sur place');await page.getByRole('tab',{name:'Budget',exact:true}).click();await expect(page.getByText(/Total partiel en EUR/)).toBeVisible();await expect(page.getByText(/Taux manquants : JPY/)).toBeVisible();
 });

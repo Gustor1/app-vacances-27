@@ -1,6 +1,14 @@
 import type { ExchangeRate, Expense, StoredState } from './types.ts';
 import { countryCurrencies } from './country-currencies.ts';
 
+/** Currency of the device's region (for example EUR for fr-FR), used before any
+ * country is chosen so a new trip is never blocked on an empty required field. */
+export function deviceCurrency(locales: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages || [navigator.language]): string {
+  for (const tag of locales) {
+    try { const region = new Intl.Locale(tag).maximize().region; if (region && countryCurrencies[region]) return countryCurrencies[region]; } catch { /* Ignore malformed locale tags. */ }
+  }
+  return 'EUR';
+}
 export function suggestedCurrency(countries: string[]): string | undefined {
   // Multiple destinations always require a deliberate reference choice.
   return countries.length === 1 ? countryCurrencies[countries[0]] : undefined;

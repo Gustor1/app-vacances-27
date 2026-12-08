@@ -34,7 +34,7 @@ Les couleurs bleues, les arrondis et la police sans empattements actuels ne sont
 |---|---|---|
 | Intention | Plaisir de parcourir ses carnets | Retrouver rapidement une information en voyage |
 | Langage | Papier crème, terre cuite, titres Georgia, filets, grandes illustrations | Blanc, vert profond, police système, cartes arrondies, couvertures plus petites |
-| Même contenu | Chine 8–24 mai 2027, Lisbonne sans dates ; mêmes trois activités et aperçu | Identique |
+| Même contenu | Chine (dates du voyage), Lisbonne sans dates ; mêmes trois activités et aperçu | Identique |
 | Compromis | Plus expressif, accueil plus long | Plus direct, identité moins singulière |
 | Recommandation | Référence pour les couvertures et souvenirs | Base proposée pour la navigation et les journées |
 

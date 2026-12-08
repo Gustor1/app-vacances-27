@@ -22,7 +22,12 @@ export default defineConfig({
     manualChunks(id) {
       const file = id.replaceAll('\\', '/');
       if (/\/node_modules\/(react|react-dom|scheduler)\//.test(file) || file.includes('commonjsHelpers.js')) return 'react';
-      if (/\/src\/locales\/(app-en|tools-en|common-en|journeys-en|zh|es|beta)\.ts$/.test(file)) return 'translations';
+      // Lot ship 09: one file per interface language, loaded only when that language is shown,
+      // plus the tables that hold the four languages side by side. French needs none of them.
+      if (/\/src\/locales\/(app-en|tools-en|common-en|journeys-en|lang-en)\.ts$/.test(file)) return 'lang-en';
+      if (/\/src\/locales\/(zh|lang-zh)\.ts$/.test(file)) return 'lang-zh';
+      if (/\/src\/locales\/(es|lang-es)\.ts$/.test(file)) return 'lang-es';
+      if (file.includes('/src/locales/')) return 'lang-shared';
       if (file.includes('/node_modules/@supabase/')) return 'cloud';
       if (file.includes('/node_modules/leaflet/')) return 'map';
       if (/\/node_modules\/(react-markdown|remark-gfm)\//.test(file)) return 'markdown';

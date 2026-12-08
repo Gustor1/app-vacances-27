@@ -27,13 +27,13 @@ Le diff sélectif est `contribution.patch`. Contrôle inverse réussi sans mutat
 
 ## Publication vérifiée
 
-URL publique : **https://app-vacances-27-beta-eliottle.vercel.app/**.
+URL publique : **<adresse de déploiement retirée>
 
-Déploiement READY : `dpl_61vHQY2eSUUTK9x6WPy6RgPkV1sy`. Preview : `https://app-vacances-27-p1t1y8udg-eliottle.vercel.app`.
+Déploiement READY : `<identifiant retiré>`. Preview : `<adresse de déploiement retirée>`.
 
 Build servi : `6b78bce678df535a22170f98670d930bd65df61c4675448b2246380a415b1cb3`.
 
-Projet : `prj_GdllwjlfvjDogyKdH2ABRJay350a`. Équipe : `team_lVeovobBaIvDqajTP8FZ3UvH`.
+Projet : `<identifiant retiré>`. Équipe : `<identifiant retiré>`.
 
 `prepare-l8-release.mjs` a reconstruit le candidat avec la configuration de la cible. Huit nouveaux fichiers (601 Ko) ont été envoyés via le connecteur Vercel ; les SHA1 déjà chargés sont réutilisés pour les autres. La preview protégée a été contrôlée avant de réassigner le seul alias bêta. Son exception publique préexistante est conservée. Domaine principal, protection globale et base distante inchangés.
 
@@ -45,7 +45,7 @@ La CLI Vercel n’est pas authentifiée : utiliser le connecteur existant plutô
 
 Dossier externe : `C:/Users/eliot/Documents/detours-release-logos-palettes-20261019`. Il contient `dist`, `previous-dist`, 257 fichiers source/config/tests/assets et leur manifeste, le diff, le rapport du gate, la recette publique et les informations de retour arrière.
 
-Pour annuler ce frontend, réassigner uniquement l’alias bêta à `dpl_E6v9zr2TgMEdTLKh1NJq5NeMRCLG`, build `d5781145720af29541dd8bec34246df769733596383a5d88e737af769406fb0f`. Ne pas supprimer le stockage des carnets ni rétrograder les migrations. Un retour de code ne restaure pas les données.
+Pour annuler ce frontend, réassigner uniquement l’alias bêta à `<identifiant retiré>`, build `d5781145720af29541dd8bec34246df769733596383a5d88e737af769406fb0f`. Ne pas supprimer le stockage des carnets ni rétrograder les migrations. Un retour de code ne restaure pas les données.
 
 Le serveur local est relancé sur **http://localhost:5173/**, session **54444**, commande `npm run dev -- --port 5173 --strictPort`. L’ancien serveur a été arrêté avant le gate après contrôle de son PID/commande. L’ouverture de la bêta dans Codex a renvoyé `queued` : cela ne prouve pas que le panneau soit déjà visible.
 

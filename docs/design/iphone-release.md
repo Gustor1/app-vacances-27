@@ -7,7 +7,7 @@ Correction iPhone publiée le 8 octobre 2026
 
 Validation : build TypeScript/Vite ; 67 tests unitaires ; 16 scénarios UI par moteur (Chromium/WebKit), dont les 12 concernés par la dernière modification rejoués avec succès ; test de nouvelle version au retour sur la page dans les deux moteurs ; parcours de production hors ligne Chromium. L'émulation de navigation hors ligne WebKit est exclue pour le défaut Playwright #42775 : https://github.com/microsoft/playwright/issues/42775. Aucun iPhone physique disponible pour confirmer la barre système réelle.
 
-Bêta : https://app-vacances-27-beta-eliottle.vercel.app/
-Déploiement : dpl_28fA59y4NfEKr6FwTuu5JZVwt3D8 ; 18 fichiers vérifiés par SHA-1 et alias public confirmé.
-Retour arrière en ligne : réassigner l'alias bêta au déploiement dpl_3Vp7ocGasajpahFrGJ5xXkzpkxhP.
+Bêta : <adresse de déploiement retirée>
+Déploiement : <identifiant retiré> ; 18 fichiers vérifiés par SHA-1 et alias public confirmé.
+Retour arrière en ligne : réassigner l'alias bêta au déploiement <identifiant retiré>.
 Sauvegarde source : C:\Users\eliot\Documents\app-vacances-27-backups\2026-10-08-iphone-update

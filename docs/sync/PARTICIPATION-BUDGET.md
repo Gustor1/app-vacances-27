@@ -1,6 +1,6 @@
 # Participation, rôles individuels et budget
 
-Version publiée le 7 octobre 2026 sur [la bêta stable](https://app-vacances-27-beta-eliottle.vercel.app/). La migration Supabase `leave_trip_and_money` a été appliquée avant le frontend. Le déploiement Vercel Preview est `dpl_AJpBhe6qBTTc8WbJMLkgGBbNwRc8` ; l’exception d’accès public reste limitée au domaine stable.
+Version publiée le 7 octobre 2026 sur [la bêta stable](<adresse de déploiement retirée>). La migration Supabase `leave_trip_and_money` a été appliquée avant le frontend. Le déploiement Vercel Preview est `<identifiant retiré>` ; l’exception d’accès public reste limitée au domaine stable.
 
 ## Participation et autorisations
 

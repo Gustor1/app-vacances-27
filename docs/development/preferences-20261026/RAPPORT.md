@@ -33,16 +33,16 @@ Le build du gate utilise une configuration simulée et n'a pas été publié. Ap
 
 ## Publication autorisée du 26 octobre 2026
 
-- Bêta publique : https://app-vacances-27-beta-eliottle.vercel.app/.
-- Projet existant : `app-vacances-27` (`prj_GdllwjlfvjDogyKdH2ABRJay350a`), équipe `eliottle`.
+- Bêta publique : <adresse de déploiement retirée>
+- Projet existant : `app-vacances-27` (`<identifiant retiré>`), équipe `<équipe Vercel>`.
 - Commit applicatif poussé et relu sur le distant : `88b641a5eeed666b3f7a01d36c2b6b5df25befb4`, branche `codex/preferences-installation-mascottes-noir`.
-- Preview compilée sur Vercel : `dpl_7jny8PyB1CjdjrSBajQLUSvuTWZB`, état `READY`, https://app-vacances-27-aahwde5fn-eliottle.vercel.app.
+- Preview compilée sur Vercel : `<identifiant retiré>`, état `READY`, <adresse de déploiement retirée>
 - Build servi : `b38b6476d92f3ef1017d3b8ddafbd8822ed4da7ad9fc59e32e2429d596eb1d09`, entrée `/assets/index-CWmDrseA.js`.
 - Preview protégée vérifiée via le connecteur Vercel : manifeste, révision source, entrée HTML, nom d'installation et nouveau sélecteur. Absence de l'URL backend factice du gate dans l'entrée compilée.
 - Alias bêta relu avant et après la bascule. Son exception publique préexistante est conservée ; les autres domaines et la protection du projet restent inchangés.
 - Vérification du site public : 111/111 fichiers servis contrôlés par taille et SHA-256, identité du build et du commit concordantes, manifeste `Détours`, trois mascottes et leurs aperçus sélectionnables, fond noir réel, choix conservés après rechargement, aperçus disponibles hors ligne. Un carnet fictif créé dans un profil navigateur jetable reste identique. Zéro erreur d'exécution. La route `/mascotte/` de la démo est toujours disponible.
 - [Bilan public automatisé](public-verification.json), [menu publié](public-mascottes.png), [noir publié](public-noir.png).
 
-Retour arrière du frontend : réassigner uniquement l'alias bêta à `dpl_14fsgLoLycUgW129dpWKy1N9s9D4` (https://app-vacances-27-3euse1h0j-eliottle.vercel.app), ancien déploiement conservé. [Cible enregistrée](rollback.json). Les données navigateur et les carnets ne sont pas supprimés par cette opération ; préparer à nouveau le hors-ligne après un changement de version.
+Retour arrière du frontend : réassigner uniquement l'alias bêta à `<identifiant retiré>` (<adresse de déploiement retirée>), ancien déploiement conservé. [Cible enregistrée](rollback.json). Les données navigateur et les carnets ne sont pas supprimés par cette opération ; préparer à nouveau le hors-ligne après un changement de version.
 
 Limites : contrôles Chrome de bureau avec viewport mobile et profil jetable. Pas d'essai OAuth réel, d'écriture cloud, d'appareil physique ni de renommage d'une application déjà installée. La mise à jour du nom affiché par le système dépend du navigateur.

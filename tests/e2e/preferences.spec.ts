@@ -79,15 +79,15 @@ test('English navigation and editable forms cover all main views', async ({ page
 
 test('interface language does not translate or rewrite personal notes and source content', async ({ page }) => {
   const note = 'Mon rendez-vous personnel 中文 à 14 h';
-  await page.getByLabel('Ma note pour Shenzhen', { exact: true }).fill(note);
-  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('a-l-est-trip-v2:china-legacy')!).state.notes.shenzhen)).toBe(note);
+  await page.getByLabel('Ma note pour Pékin', { exact: true }).fill(note);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('a-l-est-trip-v2:china-legacy')!).state.notes.beijing)).toBe(note);
   const before = await page.evaluate(() => localStorage.getItem('a-l-est-trip-v2:china-legacy'));
   await english(page);
-  await expect(page.getByLabel('My note for Shenzhen', { exact: true })).toHaveValue(note);
-  await expect(page.getByRole('heading', { name: 'Arrivée à Shenzhen', exact: true })).toBeVisible();
+  await expect(page.getByLabel('My note for Pékin', { exact: true })).toHaveValue(note);
+  await expect(page.getByRole('heading', { name: 'Arrivée à Pékin', exact: true })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('a-l-est-trip-v2:china-legacy'))).toBe(before);
   await page.reload();
-  await expect(page.getByLabel('My note for Shenzhen', { exact: true })).toHaveValue(note);
+  await expect(page.getByLabel('My note for Pékin', { exact: true })).toHaveValue(note);
 });
 
 test('two tabs synchronise theme and language preferences', async ({ page, context }) => {
@@ -150,7 +150,7 @@ for (const width of [320, 390]) {
 
 test('selected map markers remain selected and their Amap popup follows the language', async ({ page }) => {
   await page.getByRole('button', { name: 'Jour 2', exact: true }).click();
-  const marker = page.locator('.leaflet-marker-icon[title="3. Lianhuashan Park"]');
+  const marker = page.locator('.leaflet-marker-icon[title="3. Parc Jingshan"]');
   await marker.click();
   await expect(marker).toHaveClass(/is-selected/);
   await english(page);

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { notebookMenu } from './menus';
 import { readFile } from 'node:fs/promises';
 import { archive, blankTrip } from '../../src/journeys';
 
@@ -41,7 +42,7 @@ test('manual source, corrections and new notebook survive reload without replaci
   expect(saved.state.cities[0].days[0].date || '').toBe('');
   expect(saved.state.expenses || []).toEqual([]);
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Exporter le carnet', exact: true }).click();
+  await (await notebookMenu(page)).getByRole('button',{name:'Exporter le carnet',exact:true}).click();
   const download = await downloadPromise;
   const exported = await readFile((await download.path())!, 'utf8');
   expect(exported).toContain('Musée corrigé');

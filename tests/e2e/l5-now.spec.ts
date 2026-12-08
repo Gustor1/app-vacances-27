@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { notebookMenu } from './menus';
 import { archive, blankTrip } from '../../src/journeys';
 import { dateInTimezone } from '../../src/time';
 import { translate } from '../../src/locale-utils';
@@ -16,7 +17,7 @@ for(const language of ['fr','en','zh-CN','es'] as Language[]) test(`Maintenant $
   await page.reload();await page.getByRole('button',{name:translate('Ouvrir {title}',language,{title:'Test L5'}),exact:true}).click();
   const t=(value:string)=>translate(value,language);
   const savedBefore=await page.evaluate(()=>localStorage.getItem('a-l-est-trip-v2:l5-test'));
-  await page.locator('.now-shortcut').click();
+  await (await notebookMenu(page)).locator('.now-shortcut').click();
   await expect(page.locator('.now-view')).toContainText('Prochaine visite factice');
   await expect(page.locator('.now-view')).toContainText('Billet factice');
   await expect(page.locator('.now-view')).toContainText('Note pour ce jour');

@@ -30,7 +30,7 @@ Le test existant de mise à jour ne préparait pas de manifeste périmé dans so
 
 ## Préservation et publication
 
-Snapshot avant modification : `C:/Users/eliot/Documents/detours-install-title-recovery-20261026`, 1 607 fichiers et bundle Git, base `a6ba26e53cf9edb5bed0bc8256fe40d91fef158b`. Branche dédiée `codex/installation-manifeste-cache` conservant les fonctionnalités déjà publiées. Le premier déploiement corrigé pour les préférences reste disponible comme retour arrière : `dpl_7jny8PyB1CjdjrSBajQLUSvuTWZB`.
+Snapshot avant modification : `C:/Users/eliot/Documents/detours-install-title-recovery-20261026`, 1 607 fichiers et bundle Git, base `a6ba26e53cf9edb5bed0bc8256fe40d91fef158b`. Branche dédiée `codex/installation-manifeste-cache` conservant les fonctionnalités déjà publiées. Le premier déploiement corrigé pour les préférences reste disponible comme retour arrière : `<identifiant retiré>`.
 
 Le correctif est publié après contrôles ciblés de mise à jour réussis. L'autorisation de déployer les changements sur la bêta reste celle donnée dans cette conversation. Aucune migration distante ni fusion vers `main` prévue.
 
@@ -41,16 +41,16 @@ Après publication, fermer la fenêtre d'installation déjà ouverte, puis recha
 
 Les scénarios compilés `smoke-app-update.mjs` passent sous Chromium et WebKit (mise à jour différée, cache précédent, formulaires et carnets préservés ; émulation hors ligne WebKit exclue par le script existant). `smoke-install-manifest.mjs` repasse ensuite : ancien titre reproduit, titre corrigé avec l'ancien worker, identité inchangée et nouvelle URL disponible hors ligne. Ces réussites ciblées ne remplacent pas le gate échoué.
 
-Publication sur le projet existant `app-vacances-27`, équipe `eliottle`, à partir du commit poussé `578e1b1e51b9e5b7a48b3e065eeeb661c8b0c16d`. Déploiement preview `dpl_5fTMbJniEiFEFB1X7c64iGcmioh3` READY ; URL https://app-vacances-27-iww4c1xx1-eliottle.vercel.app. Vercel a reconstruit avec la configuration preview existante ; le build local factice n'est pas publié. La route de démonstration `/mascotte/` est conservée.
+Publication sur le projet existant `app-vacances-27`, équipe `<équipe Vercel>`, à partir du commit poussé `578e1b1e51b9e5b7a48b3e065eeeb661c8b0c16d`. Déploiement preview `<identifiant retiré>` READY ; URL <adresse de déploiement retirée> Vercel a reconstruit avec la configuration preview existante ; le build local factice n'est pas publié. La route de démonstration `/mascotte/` est conservée.
 
 La preview protégée a été contrôlée via le connecteur : révision du manifeste de build, lien versionné dans l'HTML, nom `Détours` et URL exacte présente dans les ressources précachées du worker. La version du contenu brut diffère entre le build Windows local et le build Linux distant en raison des fins de ligne ; le contrôle distant vérifie l'URL réellement référencée et ne suppose pas la valeur locale.
 
-Alias public : https://app-vacances-27-beta-eliottle.vercel.app/. Ancienne affectation relue immédiatement avant la bascule : `dpl_7jny8PyB1CjdjrSBajQLUSvuTWZB`. Aucun autre domaine, rôle, accès, schéma ou carnet distant modifié.
+Alias public : <adresse de déploiement retirée> Ancienne affectation relue immédiatement avant la bascule : `<identifiant retiré>`. Aucun autre domaine, rôle, accès, schéma ou carnet distant modifié.
 
 Build public : `aa5567ba9eb95080adfaaa3b8ed7945194645c709e8815ea836c1c8bcb0fd6a7`, manifeste `/manifest.webmanifest?v=a6c89de356b1`. Les 111 fichiers du build sont vérifiés par taille et SHA-256, ainsi que la réponse de cette URL versionnée ; zéro erreur d'exécution observée. [Contrôle des fichiers servis](served-verification.json).
 
 Un profil Chrome isolé a été ouvert **avant** la bascule publique, avec le titre abîmé dans son cache : [état avant](public-before.json). Il est resté ouvert pendant le déploiement. Après rechargement, alors que son ancien worker est encore actif, `Page.getAppManifest` renvoie `Détours` et `Page.getAppId` garde la même identité. L'entrée canonique périmée est toujours présente pendant cette assertion, ce qui vérifie que le test couvre réellement le cache problématique. Après activation normale du nouveau worker et réouverture hors ligne, le nom reste correct et le carnet fictif reste identique. [Résultat de la mise à jour réelle](public-upgrade.json).
 
-Retour arrière frontend : réassigner seulement l'alias bêta à `dpl_7jny8PyB1CjdjrSBajQLUSvuTWZB` (https://app-vacances-27-aahwde5fn-eliottle.vercel.app). Le déploiement précédent est conservé. Aucune suppression de données utilisateur et aucune rétrogradation SQL.
+Retour arrière frontend : réassigner seulement l'alias bêta à `<identifiant retiré>` (<adresse de déploiement retirée>). Le déploiement précédent est conservé. Aucune suppression de données utilisateur et aucune rétrogradation SQL.
 
 Limites : le manifeste effectivement analysé par Chrome a été contrôlé via son protocole de diagnostic ; aucune capture du dialogue natif d'installation ni installation système n'est revendiquée. Pas d'essai sur un appareil physique, d'OAuth réel ou d'écriture cloud. Le gate global reste échoué sur le délai du parcours Compagnon, avec ses étapes non exécutées conservées dans le rapport.

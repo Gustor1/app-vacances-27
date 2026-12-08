@@ -12,7 +12,8 @@ test('three phases render on mobile and desktop, actions open existing views',as
   for(const [name,width] of [['desktop',1280],['mobile',390]]){await page.setViewportSize({width:width as number,height:900});await page.screenshot({path:`${evidence}/${phase}-${name}.png`,fullPage:true});}
   await card.getByRole('button',{name:action as string}).click();await expect(page.locator('.trip-timing-reminder')).toBeVisible();
   await expect.poll(()=>page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('a-l-est-navigation-v2:')).map(k=>JSON.parse(sessionStorage.getItem(k)!).view))).toContain(view);
-  await page.evaluate(()=>sessionStorage.setItem('a-l-est-open-trip-v2',''));await page.reload();
+  // Lot ship 02: the address names the open notebook, so returning home also resets it.
+  await page.evaluate(()=>{sessionStorage.setItem('a-l-est-open-trip-v2','');history.replaceState(null,'',location.pathname);});await page.reload();
  }
 });
 test('manual selection, filter reset, date edit and midnight/visibility refresh',async({page})=>{

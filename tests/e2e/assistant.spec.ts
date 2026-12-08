@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { notebookMenu } from './menus';
 import { mkdir, readFile } from 'node:fs/promises';
 import { fixture } from '../../scripts/assistant-fixture.mjs';
 import { archive, parseTrip, tripKey } from '../../src/journeys';
@@ -8,7 +9,7 @@ const trip=fixture(),key=tripKey(trip.journey!.id);
 async function seed(page:Page,language:Language='fr') {
  await page.goto('/');await page.evaluate(({key,raw,language})=>{localStorage.setItem(key,raw);localStorage.setItem('a-l-est-preferences-v1',JSON.stringify({language,theme:language==='en'?'dark':'light'}));},{key,raw:JSON.stringify(archive(trip)),language});await page.reload();
  await page.getByRole('button',{name:translate('Ouvrir {title}',language,{title:trip.journey!.title}),exact:true}).click();
- await page.getByRole('button',{name:translate('Assistant du carnet',language),exact:true}).click();
+ await (await notebookMenu(page)).getByRole('button',{name:translate('Assistant du carnet',language),exact:true}).click();
 }
 async function proposeNote(page:Page,text='Note ajoutée') {
  const dialog=page.getByRole('dialog');await dialog.getByLabel('Activité concernée',{exact:true}).selectOption('b');await dialog.getByLabel('Texte à ajouter',{exact:true}).fill(text);await dialog.getByRole('button',{name:'Prévisualiser cette action',exact:true}).click();
@@ -25,7 +26,7 @@ for(const language of ['fr','en','zh-CN','es'] as Language[])test('assistant '+l
  for(const width of [320,390,1440]) {await page.setViewportSize({width,height:1000});expect(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);}
  await page.setViewportSize({width:390,height:900});await page.evaluate(()=>document.documentElement.style.zoom='2');expect(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);await page.evaluate(()=>document.documentElement.style.zoom='1');
  await mkdir('docs/development/lot-07-assistant/screenshots',{recursive:true});await page.screenshot({path:`docs/development/lot-07-assistant/screenshots/${language}.png`});
- await page.keyboard.press('Escape');await expect(page.getByRole('button',{name:t('Assistant du carnet'),exact:true})).toBeFocused();await page.getByRole('button',{name:t('Assistant du carnet'),exact:true}).click();await expect(dialog.getByLabel(t('Rechercher dans ce carnet'),{exact:true})).toHaveValue('');
+ await page.keyboard.press('Escape');await expect(page.locator('.page-intro .action-menu-trigger')).toBeFocused();await (await notebookMenu(page)).getByRole('button',{name:t('Assistant du carnet'),exact:true}).click();await expect(dialog.getByLabel(t('Rechercher dans ce carnet'),{exact:true})).toHaveValue('');
 });
 test('actual field, move and coherent lightened day retain original history and export',async({page})=>{
  await seed(page);const d=page.getByRole('dialog'),action=d.getByLabel('Action guidée',{exact:true});
@@ -34,8 +35,8 @@ test('actual field, move and coherent lightened day retain original history and 
  await d.getByLabel('Activité concernée',{exact:true}).selectOption('short');await d.getByLabel('Journée de destination',{exact:true}).selectOption('d');await d.getByRole('button',{name:'Prévisualiser cette action',exact:true}).click();await d.getByRole('button',{name:'Confirmer cette action',exact:true}).click();await expect(d.locator('.assistant-preview')).toHaveCount(0);
  await action.selectOption('lighten');await d.getByLabel('Journée à alléger',{exact:true}).selectOption('d');await d.getByLabel('Nom de l’alternative',{exact:true}).fill('Repos choisi');await expect(d.getByRole('checkbox',{name:'Musée · À conserver',exact:true})).toBeDisabled();await d.getByRole('button',{name:'Prévisualiser cette action',exact:true}).click();await d.getByRole('button',{name:'Confirmer cette action',exact:true}).click();await expect(d.locator('.assistant-preview')).toHaveCount(0);
  const saved=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).state,key);expect(saved.cities[0].days[0].steps.at(-1).id).toBe('short');expect(saved.cities[0].days[1].steps).toHaveLength(1);expect(saved.cities[0].days[0].steps[2].address).toBe('Adresse explicite');expect(saved.cities[0].days[0].preparation.alternatives).toHaveLength(2);expect(saved.notes.a).toBe('PRIVATE_REF');
- await page.keyboard.press('Escape');const download=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const exported=parseTrip(await readFile((await (await download).path())!,'utf8'));expect(exported.state.cities).toEqual(saved.cities);
- await page.reload();await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();await expect(d.getByRole('button',{name:'Prévisualiser l’annulation',exact:true})).toHaveCount(0);
+ await page.keyboard.press('Escape');const download=page.waitForEvent('download');await (await notebookMenu(page)).getByRole('button',{name:'Exporter le carnet',exact:true}).click();const exported=parseTrip(await readFile((await (await download).path())!,'utf8'));expect(exported.state.cities).toEqual(saved.cities);
+ await page.reload();await (await notebookMenu(page)).getByRole('button',{name:'Assistant du carnet',exact:true}).click();await expect(d.getByRole('button',{name:'Prévisualiser l’annulation',exact:true})).toHaveCount(0);
 });
 test('concurrent revision blocks application and undo, preserving the other tab',async({page,context})=>{
  await seed(page);await proposeNote(page);const d=page.getByRole('dialog'),other=await context.newPage();await other.goto('/');
@@ -49,7 +50,7 @@ for(const stage of ['before','after'] as const)test('storage '+stage+' failure k
 });
 for(const role of ['reader','editor'] as const)test('shared '+role+' controls, revoked rights are rechecked at commit',async({page,context})=>{
  await context.route('https://*.supabase.co/**',r=>r.fulfill({status:401,json:{message:'fixture'}}));await page.goto('/');const id='00000000-0000-4000-8000-000000000077',physical=`detours-account-v1:${id}:${key}`;
- await page.evaluate(({id,key,raw,hint,role})=>{localStorage.setItem(hint,JSON.stringify({version:1,id}));localStorage.setItem(`detours-account-v1:${id}:${key}`,JSON.stringify({version:1,raw,base:null,revision:1,privateRevision:0,pending:false,operation:'fixture',role,fullSharing:true,allowedFields:['preparation']}));},{id,key,raw:JSON.stringify(archive(trip)),hint:ACCOUNT_HINT_KEY,role});await page.reload();await page.getByRole('button',{name:'Ouvrir '+trip.journey!.title,exact:true}).click();await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();await proposeNote(page);
+ await page.evaluate(({id,key,raw,hint,role})=>{localStorage.setItem(hint,JSON.stringify({version:1,id}));localStorage.setItem(`detours-account-v1:${id}:${key}`,JSON.stringify({version:1,raw,base:null,revision:1,privateRevision:0,pending:false,operation:'fixture',role,fullSharing:true,allowedFields:['preparation']}));},{id,key,raw:JSON.stringify(archive(trip)),hint:ACCOUNT_HINT_KEY,role});await page.reload();await page.getByRole('button',{name:'Ouvrir '+trip.journey!.title,exact:true}).click();await (await notebookMenu(page)).getByRole('button',{name:'Assistant du carnet',exact:true}).click();await proposeNote(page);
  const d=page.getByRole('dialog');await expect(d.getByRole('button',{name:'Confirmer cette action',exact:true})).toBeDisabled();await d.getByRole('button',{name:'Annuler',exact:true}).click();
  await d.getByLabel('Action guidée',{exact:true}).selectOption('field');await d.getByLabel('Activité concernée',{exact:true}).selectOption('b');await d.getByLabel('Nouvelle valeur',{exact:true}).fill('Change');await d.getByRole('button',{name:'Prévisualiser cette action',exact:true}).click();
  if(role==='reader')await expect(d.getByRole('button',{name:'Confirmer cette action',exact:true})).toBeDisabled();
@@ -60,7 +61,7 @@ test('closing a pending action cancels its late lock callback without writing',a
  await seed(page);await proposeNote(page);const other=await context.newPage();await other.goto('/');
  await other.evaluate(key=>new Promise<void>(acquired=>{void navigator.locks.request(key,()=>{acquired();return new Promise<void>(resolve=>{(window as unknown as {release:()=>void}).release=resolve;});});}),key);
  await page.getByRole('dialog').getByRole('button',{name:'Confirmer cette action',exact:true}).click();await page.keyboard.press('Escape');await expect(page.getByRole('dialog')).toHaveCount(0);
- await other.evaluate(()=>(window as unknown as {release:()=>void}).release());await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();await proposeNote(page,'After cancellation');await page.getByRole('dialog').getByRole('button',{name:'Confirmer cette action',exact:true}).click();await expect(page.getByRole('dialog').locator('.assistant-preview')).toHaveCount(0);
+ await other.evaluate(()=>(window as unknown as {release:()=>void}).release());await (await notebookMenu(page)).getByRole('button',{name:'Assistant du carnet',exact:true}).click();await proposeNote(page,'After cancellation');await page.getByRole('dialog').getByRole('button',{name:'Confirmer cette action',exact:true}).click();await expect(page.getByRole('dialog').locator('.assistant-preview')).toHaveCount(0);
  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).state.notes.b,key)).toBe('After cancellation');await other.close();
 });
 test('ambiguous tomorrow near midnight requires an explicit dated destination',async({page})=>{
@@ -72,7 +73,7 @@ test('account switch while waiting for lock clears session and rejects late acti
  await context.route('https://*.supabase.co/**',r=>r.fulfill({status:401,json:{message:'fixture'}}));await seed(page);await proposeNote(page,'Never write');const other=await context.newPage();await other.goto('/');
  await other.evaluate(key=>new Promise<void>(acquired=>{void navigator.locks.request(key,()=>{acquired();return new Promise<void>(resolve=>{(window as unknown as {release:()=>void}).release=resolve;});});}),key);
  await page.getByRole('dialog').getByRole('button',{name:'Confirmer cette action',exact:true}).click();const id='00000000-0000-4000-8000-000000000078';await other.evaluate(({hint,id,key,raw})=>{localStorage.setItem(`detours-account-v1:${id}:${key}`,JSON.stringify({version:1,raw,base:null,revision:1,privateRevision:0,pending:false,operation:'fixture',role:'owner'}));localStorage.setItem(hint,JSON.stringify({version:1,id}));},{hint:ACCOUNT_HINT_KEY,id,key,raw:JSON.stringify(archive(trip))});
- await expect(page.getByRole('dialog')).toHaveCount(0);await other.evaluate(()=>(window as unknown as {release:()=>void}).release());await page.getByRole('button',{name:'Ouvrir '+trip.journey!.title,exact:true}).click();await page.getByRole('button',{name:'Assistant du carnet',exact:true}).click();await expect(page.getByRole('dialog').getByLabel('Texte à ajouter',{exact:true})).toHaveValue('');
+ await expect(page.getByRole('dialog')).toHaveCount(0);await other.evaluate(()=>(window as unknown as {release:()=>void}).release());await page.getByRole('button',{name:'Ouvrir '+trip.journey!.title,exact:true}).click();await (await notebookMenu(page)).getByRole('button',{name:'Assistant du carnet',exact:true}).click();await expect(page.getByRole('dialog').getByLabel('Texte à ajouter',{exact:true})).toHaveValue('');
  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).state.notes.b||'',key)).toBe('');expect(await page.evaluate(({id,key})=>JSON.parse(JSON.parse(localStorage.getItem(`detours-account-v1:${id}:${key}`)!).raw).state.notes.b||'',{id,key})).toBe('');await other.close();
 });
 test('revision arriving during pending lock is preserved and refreshed for a new preview',async({page,context})=>{

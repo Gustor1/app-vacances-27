@@ -7,16 +7,16 @@ const fresh=()=>({version:1,cities:structuredClone(initialCities),catalogBase:st
 
 test('deux onglets conservent notes distinctes, visites et changements imbriqués',()=>{
  const base=fresh(),local=structuredClone(base),remote=structuredClone(base);
- local.notes.shenzhen='Mon hôtel';remote.notes.general='Mon billet';local.done=['sz-1-arrival'];remote.bookings=['sz-2-museum'];
+ local.notes.beijing='Mon hôtel';remote.notes.general='Mon billet';local.done=['bj-1-arrival'];remote.bookings=['bj-2-palace'];
  local.cities[0].days[0].steps[0].description='Arrivée avec bagages';remote.cities[0].subtitle='Nouveau sous-titre';
  const merged=mergeChanges(base,local,remote);
- assert.deepEqual(merged.notes,{general:'Mon billet',shenzhen:'Mon hôtel'});assert.deepEqual(merged.done,['sz-1-arrival']);assert.deepEqual(merged.bookings,['sz-2-museum']);
+ assert.deepEqual(merged.notes,{general:'Mon billet',beijing:'Mon hôtel'});assert.deepEqual(merged.done,['bj-1-arrival']);assert.deepEqual(merged.bookings,['bj-2-palace']);
  assert.equal(merged.cities[0].subtitle,'Nouveau sous-titre');assert.equal(merged.cities[0].days[0].steps[0].description,'Arrivée avec bagages');assert.equal(validateState(merged),true);
 });
 test('collections créées simultanément et hébergements de villes différentes sont fusionnés',()=>{
  const base=fresh(),local=structuredClone(base),remote=structuredClone(base);
- local.expenses=[{id:'a',cityId:'shenzhen',label:'Repas',amount:20,currency:'CNY',category:'food'}];remote.expenses=[{id:'b',cityId:'chengdu',label:'Train',amount:15,currency:'EUR',category:'transport'}];
- local.stays=[{cityId:'shenzhen',name:'Hôtel A',chineseName:'',address:'',checkIn:'',checkOut:'',notes:''}];remote.stays=[{cityId:'chengdu',name:'Hôtel B',chineseName:'',address:'',checkIn:'',checkOut:'',notes:''}];
+ local.expenses=[{id:'a',cityId:'beijing',label:'Repas',amount:20,currency:'CNY',category:'food'}];remote.expenses=[{id:'b',cityId:'xian',label:'Train',amount:15,currency:'EUR',category:'transport'}];
+ local.stays=[{cityId:'beijing',name:'Hôtel A',chineseName:'',address:'',checkIn:'',checkOut:'',notes:''}];remote.stays=[{cityId:'xian',name:'Hôtel B',chineseName:'',address:'',checkIn:'',checkOut:'',notes:''}];
  const merged=mergeChanges(base,local,remote);assert.equal(merged.expenses.length,2);assert.equal(merged.stays.length,2);assert.equal(validateState(merged),true);
 });
 test('une suppression ou un nouvel ordre local ne supprime pas les nouveaux éléments distants',()=>{
@@ -30,12 +30,12 @@ test('le nouveau catalogue complète les journées et corrige les champs non per
  const merged=mergeCatalog(state,catalog);assert.equal(merged.cities[0].subtitle,'Mon programme');assert.equal(merged.cities[0].days[0].title,'Nouvelle appellation');assert.equal(merged.cities[0].days[0].steps[0].description,'Ma note');assert.equal(merged.cities[0].days.length,4);assert.ok(merged.cities.some(c=>c.id==='new-city'));assert.equal(validateState(merged),true);
 });
 test('les suppressions personnelles restent supprimées après mise à jour du catalogue',()=>{
- const state=fresh();state.cities[0].days=state.cities[0].days.slice(1);state.cities=state.cities.filter(c=>c.id!=='suzhou');
- const merged=mergeCatalog(state,initialCities);assert.equal(merged.cities[0].days.length,2);assert.ok(!merged.cities.some(c=>c.id==='suzhou'));
+ const state=fresh();state.cities[0].days=state.cities[0].days.slice(1);state.cities=state.cities.filter(c=>c.id!=='wuzhen');
+ const merged=mergeCatalog(state,initialCities);assert.equal(merged.cities[0].days.length,2);assert.ok(!merged.cities.some(c=>c.id==='wuzhen'));
 });
 test('une ville retirée du catalogue reste conservée si elle contient des dépenses personnelles',()=>{
- const state=fresh();state.expenses=[{id:'expense',cityId:'shenzhen',label:'Repas',amount:20,currency:'CNY',category:'food'}];
- const merged=mergeCatalog(state,initialCities.filter(c=>c.id!=='shenzhen'));assert.ok(merged.cities.some(c=>c.id==='shenzhen'));assert.equal(validateState(merged),true);
+ const state=fresh();state.expenses=[{id:'expense',cityId:'beijing',label:'Repas',amount:20,currency:'CNY',category:'food'}];
+ const merged=mergeCatalog(state,initialCities.filter(c=>c.id!=='beijing'));assert.ok(merged.cities.some(c=>c.id==='beijing'));assert.equal(validateState(merged),true);
 });
 test('les sauvegardes rejettent dates impossibles, ids vides et nouvelles collections malformées',()=>{
  for(const date of ['2027-99-99','2027-02-29','2027-04-31'])assert.equal(isValidDate(date),false);assert.equal(isValidDate('2028-02-29'),true);
@@ -44,5 +44,5 @@ test('les sauvegardes rejettent dates impossibles, ids vides et nouvelles collec
  const noCoords=fresh();delete noCoords.cities[0].coordinates;assert.equal(validateState(noCoords),true);
 });
 test('Amap conserve une adresse de succursale précise et la recherche tolère les accents',()=>{
- const link=new URL(amapLink(initialCities[4],{title:'Restaurant',chineseName:'银锅',address:'M6座5层532号'}));assert.ok(link.searchParams.get('keyword').includes('M6座5层532号'));assert.equal(normalizeSearch('Pékin et l’Hôtel'),normalizeSearch("Pekin et l'Hotel"));
+ const link=new URL(amapLink(initialCities[1],{title:'Restaurant',chineseName:'肉夹馍',address:'北院门144号2楼'}));assert.ok(link.searchParams.get('keyword').includes('北院门144号2楼'));assert.equal(normalizeSearch('Pékin et l’Hôtel'),normalizeSearch("Pekin et l'Hotel"));
 });

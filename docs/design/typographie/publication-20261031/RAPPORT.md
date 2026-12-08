@@ -1,6 +1,6 @@
 # Publication de la typographie C — 31 octobre 2026
 
-Autorisation utilisateur : « Publié le ». Cible conservée : https://app-vacances-27-beta-eliottle.vercel.app/.
+Autorisation utilisateur : « Publié le ». Cible conservée : <adresse de déploiement retirée>
 
 Commit produit `757ceadd14846fbc5d70fb3b0b977b96da22b915`, poussé sur `codex/typographie-c`. Aucune fusion dans `main` ou dans la base partagée, aucune migration distante et aucune configuration de compte/données modifiée.
 
@@ -8,8 +8,8 @@ Commit produit `757ceadd14846fbc5d70fb3b0b977b96da22b915`, poussé sur `codex/ty
 
 Vercel a reconstruit le commit Git avec sa configuration preview existante, sans réutiliser le build local factice. Preview vérifiée puis affectation du seul alias bêta :
 
-- Déploiement : `dpl_3seVkAsM4XT9qNdmwS7KqH5ecs9R`.
-- URL immuable : https://app-vacances-27-kzag1ux2r-eliottle.vercel.app.
+- Déploiement : `<identifiant retiré>`.
+- URL immuable : <adresse de déploiement retirée>
 - Build : `1cb4f78b8ecf71edbb7c2decbafe7c6c6aa75512473bed1c7e97413206f58cbb`.
 - 111 fichiers servis vérifiés par taille et SHA-256 contre le manifeste, sur la preview puis sur l’alias public ; aucune différence.
 - Chrome Windows, profil jetable : accueil et carnet exemple, Newsreader et Hanken réellement chargées, titres de journée en Newsreader, zéro erreur d’exécution observée.
@@ -20,7 +20,7 @@ L’activation normale du worker est conservée. Fermer les autres onglets/fenê
 
 ## Retour arrière
 
-Ancien déploiement relu immédiatement avant la bascule : `dpl_5fTMbJniEiFEFB1X7c64iGcmioh3`, https://app-vacances-27-iww4c1xx1-eliottle.vercel.app. Pour revenir en arrière, réassigner uniquement l’alias bêta à cet identifiant. L’ancien déploiement est conservé.
+Ancien déploiement relu immédiatement avant la bascule : `<identifiant retiré>`, <adresse de déploiement retirée> Pour revenir en arrière, réassigner uniquement l’alias bêta à cet identifiant. L’ancien déploiement est conservé.
 
 Sauvegarde source avant publication : `C:/Users/eliot/Documents/detours-typographie-publication-20261031/source-before-publication.bundle`. Aucun export de carnet personnel n’a été collecté ; la typographie ne modifie ni le stockage ni les droits. Les essais utilisent seulement le carnet exemple et une note fictive.
 

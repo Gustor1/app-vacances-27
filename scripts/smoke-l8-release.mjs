@@ -57,6 +57,8 @@ try {
     localStorage.setItem(hint, JSON.stringify({ version: 1, id: account }));
     localStorage.setItem(key, JSON.stringify({ version: 1, raw, base: null, revision: 1, privateRevision: 0, pending: false, operation: 'l8', role: 'owner' }));
   }, { account, hint: ACCOUNT_HINT_KEY, key, raw });
+  // Since lot 2 a reload keeps the current route: go back to the trip list so the account copy is opened from there.
+  await page.evaluate(() => { location.hash = '#/'; });
   await page.reload();
   await page.getByRole('button', { name: 'Ouvrir ' + trip.journey.title, exact: true }).click();
   await nav.getByRole('button', { name: 'Mon planning', exact: true }).click();

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { notebookMenu } from './menus';
 import { mkdir, readFile } from 'node:fs/promises';
 import { fixture } from '../../scripts/companion-fixture.mjs';
 import { archive, parseTrip, tripKey } from '../../src/journeys';
@@ -7,16 +8,16 @@ import { ACCOUNT_HINT_KEY } from '../../src/cloud/session-cache';
 const trip=fixture(), key=tripKey(trip.journey!.id);
 async function seed(page:Page, language:Language='fr') {
  await page.goto('/');await page.evaluate(({key,raw,language})=>{localStorage.setItem(key,raw);localStorage.setItem('a-l-est-preferences-v1',JSON.stringify({language,theme:language==='en'?'dark':'light'}));},{key,raw:JSON.stringify(archive(trip)),language});await page.reload();await page.getByRole('button',{name:translate('Ouvrir {title}',language,{title:trip.journey!.title}),exact:true}).click();
- await page.locator('.now-shortcut').click();await page.getByLabel(translate('Journée à consulter',language),{exact:true}).selectOption('d');
+ await (await notebookMenu(page)).locator('.now-shortcut').click();await page.getByLabel(translate('Journée à consulter',language),{exact:true}).selectOption('d');
 }
 test('departure corrections, explicit requirements, versioned dismissal, restore and no optional-empty warnings',async({page})=>{
  await seed(page);const check=page.locator('.companion-check');await expect(check.locator('li')).toHaveCount(2);
  await check.locator('li').first().getByRole('button',{name:'Écarter pour ces données',exact:true}).click();await expect(check.locator('li')).toHaveCount(1);
  await page.reload();await expect(check.locator('li')).toHaveCount(1);await check.getByRole('button',{name:'Réexaminer les remarques écartées',exact:true}).click();await expect(check.locator('li')).toHaveCount(2);
  await check.locator('li').first().getByRole('button',{name:'Ouvrir la correction',exact:true}).click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.getByLabel('Lieu ou activité',{exact:true})).toHaveValue('Musée');await page.getByRole('dialog').getByRole('button',{name:'Fermer',exact:true}).click();
- await page.locator('.now-shortcut').click();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');await check.locator('li').last().getByRole('button',{name:'Ouvrir la correction',exact:true}).click();await expect(page.locator('.day-timing-form')).toBeVisible();await page.locator('.day-timing-form').getByRole('button',{name:'Annuler',exact:true}).click();
- await page.locator('.now-shortcut').click();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');await check.locator('summary').click();await check.locator('select[name=step]').selectOption('unknown');await check.getByRole('button',{name:'Exiger cette information',exact:true}).click();await expect(check.locator('li')).toHaveCount(3);await check.getByRole('button',{name:'Ne plus exiger',exact:true}).click();await expect(check.locator('li')).toHaveCount(2);
- const download=page.waitForEvent('download');await page.getByRole('button',{name:'Exporter le carnet',exact:true}).click();const restored=parseTrip(await readFile((await (await download).path())!,'utf8'));expect(restored.state.companion?.requirements).toEqual([]);
+ await (await notebookMenu(page)).locator('.now-shortcut').click();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');await check.locator('li').last().getByRole('button',{name:'Ouvrir la correction',exact:true}).click();await expect(page.locator('.day-timing-form')).toBeVisible();await page.locator('.day-timing-form').getByRole('button',{name:'Annuler',exact:true}).click();
+ await (await notebookMenu(page)).locator('.now-shortcut').click();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');await check.locator('summary').click();await check.locator('select[name=step]').selectOption('unknown');await check.getByRole('button',{name:'Exiger cette information',exact:true}).click();await expect(check.locator('li')).toHaveCount(3);await check.getByRole('button',{name:'Ne plus exiger',exact:true}).click();await expect(check.locator('li')).toHaveCount(2);
+ const download=page.waitForEvent('download');await (await notebookMenu(page)).getByRole('button',{name:'Exporter le carnet',exact:true}).click();const restored=parseTrip(await readFile((await (await download).path())!,'utf8'));expect(restored.state.companion?.requirements).toEqual([]);
 });
 for(const language of ['fr','en','zh-CN','es'] as Language[]) test('companion '+language+' safe show card, saved ideas, preview, exclusion, undo, keyboard and mobile',async({page,context})=>{
  const t=(v:string)=>translate(v,language);await page.emulateMedia({reducedMotion:'reduce'});await seed(page,language);
@@ -41,6 +42,6 @@ test('concurrent edits invalidate idea and plan B previews and preserve notes, b
 });
 for(const role of ['reader','editor'] as const)test('companion shared '+role+' permissions and private exclusions',async({page,context})=>{
  await context.route('https://*.supabase.co/**',r=>r.fulfill({status:401,json:{message:'fixture'}}));await page.goto('/');const id='00000000-0000-4000-8000-000000000065';
- await page.evaluate(({id,key,raw,hint,role})=>{localStorage.setItem(hint,JSON.stringify({version:1,id}));localStorage.setItem(`detours-account-v1:${id}:${key}`,JSON.stringify({version:1,raw,base:null,revision:1,privateRevision:0,pending:false,operation:'fixture',role,fullSharing:true,allowedFields:['preparation']}));},{id,key,raw:JSON.stringify(archive(trip)),hint:ACCOUNT_HINT_KEY,role});await page.reload();await page.getByRole('button',{name:'Ouvrir '+trip.journey!.title,exact:true}).click();await page.locator('.now-shortcut').click();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');
+ await page.evaluate(({id,key,raw,hint,role})=>{localStorage.setItem(hint,JSON.stringify({version:1,id}));localStorage.setItem(`detours-account-v1:${id}:${key}`,JSON.stringify({version:1,raw,base:null,revision:1,privateRevision:0,pending:false,operation:'fixture',role,fullSharing:true,allowedFields:['preparation']}));},{id,key,raw:JSON.stringify(archive(trip)),hint:ACCOUNT_HINT_KEY,role});await page.reload();await page.getByRole('button',{name:'Ouvrir '+trip.journey!.title,exact:true}).click();await (await notebookMenu(page)).locator('.now-shortcut').click();await page.getByLabel('Journée à consulter',{exact:true}).selectOption('d');
  const exclude=page.locator('.companion-ideas li').first().getByRole('button',{name:'Exclure cette idée',exact:true});if(role==='reader'){await expect(exclude).toBeDisabled();await expect(page.getByRole('button',{name:'À montrer',exact:true})).toBeEnabled();}else{await exclude.click();await expect(page.locator('.companion-ideas')).not.toContainText('Salon de thé');}
 });

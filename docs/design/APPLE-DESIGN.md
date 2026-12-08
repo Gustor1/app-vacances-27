@@ -32,7 +32,7 @@ Le guide `RESTAURER.md`, dans le même dossier, détaille le retour à l'ancienn
 
 Le stockage des voyages, les migrations, les comptes, les règles de partage, les devises et les données personnelles ne sont pas modifiés par cette refonte.
 
-La version approuvée est publiée depuis le 8 octobre sur `https://app-vacances-27-beta-eliottle.vercel.app/`. Le déploiement `dpl_C8CLFY8DcesHj9AapGbCqnkUeQNj` est prêt, ses 18 fichiers correspondent aux fichiers validés et l'accès public existant de la bêta est conservé. Pour revenir à la version en ligne précédente, réattribuer cette adresse à `dpl_AJpBhe6qBTTc8WbJMLkgGBbNwRc8`. La preuve du déploiement est dans `docs/transition/deployment-apple-design-20261008.json`.
+La version approuvée est publiée depuis le 8 octobre sur `<adresse de déploiement retirée>`. Le déploiement `<identifiant retiré>` est prêt, ses 18 fichiers correspondent aux fichiers validés et l'accès public existant de la bêta est conservé. Pour revenir à la version en ligne précédente, réattribuer cette adresse à `<identifiant retiré>`. La preuve du déploiement est dans `docs/transition/deployment-apple-design-20261008.json`.
 
 ## Vérifications
 
@@ -42,7 +42,7 @@ La sélection s'étire depuis le bouton de départ : l'avant avance avec un ress
 
 Quatorze parcours ciblés sont validés : les contrôles précédents de l'en-tête, du défilement et de l'accessibilité, plus l'ouverture/fermeture horizontale vers un bouton adjacent ou éloigné et le pont vertical du menu latéral. Les trois tests de forme ont été relancés après le réglage final des rayons ; le build TypeScript/production réussit. Le test d'ouverture échouait sur le simple glissement précédent.
 
-Le déploiement actuel est `dpl_3Vp7ocGasajpahFrGJ5xXkzpkxhP`, publié sur la même bêta après vérification des 18 fichiers. La transition et les nouveaux assets ont été contrôlés en ligne, sans erreur JavaScript. Preuve : `docs/transition/deployment-glass-bubble-20261008.json`. Retour arrière : `dpl_EuTSrkCaQt2Y5aCRUxMHx1pkYBVR`. La source et le test avant changement sont sauvegardés dans `C:/Users/eliot/Documents/app-vacances-27-backups/2026-10-08-glass-bubble/`.
+Le déploiement actuel est `<identifiant retiré>`, publié sur la même bêta après vérification des 18 fichiers. La transition et les nouveaux assets ont été contrôlés en ligne, sans erreur JavaScript. Preuve : `docs/transition/deployment-glass-bubble-20261008.json`. Retour arrière : `<identifiant retiré>`. La source et le test avant changement sont sauvegardés dans `C:/Users/eliot/Documents/app-vacances-27-backups/2026-10-08-glass-bubble/`.
 
 ### Connexion compacte et sélection fluide du 8 octobre
 
@@ -50,9 +50,9 @@ Sous 1100 px, le bouton de compte devient une icône de 44 × 44 px. Son libell�
 
 `GlassSelection.tsx` fournit une surface de sélection commune aux boutons de navigation mobile, au menu latéral et aux onglets d'accueil. Le ressort conserve sa position et sa vitesse lorsqu'une nouvelle sélection arrive. Il anime seulement les transformations, ne verrouille aucun bouton et respecte la réduction des animations. Un delta de temps négatif au démarrage d'une image est ramené à zéro pour éviter un saut pendant une image occupée.
 
-Le build réussit. Quinze parcours ciblés sont validés, avec reprises ciblées ; le changement rapide de direction réussit cinq fois consécutives. Les thèmes, les quatre langues, les tailles mobiles, le contraste, le clavier et le menu de compte sont contrôlés. Le déploiement `dpl_EuTSrkCaQt2Y5aCRUxMHx1pkYBVR` est publié sur la bêta, avec 18 fichiers vérifiés. Les nouveaux assets, le bouton de 44 px et le passage Bonus → Planning ont été vérifiés sur le site publié, sans erreur JavaScript. Preuve : `docs/transition/deployment-fluid-navigation-20261008.json`.
+Le build réussit. Quinze parcours ciblés sont validés, avec reprises ciblées ; le changement rapide de direction réussit cinq fois consécutives. Les thèmes, les quatre langues, les tailles mobiles, le contraste, le clavier et le menu de compte sont contrôlés. Le déploiement `<identifiant retiré>` est publié sur la bêta, avec 18 fichiers vérifiés. Les nouveaux assets, le bouton de 44 px et le passage Bonus → Planning ont été vérifiés sur le site publié, sans erreur JavaScript. Preuve : `docs/transition/deployment-fluid-navigation-20261008.json`.
 
-Le déploiement précédent `dpl_7yaT9kXbjpH8z1bRWazqAmK64Xap` permet le retour arrière. Les quatre fichiers de source remplacés sont sauvegardés dans `C:/Users/eliot/Documents/app-vacances-27-backups/2026-10-08-fluid-navigation/`, avec un guide de restauration.
+Le déploiement précédent `<identifiant retiré>` permet le retour arrière. Les quatre fichiers de source remplacés sont sauvegardés dans `C:/Users/eliot/Documents/app-vacances-27-backups/2026-10-08-fluid-navigation/`, avec un guide de restauration.
 
 ### Ajustement Liquid Glass du 8 octobre
 
@@ -60,9 +60,9 @@ Les barres utilisent un flou de 26 px, une saturation de 180 % et des reflets de
 
 La navigation mobile est centrée, limitée à 340 px et conserve une marge latérale ainsi que les zones de sécurité du téléphone. Sa hauteur observée est de 54 px, avec des boutons tactiles d'au moins 44 px. Les tests ciblés à 320 et 390 px, dans les quatre langues et les deux thèmes, réussissent : 8 parcours ; le build TypeScript/production réussit aussi.
 
-Cet ajustement est publié sur la même adresse avec `dpl_7yaT9kXbjpH8z1bRWazqAmK64Xap`, après vérification des 18 fichiers distants. Le défilement du site publié a été contrôlé à 390 px, sans débordement ni erreur JavaScript. Preuve : `docs/transition/deployment-liquid-glass-20261008.json`.
+Cet ajustement est publié sur la même adresse avec `<identifiant retiré>`, après vérification des 18 fichiers distants. Le défilement du site publié a été contrôlé à 390 px, sans débordement ni erreur JavaScript. Preuve : `docs/transition/deployment-liquid-glass-20261008.json`.
 
-Pour revenir à la version Apple approuvée avant cet ajustement, réattribuer la bêta à `dpl_C8CLFY8DcesHj9AapGbCqnkUeQNj`. Les copies locales de `main.tsx` et `apple-design.css` sont conservées dans `C:/Users/eliot/Documents/app-vacances-27-backups/2026-10-08-liquid-glass/` ; le guide de restauration accompagne ces fichiers. La sauvegarde complète avant refonte reste disponible.
+Pour revenir à la version Apple approuvée avant cet ajustement, réattribuer la bêta à `<identifiant retiré>`. Les copies locales de `main.tsx` et `apple-design.css` sont conservées dans `C:/Users/eliot/Documents/app-vacances-27-backups/2026-10-08-liquid-glass/` ; le guide de restauration accompagne ces fichiers. La sauvegarde complète avant refonte reste disponible.
 
 Les tests existants couvrent les fonctions de voyage, les sauvegardes, les quatre langues et les présentations mobiles. `tests/e2e/apple-design.spec.ts` ajoute la fermeture au clavier, le retour du focus, le glissement réversible, la fermeture par geste et la présentation sans animation.
 

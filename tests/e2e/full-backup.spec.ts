@@ -54,7 +54,7 @@ test('export réel puis restauration vierge retrouve contenus, relations et docu
     await upload();
     await expect(target.getByRole('alert')).toContainText('déjà été restaurée');
     await expect(target.locator('.journey-card')).toHaveCount(1);
-    await target.getByRole('button', { name: 'Ouvrir Chine 2027', exact: true }).click();
+    await target.getByRole('button', { name: 'Ouvrir Exemple · Chine', exact: true }).click();
     await target.getByRole('button', { name: 'Ouvrir le menu', exact: true }).click();
     await target.getByRole('navigation', { name: 'Navigation principale', exact: true }).getByRole('button', { name: 'Mon carnet pratique', exact: true }).click();
     await expect(target.getByRole('textbox', { name: 'Notes personnelles', exact: true })).toHaveValue(trip.notes.general);

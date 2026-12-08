@@ -45,6 +45,7 @@ export const appEnglish: Record<string, string> = {
   "Carnet sauvegardé sur cet appareil": "Notebook saved on this device",
   "Ouvrir le menu": "Open menu",
   "Mon carnet de voyage": "My travel notebook",
+  "Exemple · Chine": "Example · China",
   "Chine 2027": "China 2027",
   "Retrouver un lieu, une envie…": "Find a place, an idea…",
   "Rechercher dans le carnet": "Search the notebook",

@@ -4,7 +4,7 @@ import type { Storage } from './journeys.ts';
 import { archive, chinaTrip, parseTrip, TRIP_PREFIX, RECOVERY_PREFIX, LEGACY_COPY_KEY, LEGACY_RECOVERY_COPY_KEY, tripKey } from './journeys.ts';
 import { BACKUP_KEY, STORAGE_KEY, isObj, validateState } from './lib.ts';
 import { emptyWorld, validWorld, WORLD_KEY } from './world.ts';
-import { PREFERENCES_KEY, parsePreferences } from './locale-utils.ts';
+import { PREFERENCES_KEY, parsePreferences } from './locale-core.ts';
 import { MONEY_PREFERENCES_KEY, parseMoneyPreferences } from './money-preferences.ts';
 
 export const MAX_BACKUP_BYTES = 64_000_000;

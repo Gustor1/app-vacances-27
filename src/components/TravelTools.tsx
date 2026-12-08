@@ -14,13 +14,9 @@ import { preferredMapCity } from '../map-preferences';
 
 
 const sourceTransfers = [
-  { cityIds: ['shenzhen', 'guangzhou'], from: 'Shenzhen', to: 'Guangzhou', mode: 'Train', detail: 'Départ de Shenzhen North. Gare d’arrivée, horaire et billet à renseigner.', stations: [{ name: 'Shenzhen North · 深圳北站', keyword: '深圳北站', city: '深圳' }], flight: false },
-  { cityIds: ['guangzhou', 'yangshuo'], from: 'Guangzhou', to: 'Yangshuo', mode: 'À confirmer', detail: 'Transfert prévu dans le planning. Moyen de transport et gares à confirmer avant de réserver.', stations: [], flight: false },
-  { cityIds: ['yangshuo', 'chongqing'], from: 'Yangshuo', to: 'Chongqing', mode: 'Train', detail: 'Départ idéalement dans l’après-midi. Gares, horaire et billet à renseigner.', stations: [], flight: false },
-  { cityIds: ['chongqing'], from: 'Chongqing Est', to: 'Wulong Sud', mode: 'Train · aller-retour', detail: 'Excursion à Wulong. Prévoir le retour et vérifier la liaison entre la gare et les sites visités.', stations: [{ name: 'Chongqing Est · 重庆东站', keyword: '重庆东站', city: '重庆' }, { name: 'Wulong Sud · 武隆南站', keyword: '武隆南站', city: '重庆 武隆' }], flight: false },
-  { cityIds: ['chongqing', 'chengdu'], from: 'Chongqing', to: 'Chengdu', mode: 'À organiser', detail: 'Étape suivante du voyage. Moyen de transport, points de départ et d’arrivée à choisir.', stations: [], flight: false },
-  { cityIds: ['chengdu', 'shanghai'], from: 'Chengdu', to: 'Shanghai', mode: 'Avion', detail: 'Vol prévu dans le planning. Aéroports, horaire et réservation à renseigner.', stations: [], flight: true },
-  { cityIds: ['shanghai', 'suzhou'], from: 'Shanghai', to: 'Suzhou', mode: 'Excursion · aller-retour', detail: 'Trajet à confirmer. Prévoir les deux sens et les déplacements sur place.', stations: [], flight: false },
+  { cityIds: ['beijing', 'xian'], from: 'Pékin', to: 'Xi’an', mode: 'Train', detail: 'Départ de Pékin Ouest. Gare d’arrivée, horaire et billet à renseigner.', stations: [{ name: 'Pékin Ouest · 北京西站', keyword: '北京西站', city: '北京' }], flight: false },
+  { cityIds: ['xian', 'hangzhou'], from: 'Xi’an', to: 'Hangzhou', mode: 'Avion', detail: 'Vol prévu dans le planning. Aéroports, horaire et réservation à renseigner.', stations: [], flight: true },
+  { cityIds: ['hangzhou', 'wuzhen'], from: 'Hangzhou', to: 'Wuzhen', mode: 'Excursion · aller-retour', detail: 'Trajet à confirmer. Prévoir les deux sens et les déplacements sur place.', stations: [], flight: false },
 ];
 
 const modeLabels: Record<Transfer['mode'], string> = { train: 'Train', plane: 'Avion', bus: 'Bus', car: 'Voiture / taxi', other: 'Autre' };
@@ -68,7 +64,7 @@ export function TransportView({ state, onChange, notify }: TransportProps) {
   }
   return <section className="transport-view" aria-labelledby="transport-title">
     <header className="section-header">
-      <div><p className="eyebrow">{t("D’une escale à l’autre")}</p><h2 id="transport-title">{t("Les trajets du voyage")}</h2><p className="muted">{t("Garde les gares exactes, les horaires et les références de tes billets à portée de main.")}</p></div>
+      <div><h2 id="transport-title">{t("Les trajets du voyage")}</h2><p className="muted">{t("Garde les gares exactes, les horaires et les références de tes billets à portée de main.")}</p></div>
       <EditButton className="btn btn-primary" type="button" disabled={cities.length === 0} onClick={() => editTransfer()}>{t("Ajouter un trajet")}</EditButton>
     </header>
     <div className="notice"><Info size={18} aria-hidden="true" /><p>{t("Les horaires sont locaux, avec le fuseau de chaque départ et arrivée. Vérifie les lieux et les conditions sur ton billet.")}</p></div>
@@ -157,7 +153,7 @@ export function NotebookView({ state, onChange, onExport, onImport, onOpenSource
   const bookings = state.cities.flatMap(city => city.days.flatMap(day => day.steps.filter(step => step.booking).map(step => ({ city, day, step }))));
   const bookedCount = bookings.filter(({ step }) => state.bookings.includes(step.id)).length;
   return <section className="notebook-view" aria-labelledby="notebook-title">
-    <header className="section-header"><div><p className="eyebrow">{t("L’esprit tranquille")}</p><h2 id="notebook-title">{t("Le carnet de voyage")}</h2><p className="muted">{t("Tes réservations, tes notes et les petits repères utiles, au même endroit.")}</p></div></header>
+    <header className="section-header"><div><h2 id="notebook-title">{t("Le carnet de voyage")}</h2><p className="muted">{t("Tes réservations, tes notes et les petits repères utiles, au même endroit.")}</p></div></header>
     <div className="tools-grid">
       <section className="panel notebook-card" aria-labelledby="bookings-title">
         <div className="panel-heading"><CheckCheck size={21} aria-hidden="true" /><h2 id="bookings-title">{t("À réserver")}</h2><span className="tag">{bookedCount} / {bookings.length}</span></div>
@@ -198,10 +194,7 @@ export function NotebookView({ state, onChange, onExport, onImport, onOpenSource
       <p className="muted">{t("Repères issus de ta liste bonus, à confirmer auprès des services concernés avant le voyage.")}</p>
       <ul>
         <li><strong>{t("Trains sur 12306.")}</strong>{' '}{t("Ouverture généralement à J−14 ; l’heure dépend de la gare et reste à revérifier avant le départ en 2027. Une demande auprès d’un intermédiaire ne signifie pas qu’un billet a été émis.")}</li>
-        <li><strong>{t("Radeau à Yangshuo.")}</strong>{' '}{t("Confirme le parcours, le retour, les exigences de passeport et si le tarif est par place ou par radeau. En cas de pluie ou de crue, vérifie l’autorisation de départ auprès de l’opérateur.")}</li>
-        <li><strong>{t("Lever de soleil à Xianggong.")}</strong>{' '}{t("Prévois le chauffeur aller-retour avant l’aube, son attente sur place et une solution de repli selon la météo.")}</li>
         <li><strong>{t("Paiements.")}</strong>{' '}{t("Prépare Alipay ou WeChat et garde de petites coupures à disposition.")}</li>
-        <li><strong>{t("À Chongqing.")}</strong>{' '}{t("Réserve le billet 云中漫步 pour le Skywalk de Raffles et le spectacle 1949.")}</li>
       </ul>
       </div>
     </details>

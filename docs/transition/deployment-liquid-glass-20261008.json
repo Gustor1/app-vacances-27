@@ -1,13 +1,13 @@
 {
   "date": "2026-10-08",
-  "deploymentId": "dpl_7yaT9kXbjpH8z1bRWazqAmK64Xap",
-  "url": "https://app-vacances-27-dogqoxt0w-eliottle.vercel.app",
-  "alias": "https://app-vacances-27-beta-eliottle.vercel.app/",
+  "deploymentId": "<identifiant retiré>",
+  "url": "<adresse de déploiement retirée>",
+  "alias": "<adresse de déploiement retirée>",
   "target": "preview",
   "readyState": "READY",
-  "previousDeploymentId": "dpl_C8CLFY8DcesHj9AapGbCqnkUeQNj",
-  "projectId": "prj_GdllwjlfvjDogyKdH2ABRJay350a",
-  "teamId": "team_lVeovobBaIvDqajTP8FZ3UvH",
+  "previousDeploymentId": "<identifiant retiré>",
+  "projectId": "<identifiant retiré>",
+  "teamId": "<identifiant retiré>",
   "changes": [
     "Liquid Glass chrome in light and dark themes",
     "Centred mobile dock, maximum 340px width and 54px observed height",
@@ -43,8 +43,8 @@
     "gitNotPushed": true
   },
   "rollback": {
-    "deploymentId": "dpl_C8CLFY8DcesHj9AapGbCqnkUeQNj",
-    "alias": "app-vacances-27-beta-eliottle.vercel.app",
+    "deploymentId": "<identifiant retiré>",
+    "alias": "<adresse de déploiement retirée>",
     "sourceBackup": "C:/Users/eliot/Documents/app-vacances-27-backups/2026-10-08-liquid-glass"
   },
   "screenshots": {

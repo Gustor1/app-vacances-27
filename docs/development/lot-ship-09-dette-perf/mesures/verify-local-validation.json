@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-06",
+  "generatedAt": "2026-12-06T13:42:27.235Z",
+  "timezone": "Asia/Shanghai",
+  "baseRevision": "708cf729e71b715548742b1b6fcb33a7ea1b3bf8",
+  "sourceFingerprint": "a31e17b9d342856c6dc57d4e6783a30b99a95c6997f0c896f3e77be560d095e8",
+  "fingerprintScope": "Git-visible code, configs, tests and assets; docs/ and Markdown excluded; ignored files excluded",
+  "sourceUnchanged": true,
+  "buildId": "84ba5cb53c2f21a5100d947d279a2c970c1e7cf4e7d2387742e0dbaee34d7b1b",
+  "environment": {
+    "platform": "win32",
+    "node": "v24.19.0",
+    "browser": "Playwright Chromium / installed Chrome",
+    "backend": "simulated, isolated profiles"
+  },
+  "exitCode": 1,
+  "checks": [
+    {
+      "name": "types produit",
+      "startedAt": "2026-12-06T13:37:02.276Z",
+      "finishedAt": "2026-12-06T13:37:07.274Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "types tests/configurations",
+      "startedAt": "2026-12-06T13:37:07.274Z",
+      "finishedAt": "2026-12-06T13:37:09.105Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "lint",
+      "startedAt": "2026-12-06T13:37:09.105Z",
+      "finishedAt": "2026-12-06T13:37:15.159Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "tests unitaires",
+      "startedAt": "2026-12-06T13:37:15.160Z",
+      "finishedAt": "2026-12-06T13:37:16.716Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "build Vite",
+      "startedAt": "2026-12-06T13:37:16.716Z",
+      "finishedAt": "2026-12-06T13:37:21.127Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "service worker et manifeste",
+      "startedAt": "2026-12-06T13:37:21.127Z",
+      "finishedAt": "2026-12-06T13:37:21.300Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "intégrité du build",
+      "startedAt": "2026-12-06T13:37:21.300Z",
+      "finishedAt": "2026-12-06T13:37:21.420Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "compatibilité SQL L6",
+      "startedAt": "2026-12-06T13:37:21.420Z",
+      "finishedAt": "2026-12-06T13:37:22.689Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "tests navigateur retenus",
+      "startedAt": "2026-12-06T13:37:22.689Z",
+      "finishedAt": "2026-12-06T13:40:48.112Z",
+      "exitCode": 0,
+      "status": "passed"
+    },
+    {
+      "name": "palettes, logo et préférences",
+      "startedAt": "2026-12-06T13:40:48.112Z",
+      "finishedAt": "2026-12-06T13:42:26.966Z",
+      "exitCode": 1,
+      "status": "failed"
+    }
+  ],
+  "notRun": [
+    "analyse planning simulée dans le navigateur",
+    "états L4/L5/L6 et préférences dans le navigateur",
+    "smoke-production",
+    "smoke-backup",
+    "smoke-ui",
+    "smoke-common-sharing",
+    "smoke-l4-offline",
+    "smoke-l4-persistence",
+    "smoke-l5-now",
+    "smoke-l6-preparation",
+    "smoke-l8-release",
+    "kit et JSON structurés compilés hors ligne",
+    "PDF et DOCX compilés hors ligne",
+    "compagnon compilé hors ligne",
+    "souvenirs navigateur",
+    "souvenirs compilés hors ligne",
+    "assistant navigateur",
+    "assistant compilé hors ligne",
+    "mascotte navigateur",
+    "mascotte compilée hors ligne",
+    "lieux compilés hors ligne",
+    "PWA mobile compilée",
+    "mise à jour Chrome et WebKit",
+    "titre installation Chrome avec ancien manifeste en cache",
+    "planning compilé, carte, hors ligne et restauration"
+  ],
+  "limits": [
+    "No remote service, Google OAuth, physical device or full browser suite verification",
+    "Browser external DNS blocked; loopback and intercepted mocks available; network test commands not invoked"
+  ],
+  "output": "C:\\Users\\eliot\\AppData\\Local\\Temp\\detours-verify-U5TGaz"
+}
